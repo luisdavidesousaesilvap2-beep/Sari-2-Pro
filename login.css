@@ -1,0 +1,336 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+body.login-body {
+  background-color: #0b291e;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Formas Decorativas no Fundo */
+.top-pattern {
+  position: absolute;
+  top: 0; right: 0;
+  width: 350px; height: 350px;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.15) 2px, transparent 2px);
+  background-size: 16px 16px;
+  pointer-events: none;
+}
+
+.decorative-shape {
+  position: absolute;
+  border: 2px solid rgba(46, 196, 182, 0.3);
+  border-radius: 24px;
+  pointer-events: none;
+}
+
+.shape-large { width: 300px; height: 300px; top: 10%; left: 5%; }
+.shape-small { width: 120px; height: 120px; bottom: 12%; right: 8%; }
+
+/* Container Principal em Duas Colunas */
+.login-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 60px;
+  max-width: 1000px;
+  width: 90%;
+  z-index: 2;
+  padding: 20px;
+}
+
+/* Painel da Esquerda (Marca) */
+.brand-panel {
+  flex: 1;
+  color: #ffffff;
+}
+
+.brand-logo-large {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.brand-logo-large h1 {
+  font-size: 3rem;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: #ffffff;
+}
+
+.brand-subtitle {
+  font-size: 1.1rem;
+  color: #a7f3d0;
+  margin-bottom: 28px;
+  line-height: 1.4;
+}
+
+.brand-info-list p {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.95rem;
+  color: #e2e8f0;
+  margin-bottom: 14px;
+}
+
+.brand-info-list i {
+  color: #2ec4b6;
+  font-size: 1.1rem;
+}
+
+/* Painel da Direita (Card de Login) */
+.login-panel {
+  flex: 1;
+  max-width: 420px;
+  width: 100%;
+}
+
+.login-card {
+  background-color: #ffffff;
+  padding: 36px;
+  border-radius: 24px;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.card-header h1 {
+  font-size: 1.8rem;
+  color: #0f172a;
+}
+
+.badge-ifpi {
+  background-color: #ecfdf5;
+  color: #059669;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 12px;
+}
+
+.input-group {
+  margin-bottom: 18px;
+}
+
+.input-group label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #334155;
+  margin-bottom: 6px;
+}
+
+.input-group input {
+  width: 100%;
+  padding: 12px 14px;
+  font-size: 0.95rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.input-group input:focus {
+  border-color: #0d9488;
+}
+
+.uppercase-input {
+  text-transform: uppercase;
+}
+
+.password-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.toggle-icon {
+  position: absolute;
+  right: 14px;
+  color: #64748b;
+  cursor: pointer;
+}
+
+.btn-primary {
+  width: 100%;
+  padding: 13px;
+  background-color: #2ec4b6;
+  color: #0f382c;
+  border: none;
+  border-radius: 12px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 6px;
+  transition: opacity 0.2s;
+}
+
+.btn-primary:hover {
+  opacity: 0.9;
+}
+
+.btn-link-forgot {
+  display: block;
+  text-align: center;
+  font-size: 0.8rem;
+  color: #0d9488;
+  margin-top: 14px;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.btn-link-forgot:hover {
+  text-decoration: underline;
+}
+
+.divider {
+  height: 1px;
+  background-color: #e2e8f0;
+  margin: 20px 0;
+}
+
+.btn-google {
+  width: 100%;
+  padding: 10px;
+  background-color: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #334155;
+  cursor: pointer;
+}
+
+.google-svg {
+  width: 18px;
+  height: 18px;
+}
+
+.terms-text {
+  font-size: 0.72rem;
+  color: #94a3b8;
+  text-align: center;
+  margin-top: 18px;
+  line-height: 1.35;
+}
+
+.terms-link {
+  color: #0d9488;
+  text-decoration: none;
+}
+
+/* Modal */
+.modal-overlay {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100vw; height: 100vh;
+  background: rgba(11, 41, 30, 0.7);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  z-index: 999;
+}
+
+.modal-overlay.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal-card {
+  background-color: #ffffff;
+  width: 90%;
+  max-width: 420px;
+  padding: 30px;
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.modal-close {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+  color: #64748b;
+}
+
+.modal-desc {
+  font-size: 0.85rem;
+  color: #64748b;
+  margin-bottom: 18px;
+  line-height: 1.4;
+}
+
+@media (max-width: 850px) {
+  .login-wrapper {
+    flex-direction: column;
+    gap: 30px;
+  }
+  .brand-panel {
+    text-align: center;
+  }
+  .brand-logo-large {
+    justify-content: center;
+  }
+  .brand-info-list {
+    display: none;
+  }
+}
+
+/* Status do sistema na página de login */
+.system-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #a7f3d0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: 20px;
+  margin-top: 8px;
+}
+
+.status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25);
+  flex-shrink: 0;
+}
+
+.system-status.closed .status-dot {
+  background: #f59e0b;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25);
+}

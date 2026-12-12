@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SARI 2 PRO - Login</title>
+  <link rel="stylesheet" href="login.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="login-body">
+  <div class="top-pattern"></div>
+  <div class="decorative-shape shape-large"></div>
+  <div class="decorative-shape shape-small"></div>
+  <div class="login-wrapper">
+    <!-- PAINEL ESQUERDO: Marca e Boas-Vindas -->
+    <div class="brand-panel">
+      <div class="brand-logo-large" style="display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 16px;">
+        <!-- Logo SVG SARI 2 PRO -->
+        <img src="logo.png" alt="SARI 2 PRO" class="brand-icon" width="65" height="65" style="width: 65px; height: 65px; border-radius: 14px; background: #ffffff; padding: 4px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); flex-shrink: 0;">
+
+        <h1 style="margin: 0; font-size: 2.2rem; font-weight: 800; line-height: 1;">SARI 2 PRO</h1>
+      </div>
+
+      <p class="brand-subtitle">Sistema de Agendamento de Refeições Institucional</p>
+      
+      <div class="brand-info-list">
+        <p><i class="fa-solid fa-circle-check"></i> Agende seus almoços e lanches com facilidade</p>
+        <p><i class="fa-solid fa-circle-check"></i> Acompanhe o cardápio atualizado da semana</p>
+        <p><i class="fa-solid fa-circle-check"></i> Evite filas no restaurante acadêmico</p>
+      </div>
+
+      <div class="system-status" id="systemStatus"><span class="status-dot"></span><span id="systemStatusText">Verificando status do sistema...</span></div>
+    </div>
+
+    <!-- PAINEL DIREITO: Formulário de Login -->
+    <div class="login-panel">
+      <div class="login-card">
+        <div class="card-header">
+          <h1>Login</h1>
+          <div class="badge-ifpi">SARI 2 PRO</div>
+        </div>
+        <form id="loginForm">
+          <div class="input-group">
+            <label for="usuario">Usuário:</label>
+            <input 
+              type="text" 
+              id="usuario" 
+              class="uppercase-input" 
+              placeholder="" 
+              required 
+              autocomplete="off"
+              oninput="this.value = this.value.toUpperCase()"
+            >
+          </div>
+          <div class="input-group">
+            <label for="senha">Senha:</label>
+            <div class="password-input-wrapper">
+              <input 
+                type="password" 
+                id="senha" 
+                placeholder="" 
+                minlength="1" 
+                maxlength="8" 
+                required
+              >
+              <i class="fa-regular fa-eye toggle-icon" id="togglePassword"></i>
+            </div>
+          </div>
+          <button type="submit" class="btn-primary">Acessar</button>
+          <a href="#" class="btn-link-forgot" id="forgotPasswordLink">Esqueceu ou deseja alterar sua senha?</a>
+          <div class="divider"></div>
+          <button type="button" class="btn-google">
+            <span class="google-icon-wrapper">
+              <svg class="google-svg" viewBox="0 0 48 48">
+                <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.66 0 6.84 5.37 3.04 13.15l7.97 6.19C12.87 13.58 17.94 9.5 24 9.5z"/>
+                <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                <path fill="#FBBC05" d="M11.01 28.66c-.53-1.57-.83-3.25-.83-5c0-1.75.3-3.43.83-5l-7.97-6.19C1.19 15.42 0 19.57 0 24c0 4.43 1.19 8.58 3.04 11.53l7.97-6.87z"/>
+                <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.06 0-11.13-4.08-12.99-9.84l-7.97 6.87C6.84 42.63 14.66 48 24 48z"/>
+              </svg>
+            </span>
+            Entrar com o Google
+          </button>
+          <p class="terms-text">
+            Ao continuar, você concorda com nossos 
+            <a href="termos.html" class="terms-link">Termos de Serviço</a> e confirma que leu a nossa 
+            <a href="privacidade.html" class="terms-link">Política de Privacidade</a>.
+          </p>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="modal-overlay" id="recoveryModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Recuperar Senha</h3>
+        <button type="button" class="modal-close" id="closeModalBtn">&times;</button>
+      </div>
+      <p class="modal-desc">Informe seu CPF ou Matrícula para receber o link de redefinição no seu e-mail cadastrado.</p>
+      <form id="recoveryForm">
+        <div class="input-group">
+          <label for="recoveryInput">CPF ou Matrícula:</label>
+          <input type="text" id="recoveryInput" placeholder="Digite seu CPF ou Matrícula" required autocomplete="off">
+        </div>
+        <button type="submit" class="btn-primary">Enviar Instruções</button>
+      </form>
+    </div>
+  </div>
+  <script src="auth.js"></script>
+</body>
+</html>

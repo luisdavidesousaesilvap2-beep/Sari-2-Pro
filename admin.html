@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel do Admin - Validação de Almoço</title>
+  <link rel="stylesheet" href="login.css">
+  <style>
+    .admin-container {
+      max-width: 900px;
+      margin: 30px auto;
+      background: #e5ece8;
+      padding: 30px;
+      border-radius: 30px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      position: relative;
+      z-index: 2;
+    }
+    .admin-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
+    }
+    .admin-header h1 { color: #0d4632; font-size: 1.8rem; }
+    
+    /* Cards de Estatísticas */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+    .stat-card {
+      background: #ffffff;
+      padding: 15px;
+      border-radius: 16px;
+      text-align: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+    .stat-card h3 { font-size: 0.85rem; color: #64748b; margin-bottom: 5px; }
+    .stat-card p { font-size: 1.8rem; font-weight: bold; color: #0d4632; }
+
+    /* Caixas de Validação por Matrícula */
+    .scan-box {
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 20px;
+      margin-bottom: 25px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+    .scan-box label { font-weight: bold; color: #1e293b; display: block; margin-bottom: 8px; }
+    .scan-box input {
+      width: 100%;
+      padding: 12px;
+      font-size: 1.2rem;
+      border: 2px solid #209968;
+      border-radius: 12px;
+      outline: none;
+      text-transform: uppercase;
+    }
+    .scan-box input:focus { border-color: #10b981; }
+
+    /* Tabela de Alunos */
+    .table-container { background: #ffffff; border-radius: 16px; overflow: hidden; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th, td { padding: 12px 16px; border-bottom: 1px solid #e2e8f0; font-size: 0.9rem; }
+    th { background: #cbd5e1; color: #1e293b; }
+    .status-badge {
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: bold;
+    }
+    .status-pendente { background: #fef08a; color: #854d0e; }
+    .status-quitado { background: #bbf7d0; color: #166534; }
+    
+    .btn-exit {
+      background: #ef4444;
+      color: white;
+      padding: 8px 16px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body class="login-body">
+
+  <div class="top-pattern"></div>
+  <div class="decorative-shape shape-card-bg" style="width: 950px; height: 600px;"></div>
+
+  <div class="main-container">
+    <div class="admin-container">
+      <div class="admin-header">
+        <h1>Validação de Almoço (Turno Manhã)</h1>
+        <a href="dashboard.html" class="btn-exit">Sair do Painel</a>
+      </div>
+
+      <!-- Métricas em Tempo Real -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <h3>Agendados (Manhã)</h3>
+          <p id="totalAgendados">3</p>
+        </div>
+        <div class="stat-card">
+          <h3>Almoçaram (Quitados)</h3>
+          <p id="totalAlmocaram" style="color: #166534;">0</p>
+        </div>
+        <div class="stat-card">
+          <h3>Faltam Almoçar</h3>
+          <p id="totalFaltam" style="color: #991b1b;">3</p>
+        </div>
+      </div>
+
+      <!-- Campo para Entrada Rápida de Matrícula -->
+      <div class="scan-box">
+        <label for="matriculaInput">Digite ou passe o leitor de Matrícula e aperte ENTER:</label>
+        <input type="text" id="matriculaInput" placeholder="Ex: 2025123ISINF0026" autofocus autocomplete="off">
+      </div>
+
+      <!-- Tabela de Alunos do Dia -->
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Matrícula</th>
+              <th>Nome</th>
+              <th>Status</th>
+              <th>Hora da Entrada</th>
+            </tr>
+          </thead>
+          <tbody id="listaAlunos">
+            <!-- Linhas geradas via JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Proteção da Rota Admin
+    const user = JSON.parse(localStorage.getItem('sari_user') || '{}');
+    if (!user.isAdmin) {
+      alert('Acesso negado! Esta área é exclusiva para Administradores.');
+      window.location.href = 'dashboard.html';
+    }
+
+    // Lista simulada de agendamentos do dia
+    let agendamentos = [
+      { matricula: "2025123ISINF0026", nome: "Aluno Exemplo", quitado: false, hora: "-" },
+      { matricula: "2025123ISINF0088", nome: "Maria Silva", quitado: false, hora: "-" },
+      { matricula: "2025123ISINF0099", nome: "João Pedro", quitado: false, hora: "-" }
+    ];
+
+    const input = document.getElementById('matriculaInput');
+    const lista = document.getElementById('listaAlunos');
+
+    function atualizarTela() {
+      lista.innerHTML = '';
+      let quitadosCount = 0;
+
+      agendamentos.forEach(item => {
+        if (item.quitado) quitadosCount++;
+        
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${item.matricula}</strong></td>
+          <td>${item.nome}</td>
+          <td>
+            <span class="status-badge ${item.quitado ? 'status-quitado' : 'status-pendente'}">
+              ${item.quitado ? 'ALMOÇOU (QUITADO)' : 'PENDENTE'}
+            </span>
+          </td>
+          <td>${item.hora}</td>
+        `;
+        lista.appendChild(tr);
+      });
+
+      document.getElementById('totalAgendados').innerText = agendamentos.length;
+      document.getElementById('totalAlmocaram').innerText = quitadosCount;
+      document.getElementById('totalFaltam').innerText = agendamentos.length - quitadosCount;
+    }
+
+    // Ação do ENTER na Matrícula
+    input.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        const val = input.value.trim().toUpperCase();
+        const aluno = agendamentos.find(a => a.matricula === val);
+
+        if (aluno) {
+          if (aluno.quitado) {
+            alert(`Atenção: A matrícula ${val} já confirmou presença!`);
+          } else {
+            aluno.quitado = true;
+            aluno.hora = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          }
+        } else {
+          alert(`Matrícula ${val} não encontrada na lista de agendamentos de hoje.`);
+        }
+
+        input.value = '';
+        atualizarTela();
+      }
+    });
+
+    atualizarTela();
+  </script>
+</body>
+</html>

@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SARI 2 PRO - Sistema de Agendamento</title>
+  <link rel="stylesheet" href="dashboard.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="dashboard-body">
+  <header class="top-header">
+    <div class="header-content">
+      <div class="logo-area" style="display: flex; align-items: center; gap: 12px;">
+        <!-- Logo SARI 2 PRO -->
+        <img src="logo.png" alt="SARI 2 PRO" class="brand-icon" width="46" height="46" style="width: 46px; height: 46px; border-radius: 10px; background: #ffffff; padding: 2px;">
+
+        <h1 style="font-size: 1.5rem; font-weight: 800; letter-spacing: 1px; color: #ffffff;">SARI 2 PRO</h1>
+      </div>
+      <div class="user-info">
+        <div class="avatar-icon">
+          <i class="fa-solid fa-user"></i>
+        </div>
+        <div class="user-details">
+          <span class="user-name" id="userName">Usuário</span>
+          <span class="user-mat" id="userMat">Matrícula: ---</span>
+        </div>
+        <button class="theme-btn" id="themeToggle" title="Mudar tema (claro/escuro)">
+          <i class="fa-solid fa-moon"></i>
+        </button>
+        <button class="logout-btn" id="logoutBtn" title="Sair">
+          <i class="fa-solid fa-right-from-bracket"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="dashboard-container">
+    <!-- ÁREA EXCLUSIVA DE GESTÃO / ADM -->
+    <section class="admin-section" id="adminControlPanel">
+      <div class="admin-header-title">
+        <h3><i class="fa-solid fa-chart-pie"></i> Painel de Controle do Restaurante (ADM)</h3>
+        <button class="btn-checkin-modal" id="openCheckinBtn">
+          <i class="fa-solid fa-desktop"></i> Abrir Portaria (Validação)
+        </button>
+      </div>
+      <!-- Métricas de Agendamento -->
+      <div class="metrics-grid">
+        <div class="metric-card card-total">
+          <div class="metric-icon"><i class="fa-solid fa-calendar-check"></i></div>
+          <div class="metric-data">
+            <span class="metric-number" id="countTotal">142</span>
+            <span class="metric-label">Agendados para Hoje</span>
+          </div>
+        </div>
+        <div class="metric-card card-delivered">
+          <div class="metric-icon"><i class="fa-solid fa-circle-check"></i></div>
+          <div class="metric-data">
+            <span class="metric-number" id="countDelivered">89</span>
+            <span class="metric-label">Refeições Entregues</span>
+          </div>
+        </div>
+        <div class="metric-card card-pending">
+          <div class="metric-icon"><i class="fa-solid fa-clock"></i></div>
+          <div class="metric-data">
+            <span class="metric-number" id="countPending">53</span>
+            <span class="metric-label">Aguardando na Fila</span>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- CARDS DE AVISO IMPORTANTE -->
+    <div class="top-cards-grid">
+      <div class="info-card info-blue">
+        <div class="card-icon" style="background-color: #dbeafe; color: #1e40af;">
+          <i class="fa-solid fa-circle-exclamation"></i>
+        </div>
+        <div class="card-text">
+          <h3 style="color: #1e3a8a; font-weight: 700;">Aviso Importante</h3>
+          <p style="color: #1e40af; font-size: 0.9rem; font-weight: 600;">
+            Os agendamentos das refeições ficam disponíveis a partir das <strong>15h do dia anterior</strong>.
+          </p>
+        </div>
+      </div>
+      <div class="status-card">
+        <div class="card-icon status-icon">
+          <i class="fa-solid fa-signal"></i>
+        </div>
+        <div>
+          <h3>Status do Sistema</h3>
+          <span class="status-badge" id="systemStatusBadge"><i class="fa-solid fa-circle"></i> Funcionando</span>
+          <p class="sub-text" id="bookingStatusText" style="margin-top: 6px;">Verificando horários...</p>
+        </div>
+      </div>
+    </div>
+    <!-- MEU PERFIL: CONTA, RESTRIÇÕES E ACESSO RÁPIDO -->
+    <section class="profile-grid">
+      <div class="profile-card">
+        <h3><i class="fa-solid fa-user-check"></i> Minha Conta</h3>
+        <p class="profile-line"><strong>Status:</strong> <span class="status-badge" id="accountStatusBadge">Ativa</span></p>
+        <p class="profile-line">Faltas: <strong id="faltasCount">0 de 3</strong></p>
+        <p class="profile-note">Com 3 faltas sem justificativa a conta é bloqueada. Se isso acontecer, peça o desbloqueio pelo botão abaixo, sem precisar ir até a secretaria.</p>
+        <button class="btn-profile" id="requestUnblockBtn"><i class="fa-solid fa-lock-open"></i> Solicitar desbloqueio</button>
+      </div>
+      <div class="profile-card">
+        <h3><i class="fa-solid fa-utensils"></i> Restrições Alimentares</h3>
+        <p class="profile-note">Informe alergias ou intolerâncias para a equipe do restaurante.</p>
+        <input type="text" id="restrictionsInput" placeholder="Ex: intolerância à lactose" autocomplete="off">
+        <button class="btn-profile" id="saveRestrictionsBtn"><i class="fa-solid fa-floppy-disk"></i> Salvar</button>
+        <p class="profile-line" id="restrictionsSaved" style="display: none;">Salvo: <strong id="restrictionsText"></strong></p>
+      </div>
+      <div class="profile-card">
+        <h3><i class="fa-solid fa-bolt"></i> Acesso Rápido</h3>
+        <button class="btn-profile" id="openCardBtn"><i class="fa-solid fa-id-card"></i> Meu Cartão SARI</button>
+        <button class="btn-profile" id="openPasswordBtn"><i class="fa-solid fa-key"></i> Trocar Senha</button>
+        <button class="btn-profile" id="openReceiptBtn"><i class="fa-solid fa-receipt"></i> Meus Comprovantes</button>
+      </div>
+    </section>
+    <div class="section-header">
+      <div>
+        <h2>Cardápio da Semana</h2>
+        <p class="sub-text">Selecione os dias desejados para agendar seu almoço e lanche</p>
+      </div>
+      <button class="admin-toggle-btn" id="toggleAdminBtn">
+        <i class="fa-solid fa-pen-to-square"></i> Modo ADM (Editar Cardápio)
+      </button>
+    </div>
+    <!-- GRID DO CARDÁPIO -->
+    <div class="menu-grid">
+      <!-- Segunda-feira -->
+      <div class="day-card active-day">
+        <div class="day-header">
+          <h3>Segunda-feira</h3>
+          <span class="day-date">Dia Ativo</span>
+        </div>
+        <div class="meal-group">
+          <span class="meal-label">ALMOÇO</span>
+          <div class="editable-content">
+            Arroz, Feijão Preto, Frango Grelhado, Salada Tropical e Suco de Laranja.
+          </div>
+        </div>
+        <div class="meal-group">
+          <span class="meal-label">LANCHE DA MANHÃ</span>
+          <div class="editable-content">
+            Suco de Caju e Biscoito Amanteigado.
+          </div>
+        </div>
+        <button class="btn-agendar disponivel" id="btn-segunda">
+          <i class="fa-solid fa-plus"></i> Agendar Almoço
+        </button>
+      </div>
+      <!-- Terça-feira -->
+      <div class="day-card">
+        <div class="day-header">
+          <h3>Terça-feira</h3>
+          <span class="day-date">Amanhã</span>
+        </div>
+        <div class="meal-group">
+          <span class="meal-label">ALMOÇO</span>
+          <div class="editable-content">
+            Arroz Integral, Feijão Caseiro, Carne Moída com Batata, Salada e Suco.
+          </div>
+        </div>
+        <div class="meal-group">
+          <span class="meal-label">LANCHE DA MANHÃ</span>
+          <div class="editable-content">
+            Vitamina de Banana e Pão com Queijo.
+          </div>
+        </div>
+        <button class="btn-agendar disponivel" id="btn-terca">
+          <i class="fa-solid fa-plus"></i> Agendar Almoço
+        </button>
+      </div>
+      <!-- Quarta-feira -->
+      <div class="day-card">
+        <div class="day-header">
+          <h3>Quarta-feira</h3>
+          <span class="day-date">Futuro</span>
+        </div>
+        <div class="meal-group">
+          <span class="meal-label">ALMOÇO</span>
+          <div class="editable-content">
+            Baião de Dois, Isca de Frango, Farofa e Salada de Alface.
+          </div>
+        </div>
+        <div class="meal-group">
+          <span class="meal-label">LANCHE DA MANHÃ</span>
+          <div class="editable-content">
+            Bolo de Cenoura e Achocolatado.
+          </div>
+        </div>
+        <button class="btn-agendar disponivel" id="btn-quarta">
+          <i class="fa-solid fa-plus"></i> Agendar Almoço
+        </button>
+      </div>
+      <!-- Quinta-feira -->
+      <div class="day-card">
+        <div class="day-header">
+          <h3>Quinta-feira</h3>
+          <span class="day-date">Futuro</span>
+        </div>
+        <div class="meal-group">
+          <span class="meal-label">ALMOÇO</span>
+          <div class="editable-content">
+            Arroz, Feijão, Strogonoff de Frango, Batata Palha e Salada.
+          </div>
+        </div>
+        <div class="meal-group">
+          <span class="meal-label">LANCHE DA MANHÃ</span>
+          <div class="editable-content">
+            Suco de Goiaba e Torrada.
+          </div>
+        </div>
+        <button class="btn-agendar disponivel" id="btn-quinta">
+          <i class="fa-solid fa-plus"></i> Agendar Almoço
+        </button>
+      </div>
+      <!-- Sexta-feira -->
+      <div class="day-card">
+        <div class="day-header">
+          <h3>Sexta-feira</h3>
+          <span class="day-date">Futuro</span>
+        </div>
+        <div class="meal-group">
+          <span class="meal-label">ALMOÇO</span>
+          <div class="editable-content">
+            Feijoada Completa, Arroz Branco, Couve Refogada e Laranja.
+          </div>
+        </div>
+        <div class="meal-group">
+          <span class="meal-label">LANCHE DA MANHÃ</span>
+          <div class="editable-content">
+            Suco de Acerola e Salgado Assado.
+          </div>
+        </div>
+        <button class="btn-agendar disponivel" id="btn-sexta">
+          <i class="fa-solid fa-plus"></i> Agendar Almoço
+        </button>
+      </div>
+    </div>
+  </main>
+  <!-- MODAL DA PORTARIA / CHECAGEM DE MATRÍCULA -->
+  <div class="modal-overlay" id="checkinModal">
+    <div class="modal-card checkin-card">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-desktop"></i> Validação na Portaria do SARI 2 PRO</h3>
+        <button type="button" class="modal-close" id="closeCheckinBtn">&times;</button>
+      </div>
+      <p class="modal-desc">Digite a matrícula do aluno para validar o agendamento prévio no terminal da entrada.</p>
+      <form id="checkinForm">
+        <div class="input-group">
+          <label for="checkinMatricula">Matrícula do Aluno:</label>
+          <input type="text" id="checkinMatricula" placeholder="Digite a matrícula e dê ENTER" required autocomplete="off" autofocus>
+        </div>
+        <button type="submit" class="btn-primary-checkin">Validar Entrada</button>
+      </form>
+      <!-- Caixas de Resultado Dinâmico -->
+      <div class="status-box approved" id="boxApproved" style="display: none;">
+        <i class="fa-solid fa-circle-check"></i>
+        <h2>APROVADO</h2>
+        <p>Agendamento confirmado! Acesso liberado para a refeição.</p>
+      </div>
+      <div class="status-box denied" id="boxDenied" style="display: none;">
+        <i class="fa-solid fa-circle-xmark"></i>
+        <h2>NEGADO</h2>
+        <p>Sem agendamento prévio no SARI 2 PRO. Dirija-se ao final da fila.</p>
+      </div>
+    </div>
+  </div>
+  <!-- MODAL DO COMPROVANTE DE AGENDAMENTO -->
+  <div class="modal-overlay" id="receiptModal">
+    <div class="modal-card checkin-card" id="receiptCard">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-receipt"></i> Comprovante de Agendamento</h3>
+        <button type="button" class="modal-close" id="closeReceiptBtn">&times;</button>
+      </div>
+      <div id="receiptContent"></div>
+      <div class="receipt-actions">
+        <button class="btn-primary-checkin" id="printReceiptBtn"><i class="fa-solid fa-print"></i> Imprimir</button>
+        <a class="btn-whatsapp" id="whatsappReceiptBtn" href="#" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> Enviar no WhatsApp</a>
+      </div>
+    </div>
+  </div>
+  <!-- MODAL DO CARTÃO SARI -->
+  <div class="modal-overlay" id="cardModal">
+    <div class="modal-card checkin-card">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-id-card"></i> Meu Cartão SARI</h3>
+        <button type="button" class="modal-close" id="closeCardBtn">&times;</button>
+      </div>
+      <p class="modal-desc">Apresente este cartão na portaria. Ele vale como identificação, sem precisar digitar a matrícula.</p>
+      <div class="id-card">
+        <div class="id-card-top">
+          <img src="logo.png" alt="SARI 2 PRO" class="id-card-logo">
+          <span class="id-card-title">SARI 2 PRO</span>
+        </div>
+        <div class="id-card-name" id="cardUserName">Aluno IFPI</div>
+        <div class="id-card-mat" id="cardUserMat">Matrícula: ---</div>
+        <div class="barcode" id="cardBarcode"></div>
+        <div class="id-card-code" id="cardUserCode">---</div>
+      </div>
+    </div>
+  </div>
+  <!-- MODAL DE TROCA DE SENHA -->
+  <div class="modal-overlay" id="passwordModal">
+    <div class="modal-card checkin-card">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-key"></i> Trocar Senha</h3>
+        <button type="button" class="modal-close" id="closePasswordBtn">&times;</button>
+      </div>
+      <p class="modal-desc">Crie uma senha só sua, de 4 a 8 caracteres. Ela passa a valer já no próximo login.</p>
+      <form id="passwordForm">
+        <div class="input-group">
+          <label for="currentPassword">Senha atual:</label>
+          <input type="password" id="currentPassword" minlength="4" maxlength="8" autocomplete="off" placeholder="Deixe em branco se nunca trocou">
+        </div>
+        <div class="input-group">
+          <label for="newPassword">Nova senha:</label>
+          <input type="password" id="newPassword" minlength="4" maxlength="8" required autocomplete="off">
+        </div>
+        <div class="input-group">
+          <label for="confirmPassword">Confirmar nova senha:</label>
+          <input type="password" id="confirmPassword" minlength="4" maxlength="8" required autocomplete="off">
+        </div>
+        <button type="submit" class="btn-primary-checkin">Salvar Nova Senha</button>
+      </form>
+      <p class="profile-note" id="passwordMsg" style="display: none; margin-top: 12px;"></p>
+    </div>
+  </div>
+  <script src="dashboard.js"></script>
+</body>
+</html>
