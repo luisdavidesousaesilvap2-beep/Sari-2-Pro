@@ -1,15 +1,37 @@
 document.addEventListener('DOMContentLoaded', () => {
-  const user = JSON.parse(localStorage.getItem('sari_user')) || {
+  let user = JSON.parse(localStorage.getItem('sari_user')) || {
     nome: 'Aluno SARI',
     matricula: '2025123ISINF0026',
     isAdmin: false
   };
 
+  const adminControlPanel = document.getElementById('adminControlPanel');
+  const toggleAdminBtn = document.getElementById('toggleAdminBtn');
+
+  // Guarda de acesso: precisa estar logado no Supabase; perfil vem do banco.
+  if (window.sariDB) {
+    window.sariDB.auth.getSession().then(async ({ data }) => {
+      if (!data.session) {
+        window.location.href = 'index.html';
+        return;
+      }
+      const { data: perfil } = await window.sariDB.from('perfis')
+        .select('*').eq('id', data.session.user.id).maybeSingle();
+      if (perfil) {
+        user = { nome: perfil.nome, matricula: perfil.matricula, isAdmin: perfil.role === 'admin' };
+        localStorage.setItem('sari_user', JSON.stringify(user));
+        document.getElementById('userName').textContent = user.nome;
+        document.getElementById('userMat').textContent = `${user.isAdmin ? 'Nutricionista / Gestão' : 'Aluno'} - Matrícula: ${user.matricula}`;
+        if (adminControlPanel) adminControlPanel.style.display = user.isAdmin ? '' : 'none';
+        if (toggleAdminBtn) toggleAdminBtn.style.display = user.isAdmin ? '' : 'none';
+        carregarAgendamentosDoBanco();
+      }
+    }).catch(() => {});
+  }
+
   document.getElementById('userName').textContent = user.nome;
   document.getElementById('userMat').textContent = `${user.isAdmin ? 'Nutricionista / Gestão' : 'Aluno'} - Matrícula: ${user.matricula}`;
 
-  const adminControlPanel = document.getElementById('adminControlPanel');
-  const toggleAdminBtn = document.getElementById('toggleAdminBtn');
 
   // Controle de Visualização por Perfil
   if (!user.isAdmin) {
@@ -18,7 +40,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // Logout
-  document.getElementById('logoutBtn').addEventListener('click', () => {
+  document.getElementById('logoutBtn').addEventListener('click', async () => {
+    if (window.sariDB) await window.sariDB.auth.signOut();
     localStorage.removeItem('sari_user');
     window.location.href = 'index.html';
   });
@@ -361,7 +384,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('closePasswordBtn').addEventListener('click', () => {
     passwordModal.classList.remove('active');
   });
-  document.getElementById('passwordForm').addEventListener('submit', (e) => {
+  document.getElementById('passwordForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const current = document.getElementById('currentPassword').value;
     const next = document.getElementById('newPassword').value;
@@ -375,17 +398,20 @@ document.addEventListener('DOMContentLoaded', () => {
       passwordMsg.style.fontWeight = '700';
     };
 
-    if (stored && current !== stored) {
-      showMsg('Senha atual incorreta.', false);
-      return;
-    }
-    if (next.length < 4) {
-      showMsg('A nova senha precisa ter de 4 a 8 caracteres.', false);
+    if (next.length < 6) {
+      showMsg('A nova senha precisa ter pelo menos 6 caracteres.', false);
       return;
     }
     if (next !== confirm) {
       showMsg('A confirmação não bate com a nova senha.', false);
       return;
+    }
+    if (window.sariDB) {
+      const { error } = await window.sariDB.auth.updateUser({ password: next });
+      if (error) {
+        showMsg('Erro ao trocar a senha: ' + error.message, false);
+        return;
+      }
     }
     localStorage.setItem(passwordKey, next);
     showMsg('Senha alterada com sucesso! Ela já vale no próximo login.', true);

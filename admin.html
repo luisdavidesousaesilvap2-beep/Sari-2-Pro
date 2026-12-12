@@ -138,6 +138,8 @@
     </div>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js"></script>
   <script>
     // Proteção da Rota Admin
     const user = JSON.parse(localStorage.getItem('sari_user') || '{}');
@@ -146,23 +148,45 @@
       window.location.href = 'dashboard.html';
     }
 
-    // Lista simulada de agendamentos do dia
-    let agendamentos = [
-      { matricula: "2025123ISINF0026", nome: "Aluno Exemplo", quitado: false, hora: "-" },
-      { matricula: "2025123ISINF0088", nome: "Maria Silva", quitado: false, hora: "-" },
-      { matricula: "2025123ISINF0099", nome: "João Pedro", quitado: false, hora: "-" }
-    ];
-
+    // Agendamentos reais de hoje, vindos do banco de dados
+    let agendamentos = [];
     const input = document.getElementById('matriculaInput');
     const lista = document.getElementById('listaAlunos');
+
+    async function carregarDoBanco() {
+      if (!window.sariDB) { atualizarTela(); return; }
+      const { data: sessao } = await window.sariDB.auth.getSession();
+      if (!sessao.session) { window.location.href = 'index.html'; return; }
+      const hoje = new Date().toISOString().slice(0, 10);
+      const { data, error } = await window.sariDB.from('agendamentos')
+        .select('id, matricula, quitado, hora_entrada')
+        .eq('data', hoje)
+        .order('matricula');
+      if (!error && data) {
+        const { data: perfis } = await window.sariDB.from('perfis').select('matricula, nome');
+        const nomes = {};
+        (perfis || []).forEach(p => { nomes[p.matricula] = p.nome; });
+        agendamentos = data.map(a => ({
+          id: a.id,
+          matricula: a.matricula,
+          nome: nomes[a.matricula] || 'Aluno IFPI',
+          quitado: a.quitado,
+          hora: a.hora_entrada
+            ? new Date(a.hora_entrada).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            : '-'
+        }));
+      }
+      atualizarTela();
+    }
 
     function atualizarTela() {
       lista.innerHTML = '';
       let quitadosCount = 0;
-
+      if (!agendamentos.length) {
+        lista.innerHTML = '<tr><td colspan="4">Nenhum agendamento para hoje ainda.</td></tr>';
+      }
       agendamentos.forEach(item => {
         if (item.quitado) quitadosCount++;
-        
         const tr = document.createElement('tr');
         tr.innerHTML = `
           <td><strong>${item.matricula}</strong></td>
@@ -176,35 +200,41 @@
         `;
         lista.appendChild(tr);
       });
-
       document.getElementById('totalAgendados').innerText = agendamentos.length;
       document.getElementById('totalAlmocaram').innerText = quitadosCount;
       document.getElementById('totalFaltam').innerText = agendamentos.length - quitadosCount;
     }
 
-    // Ação do ENTER na Matrícula
-    input.addEventListener('keypress', (e) => {
+    // Ação do ENTER na Matrícula: confirma presença no banco
+    input.addEventListener('keypress', async (e) => {
       if (e.key === 'Enter') {
         const val = input.value.trim().toUpperCase();
         const aluno = agendamentos.find(a => a.matricula === val);
-
         if (aluno) {
           if (aluno.quitado) {
             alert(`Atenção: A matrícula ${val} já confirmou presença!`);
           } else {
             aluno.quitado = true;
             aluno.hora = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            if (window.sariDB) {
+              await window.sariDB.from('agendamentos')
+                .update({ quitado: true, hora_entrada: new Date().toISOString() })
+                .eq('id', aluno.id);
+            }
           }
         } else {
           alert(`Matrícula ${val} não encontrada na lista de agendamentos de hoje.`);
         }
-
         input.value = '';
         atualizarTela();
       }
     });
 
     atualizarTela();
+      }
+    });
+
+    carregarDoBanco();
   </script>
 </body>
 </html>

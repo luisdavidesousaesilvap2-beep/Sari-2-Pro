@@ -1,8 +1,18 @@
 document.addEventListener('DOMContentLoaded', () => {
   const loginForm = document.getElementById('loginForm');
   const usuarioInput = document.getElementById('usuario');
+  const nomeInput = document.getElementById('nome');
+  const nomeGroup = document.getElementById('nomeGroup');
   const togglePassword = document.getElementById('togglePassword');
   const senhaInput = document.getElementById('senha');
+  const formTitle = document.getElementById('formTitle');
+  const submitBtn = document.getElementById('submitBtn');
+  const toggleModeLink = document.getElementById('toggleModeLink');
+  let modoCadastro = false;
+
+  // O login usa a matrícula; por trás, ela vira um e-mail interno do Supabase Auth.
+  const emailDaMatricula = (matricula) =>
+    matricula.trim().toLowerCase().replace(/[^a-z0-9]/g, '') + '@aluno.sari.app';
 
   // Alternar visibilidade da senha
   if (togglePassword && senhaInput) {
@@ -11,6 +21,20 @@ document.addEventListener('DOMContentLoaded', () => {
       senhaInput.type = isPassword ? 'text' : 'password';
       togglePassword.classList.toggle('fa-eye');
       togglePassword.classList.toggle('fa-eye-slash');
+    });
+  }
+
+  // Alternar entre Login e Criar conta
+  if (toggleModeLink) {
+    toggleModeLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      modoCadastro = !modoCadastro;
+      if (nomeGroup) nomeGroup.style.display = modoCadastro ? 'block' : 'none';
+      if (formTitle) formTitle.textContent = modoCadastro ? 'Criar conta' : 'Login';
+      if (submitBtn) submitBtn.textContent = modoCadastro ? 'Criar conta e entrar' : 'Acessar';
+      toggleModeLink.textContent = modoCadastro
+        ? 'Já tem conta? Fazer login'
+        : 'Ainda não tem conta? Criar conta';
     });
   }
 
@@ -25,38 +49,93 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!open) systemStatus.classList.add('closed');
   }
 
-  // Submit do formulário de Login
-  if (loginForm) {
-    loginForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const val = usuarioInput.value.trim().toUpperCase();
-      const urlParams = new URLSearchParams(window.location.search);
-      const isUrlAdmin = urlParams.get('admin') === 'true';
+  const salvarSessaoLocal = (perfil) => {
+    localStorage.setItem('sari_user', JSON.stringify({
+      nome: perfil.nome,
+      matricula: perfil.matricula,
+      isAdmin: perfil.role === 'admin'
+    }));
+  };
 
-      // Se o aluno já criou uma senha própria, ela passa a ser obrigatória
-      const storedPass = localStorage.getItem('sari_senha_' + val);
-      if (storedPass && senhaInput.value !== storedPass) {
-        alert('Senha incorreta. Se esqueceu sua senha, use "Esqueceu ou deseja alterar sua senha?".');
+  // Submit do formulário (login ou cadastro, com Supabase Auth)
+  if (loginForm) {
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const matricula = usuarioInput.value.trim().toUpperCase();
+      const senha = senhaInput.value;
+      if (!matricula || !senha) return;
+
+      if (!window.sariDB) {
+        alert('Sem conexão com o banco de dados. Verifique sua internet e tente de novo.');
         return;
       }
-      // Limpa qualquer sessão antiga antes de salvar a nova
-      localStorage.removeItem('sari_user');
 
-      if (val === 'ADMIN' || isUrlAdmin) {
-        localStorage.setItem('sari_user', JSON.stringify({
-          nome: 'Administrador IFPI',
-          matricula: 'ADMIN-001',
-          isAdmin: true
-        }));
-      } else {
-        localStorage.setItem('sari_user', JSON.stringify({
-          nome: 'Aluno IFPI',
-          matricula: val || '2025123ISINF0026',
-          isAdmin: false
-        }));
+      submitBtn.disabled = true;
+      submitBtn.textContent = modoCadastro ? 'Criando conta...' : 'Entrando...';
+
+      try {
+        if (modoCadastro) {
+          const nome = nomeInput ? nomeInput.value.trim() : '';
+          if (!nome) {
+            alert('Digite seu nome completo para criar a conta.');
+            return;
+          }
+          if (senha.length < 6) {
+            alert('A senha precisa ter pelo menos 6 caracteres.');
+            return;
+          }
+          const { data, error } = await window.sariDB.auth.signUp({
+            email: emailDaMatricula(matricula),
+            password: senha
+          });
+          if (error) throw error;
+          let userId = data.user ? data.user.id : null;
+          if (!data.session) {
+            // Caso a confirmação de e-mail esteja ativa, tenta entrar direto.
+            const login = await window.sariDB.auth.signInWithPassword({
+              email: emailDaMatricula(matricula),
+              password: senha
+            });
+            if (login.error) {
+              alert('Conta criada! Agora faça login com sua matrícula e senha.');
+              toggleModeLink.click();
+              return;
+            }
+            userId = login.data.user.id;
+          }
+          const { error: perfilError } = await window.sariDB.from('perfis')
+            .insert({ id: userId, matricula, nome, role: 'aluno' });
+          if (perfilError && !perfilError.message.includes('duplicate')) throw perfilError;
+          salvarSessaoLocal({ nome, matricula, role: 'aluno' });
+        } else {
+          const { data, error } = await window.sariDB.auth.signInWithPassword({
+            email: emailDaMatricula(matricula),
+            password: senha
+          });
+          if (error) {
+            alert('Matrícula ou senha incorretos. Se ainda não tem conta, clique em "Criar conta".');
+            return;
+          }
+          const { data: perfil } = await window.sariDB.from('perfis')
+            .select('*').eq('id', data.user.id).maybeSingle();
+          if (perfil) {
+            salvarSessaoLocal(perfil);
+          } else {
+            // Conta antiga sem perfil: cria o perfil agora.
+            const nome = matricula === 'ADMIN' ? 'Administrador IFPI' : 'Aluno IFPI';
+            await window.sariDB.from('perfis')
+              .insert({ id: data.user.id, matricula, nome, role: 'aluno' });
+            salvarSessaoLocal({ nome, matricula, role: 'aluno' });
+          }
+        }
+        window.location.href = 'dashboard.html';
+      } catch (err) {
+        console.error(err);
+        alert('Não foi possível concluir: ' + (err.message || 'erro desconhecido'));
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = modoCadastro ? 'Criar conta e entrar' : 'Acessar';
       }
-
-      window.location.href = 'dashboard.html';
     });
   }
 
@@ -88,25 +167,20 @@ document.addEventListener('DOMContentLoaded', () => {
       recoveryForm.addEventListener('submit', (e) => {
         e.preventDefault();
         const inputVal = document.getElementById('recoveryInput').value.trim();
-
         if (!inputVal) return;
 
-        // Procura ou cria mensagem de sucesso interna
         let msgBox = document.getElementById('recoverySuccessMsg');
         if (!msgBox) {
           msgBox = document.createElement('div');
           msgBox.id = 'recoverySuccessMsg';
           msgBox.style.cssText = 'background:#d1fae5; color:#047857; border:1px solid #a7f3d0; padding:12px; border-radius:8px; font-size:0.85rem; font-weight:600; margin-top:15px; display:flex; align-items:center; gap:8px;';
-          msgBox.innerHTML = '<i class="fa-solid fa-paper-plane" style="color:#059669;"></i><span>Instruções de redefinição enviadas com sucesso para o e-mail cadastrado!</span>';
+          msgBox.innerHTML = '<i class="fa-solid fa-paper-plane" style="color:#059669;"></i><span>Procure a secretaria/nutrição para redefinir sua senha.</span>';
           recoveryForm.appendChild(msgBox);
         } else {
           msgBox.style.display = 'flex';
         }
 
-        // Limpa o campo de entrada
         document.getElementById('recoveryInput').value = '';
-
-        // Fecha o modal após 3.5 segundos
         setTimeout(() => {
           recoveryModal.classList.remove('active');
           if (msgBox) msgBox.style.display = 'none';
