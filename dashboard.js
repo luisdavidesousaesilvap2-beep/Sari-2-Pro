@@ -44,6 +44,7 @@ document.addEventListener('DOMContentLoaded', () => {
           el.contentEditable = "false";
           el.classList.remove('editable-active');
         });
+        salvarCardapioNoBanco();
         alert('Cardápio atualizado e salvo com sucesso!');
       }
     });
@@ -79,7 +80,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // ===== MINHA CONTA: FALTAS E DESBLOQUEIO =====
   const faltasKey = 'sari_faltas_' + user.matricula;
-  const faltas = parseInt(localStorage.getItem(faltasKey) || '0', 10);
+  let faltas = parseInt(localStorage.getItem(faltasKey) || '0', 10);
   const faltasCount = document.getElementById('faltasCount');
   if (faltasCount) faltasCount.textContent = `${faltas} de 3`;
   const accountStatusBadge = document.getElementById('accountStatusBadge');
@@ -87,6 +88,24 @@ document.addEventListener('DOMContentLoaded', () => {
     accountStatusBadge.textContent = 'Bloqueada';
     accountStatusBadge.style.backgroundColor = '#fee2e2';
     accountStatusBadge.style.color = '#b91c1c';
+  }
+  const aplicarFaltas = () => {
+    if (faltasCount) faltasCount.textContent = `${faltas} de 3`;
+    if (accountStatusBadge && faltas >= 3) {
+      accountStatusBadge.textContent = 'Bloqueada';
+      accountStatusBadge.style.backgroundColor = '#fee2e2';
+      accountStatusBadge.style.color = '#b91c1c';
+    }
+  };
+  if (window.sariDB) {
+    window.sariDB.from('faltas').select('quantidade').eq('matricula', user.matricula).maybeSingle()
+      .then(({ data }) => {
+        if (data) {
+          faltas = data.quantidade;
+          localStorage.setItem(faltasKey, String(faltas));
+          aplicarFaltas();
+        }
+      }).catch(() => {});
   }
   const requestUnblockBtn = document.getElementById('requestUnblockBtn');
   if (requestUnblockBtn) {
@@ -105,22 +124,36 @@ document.addEventListener('DOMContentLoaded', () => {
   const restrictionsInput = document.getElementById('restrictionsInput');
   const restrictionsSaved = document.getElementById('restrictionsSaved');
   const restrictionsText = document.getElementById('restrictionsText');
-  const savedRestrictions = localStorage.getItem(restrictionsKey) || '';
-  if (savedRestrictions && restrictionsInput && restrictionsSaved && restrictionsText) {
-    restrictionsInput.value = savedRestrictions;
-    restrictionsText.textContent = savedRestrictions;
-    restrictionsSaved.style.display = 'block';
+  const mostrarRestricoes = (val) => {
+    if (!restrictionsInput || !restrictionsSaved || !restrictionsText) return;
+    if (val) {
+      restrictionsInput.value = val;
+      restrictionsText.textContent = val;
+      restrictionsSaved.style.display = 'block';
+    } else {
+      restrictionsSaved.style.display = 'none';
+    }
+  };
+  mostrarRestricoes(localStorage.getItem(restrictionsKey) || '');
+  if (window.sariDB) {
+    window.sariDB.from('restricoes').select('texto').eq('matricula', user.matricula).maybeSingle()
+      .then(({ data }) => {
+        if (data) {
+          localStorage.setItem(restrictionsKey, data.texto || '');
+          mostrarRestricoes(data.texto || '');
+        }
+      }).catch(() => {});
   }
   const saveRestrictionsBtn = document.getElementById('saveRestrictionsBtn');
   if (saveRestrictionsBtn) {
-    saveRestrictionsBtn.addEventListener('click', () => {
+    saveRestrictionsBtn.addEventListener('click', async () => {
       const val = restrictionsInput.value.trim();
       localStorage.setItem(restrictionsKey, val);
-      if (val) {
-        restrictionsText.textContent = val;
-        restrictionsSaved.style.display = 'block';
-      } else {
-        restrictionsSaved.style.display = 'none';
+      mostrarRestricoes(val);
+      if (window.sariDB) {
+        const { error } = await window.sariDB.from('restricoes')
+          .upsert({ matricula: user.matricula, texto: val, updated_at: new Date().toISOString() });
+        if (error) console.warn('Erro ao salvar restrições no banco:', error.message);
       }
       alert('Restrições alimentares salvas!');
     });
@@ -145,6 +178,33 @@ document.addEventListener('DOMContentLoaded', () => {
     localStorage.setItem('sari_agendamentos', JSON.stringify(bookings));
   };
 
+  // Data real de cada dia da semana atual (segunda a sexta)
+  const dataDoDia = (dayKey) => {
+    const ordem = ['segunda', 'terca', 'quarta', 'quinta', 'sexta'];
+    const hoje = new Date();
+    const segunda = new Date(hoje);
+    const desloc = (hoje.getDay() + 6) % 7; // 0 = segunda
+    segunda.setDate(hoje.getDate() - desloc);
+    const d = new Date(segunda);
+    d.setDate(segunda.getDate() + ordem.indexOf(dayKey));
+    return d.toISOString().slice(0, 10);
+  };
+
+  // Carrega do banco os agendamentos desta semana
+  const carregarAgendamentosDoBanco = async () => {
+    if (!window.sariDB) return;
+    const { data, error } = await window.sariDB.from('agendamentos')
+      .select('dia')
+      .eq('matricula', user.matricula)
+      .gte('data', dataDoDia('segunda'))
+      .lte('data', dataDoDia('sexta'));
+    if (!error && data) {
+      bookings = data.map(r => r.dia);
+      saveBookings();
+      renderBookings();
+    }
+  };
+
   const renderBookings = () => {
     DAYS.forEach(d => {
       const btn = document.getElementById(d.btn);
@@ -157,39 +217,77 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   };
   renderBookings();
+  carregarAgendamentosDoBanco();
 
   DAYS.forEach(d => {
     const btn = document.getElementById(d.btn);
     if (!btn) return;
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', async () => {
       if (editMode) return;
       const idx = bookings.indexOf(d.key);
       if (idx >= 0) {
         bookings.splice(idx, 1);
         saveBookings();
         renderBookings();
+        if (window.sariDB) {
+          await window.sariDB.from('agendamentos').delete()
+            .eq('matricula', user.matricula).eq('data', dataDoDia(d.key));
+        }
       } else {
         bookings.push(d.key);
         saveBookings();
         renderBookings();
+        if (window.sariDB) {
+          const { error } = await window.sariDB.from('agendamentos')
+            .insert({ matricula: user.matricula, dia: d.key, data: dataDoDia(d.key) });
+          if (error) console.warn('Erro ao agendar no banco:', error.message);
+        }
         openReceipt([d.key]);
       }
     });
   });
+
+  // ===== CARDÁPIO VINDO DO BANCO =====
+  const aplicarCardapio = (rows) => {
+    rows.forEach(row => {
+      const day = DAYS.find(x => x.key === row.dia);
+      if (!day) return;
+      const btn = document.getElementById(day.btn);
+      const card = btn ? btn.closest('.day-card') : null;
+      if (!card) return;
+      const fields = card.querySelectorAll('.editable-content');
+      if (fields[0]) fields[0].textContent = row.almoco;
+      if (fields[1]) fields[1].textContent = row.lanche;
+    });
+  };
+  if (window.sariDB) {
+    window.sariDB.from('cardapio').select('*')
+      .then(({ data, error }) => { if (!error && data) aplicarCardapio(data); })
+      .catch(() => {});
+  }
+  const salvarCardapioNoBanco = async () => {
+    if (!window.sariDB) return;
+    const rows = DAYS.map(d => {
+      const m = getDayMenu(d.key);
+      return { dia: d.key, almoco: m.lunch, lanche: m.snack, updated_at: new Date().toISOString() };
+    });
+    const { error } = await window.sariDB.from('cardapio').upsert(rows);
+    if (error) console.warn('Erro ao salvar cardápio no banco:', error.message);
+  };
 
   // ===== MODAL DE COMPROVANTE =====
   const receiptModal = document.getElementById('receiptModal');
   const receiptContent = document.getElementById('receiptContent');
   const whatsappReceiptBtn = document.getElementById('whatsappReceiptBtn');
 
-  const getDayMenu = (dayKey) => {
+  function getDayMenu(dayKey) {
     const day = DAYS.find(x => x.key === dayKey);
     const btn = document.getElementById(day.btn);
     const card = btn ? btn.closest('.day-card') : null;
     const lunch = card ? card.querySelectorAll('.editable-content')[0].textContent.trim() : '';
     const snack = card ? card.querySelectorAll('.editable-content')[1].textContent.trim() : '';
     return { label: day.label, lunch, snack };
-  };
+  }
 
   const openReceipt = (dayKeys) => {
     const days = dayKeys.length ? dayKeys : bookings;
@@ -335,7 +433,20 @@ document.addEventListener('DOMContentLoaded', () => {
       checkinModal.classList.remove('active');
     });
 
-    checkinForm.addEventListener('submit', (e) => {
+    // Métrica real: total de agendamentos de hoje no banco
+    if (window.sariDB && user.isAdmin) {
+      const hojeISO = new Date().toISOString().slice(0, 10);
+      window.sariDB.from('agendamentos').select('id', { count: 'exact', head: true }).eq('data', hojeISO)
+        .then(({ count, error }) => {
+          if (!error && count !== null) {
+            document.getElementById('countTotal').textContent = count;
+            pendingCount = Math.max(count - deliveredCount, 0);
+            document.getElementById('countPending').textContent = pendingCount;
+          }
+        }).catch(() => {});
+    }
+
+    checkinForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const val = checkinMatricula.value.trim().toUpperCase();
 
@@ -344,10 +455,21 @@ document.addEventListener('DOMContentLoaded', () => {
       boxApproved.style.display = 'none';
       boxDenied.style.display = 'none';
 
-      // Regra de teste: Digite uma matrícula terminando em número PAR para APROVADO, ou ÍMPAR para NEGADO
-      const lastDigit = parseInt(val.slice(-1));
-      
-      if (!isNaN(lastDigit) && lastDigit % 2 === 0) {
+      // Validação real: procura agendamento de hoje para esta matrícula no banco.
+      // Sem banco (offline), cai na regra de teste antiga: par = aprovado, ímpar = negado.
+      let aprovado = null;
+      if (window.sariDB) {
+        const hojeISO = new Date().toISOString().slice(0, 10);
+        const { data, error } = await window.sariDB.from('agendamentos')
+          .select('id').eq('matricula', val).eq('data', hojeISO).maybeSingle();
+        if (!error) aprovado = !!data;
+      }
+      if (aprovado === null) {
+        const lastDigit = parseInt(val.slice(-1));
+        aprovado = !isNaN(lastDigit) && lastDigit % 2 === 0;
+      }
+
+      if (aprovado) {
         boxApproved.style.display = 'block';
         
         // Atualiza as métricas da tela
