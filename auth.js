@@ -3,6 +3,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const usuarioInput = document.getElementById('usuario');
   const nomeInput = document.getElementById('nome');
   const nomeGroup = document.getElementById('nomeGroup');
+  const loginCurtoInput = document.getElementById('loginCurto');
+  const loginCurtoGroup = document.getElementById('loginCurtoGroup');
   const togglePassword = document.getElementById('togglePassword');
   const senhaInput = document.getElementById('senha');
   const formTitle = document.getElementById('formTitle');
@@ -30,6 +32,7 @@ document.addEventListener('DOMContentLoaded', () => {
       e.preventDefault();
       modoCadastro = !modoCadastro;
       if (nomeGroup) nomeGroup.style.display = modoCadastro ? 'block' : 'none';
+      if (loginCurtoGroup) loginCurtoGroup.style.display = modoCadastro ? 'block' : 'none';
       if (formTitle) formTitle.textContent = modoCadastro ? 'Criar conta' : 'Login';
       if (submitBtn) submitBtn.textContent = modoCadastro ? 'Criar conta e entrar' : 'Acessar';
       toggleModeLink.textContent = modoCadastro
@@ -80,6 +83,11 @@ document.addEventListener('DOMContentLoaded', () => {
             alert('Digite seu nome completo para criar a conta.');
             return;
           }
+          const loginCurto = loginCurtoInput ? loginCurtoInput.value.trim().toLowerCase() : '';
+          if (loginCurto && !/^[a-z0-9._-]{3,20}$/.test(loginCurto)) {
+            alert('Login curto inválido: use de 3 a 20 letras, números, ponto, hífen ou underline, sem espaços.');
+            return;
+          }
           if (senha.length < 6) {
             alert('A senha precisa ter pelo menos 6 caracteres.');
             return;
@@ -104,16 +112,25 @@ document.addEventListener('DOMContentLoaded', () => {
             userId = login.data.user.id;
           }
           const { error: perfilError } = await window.sariDB.from('perfis')
-            .insert({ id: userId, matricula, nome, role: 'aluno' });
+            .insert({ id: userId, matricula, nome, login: loginCurto || null, role: 'aluno' });
+          if (perfilError && perfilError.message.includes('perfis_login_key')) {
+            alert('Esse login curto já está em uso. Escolha outro e tente de novo.');
+            return;
+          }
           if (perfilError && !perfilError.message.includes('duplicate')) throw perfilError;
           salvarSessaoLocal({ nome, matricula, role: 'aluno' });
         } else {
+          let matriculaLogin = matricula;
+          if (!/^\d{4}/.test(matricula) && matricula !== 'ADMIN') {
+            const { data: resolvida } = await window.sariDB.rpc('resolver_login', { p_login: matricula.toLowerCase() });
+            if (resolvida) matriculaLogin = resolvida;
+          }
           const { data, error } = await window.sariDB.auth.signInWithPassword({
-            email: emailDaMatricula(matricula),
+            email: emailDaMatricula(matriculaLogin),
             password: senha
           });
           if (error) {
-            alert('Matrícula ou senha incorretos. Se ainda não tem conta, clique em "Criar conta".');
+            alert('Matrícula/login curto ou senha incorretos. Se ainda não tem conta, clique em "Criar conta".');
             return;
           }
           const { data: perfil } = await window.sariDB.from('perfis')
