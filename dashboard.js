@@ -436,8 +436,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const boxDenied = document.getElementById('boxDenied');
 
   // Variáveis das Métricas de Agendamento
-  let deliveredCount = 89;
-  let pendingCount = 53;
+  let deliveredCount = 0;
+  let pendingCount = 0;
 
   // Converte automaticamente qualquer entrada para maiúsculas
   if (checkinMatricula) {
@@ -459,14 +459,16 @@ document.addEventListener('DOMContentLoaded', () => {
       checkinModal.classList.remove('active');
     });
 
-    // Métrica real: total de agendamentos de hoje no banco
+    // Métricas reais de hoje: total, entregues (quitado) e aguardando
     if (window.sariDB && user.isAdmin) {
       const hojeISO = new Date().toISOString().slice(0, 10);
-      window.sariDB.from('agendamentos').select('id', { count: 'exact', head: true }).eq('data', hojeISO)
-        .then(({ count, error }) => {
-          if (!error && count !== null) {
-            document.getElementById('countTotal').textContent = count;
-            pendingCount = Math.max(count - deliveredCount, 0);
+      window.sariDB.from('agendamentos').select('quitado').eq('data', hojeISO)
+        .then(({ data, error }) => {
+          if (!error && data) {
+            deliveredCount = data.filter(a => a.quitado).length;
+            pendingCount = data.length - deliveredCount;
+            document.getElementById('countTotal').textContent = data.length;
+            document.getElementById('countDelivered').textContent = deliveredCount;
             document.getElementById('countPending').textContent = pendingCount;
           }
         }).catch(() => {});
