@@ -208,6 +208,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const segunda = new Date(hoje);
     const desloc = (hoje.getDay() + 6) % 7; // 0 = segunda
     segunda.setDate(hoje.getDate() - desloc);
+    if (hoje.getDay() === 0 || hoje.getDay() === 6) segunda.setDate(segunda.getDate() + 7); // fim de semana: agenda a próxima semana
     const d = new Date(segunda);
     d.setDate(segunda.getDate() + ordem.indexOf(dayKey));
     return d.toISOString().slice(0, 10);
