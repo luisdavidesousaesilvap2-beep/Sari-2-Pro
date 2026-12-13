@@ -267,12 +267,17 @@ document.addEventListener('DOMContentLoaded', () => {
       const user = data && data.session ? data.session.user : null;
       if (!user) return;
 
-      // Voltou pelo link de recuperação de senha: marca para trocar a senha
-      // no dashboard (o código digitado no modal marca direto).
+      // Voltou pelo link de recuperação de senha: marca para a troca
+      // OBRIGATÓRIA de senha no dashboard (o código digitado no modal
+      // marca direto). Duas detecções, sem prender login normal/Google:
+      // 1) o retorno do link traz type=recovery/magiclink no hash da URL;
+      // 2) a marca deixada ao enviar o e-mail, casando com o e-mail logado.
       try {
+        const tipoRetorno = (hashParams.get('type') || '').toLowerCase();
         const pendente = JSON.parse(localStorage.getItem('sari_recuperacao_pendente') || 'null');
-        if (pendente && pendente.email === (user.email || '').toLowerCase()
-            && Date.now() - pendente.ts < 60 * 60 * 1000) {
+        const marcaConfere = pendente && pendente.email === (user.email || '').toLowerCase()
+          && Date.now() - pendente.ts < 60 * 60 * 1000;
+        if (tipoRetorno === 'recovery' || tipoRetorno === 'magiclink' || marcaConfere) {
           localStorage.setItem('sari_trocar_senha', '1');
           localStorage.removeItem('sari_recuperacao_pendente');
         }
@@ -367,6 +372,9 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             throw perfilError;
           }
+          // Cadastro concluído já criando a senha: nenhuma troca pendente.
+          localStorage.removeItem('sari_recuperacao_pendente');
+          localStorage.removeItem('sari_trocar_senha');
           salvarEmailInstitucional(usuarioGoogle.email);
           salvarSessaoLocal({ nome, matricula, role: 'aluno' });
         } else if (modoCadastro) {
@@ -572,8 +580,10 @@ document.addEventListener('DOMContentLoaded', () => {
             JSON.stringify({ email, ts: Date.now() }));
           if (recoveryCodeForm) recoveryCodeForm.style.display = 'block';
           mostrarMensagemRecuperacao(
-            'Enviamos um código/link para o seu e-mail institucional. ' +
-            'Digite o código aqui ou abra o link recebido no e-mail.', 'sucesso');
+            'Enviamos um código temporário para o seu e-mail institucional. ' +
+            'Digite o código aqui (ou abra o link do e-mail): ele entra como ' +
+            'senha provisória e, logo em seguida, você terá que criar uma ' +
+            'senha nova para usar o site.', 'sucesso');
           if (recoverySendBtn) recoverySendBtn.textContent = 'Enviar novamente';
           if (recoveryCodeInput) recoveryCodeInput.focus();
         } catch (err) {
@@ -620,7 +630,9 @@ document.addEventListener('DOMContentLoaded', () => {
           }
           localStorage.setItem('sari_email_institucional', emailRecuperacao);
           localStorage.removeItem('sari_recuperacao_pendente');
-          // O dashboard lê esta marca e abre a troca de senha.
+          // Código temporário aceito = senha provisória. O dashboard lê
+          // esta marca e BLOQUEIA o uso até a pessoa criar a senha dela;
+          // a marca só sai depois que a nova senha é salva com sucesso.
           localStorage.setItem('sari_trocar_senha', '1');
           window.location.href = 'dashboard.html';
         } catch (err) {
@@ -630,7 +642,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } finally {
           if (recoveryVerifyBtn) {
             recoveryVerifyBtn.disabled = false;
-            recoveryVerifyBtn.textContent = 'Entrar com o código';
+            recoveryVerifyBtn.textContent = 'Entrar e criar nova senha';
           }
         }
       });

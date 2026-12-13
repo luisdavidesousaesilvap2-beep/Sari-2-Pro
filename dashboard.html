@@ -328,12 +328,12 @@
   <div class="modal-overlay" id="passwordModal">
     <div class="modal-card checkin-card">
       <div class="modal-header">
-        <h3><i class="fa-solid fa-key"></i> Trocar Senha</h3>
+        <h3 id="passwordModalTitle"><i class="fa-solid fa-key"></i> Trocar Senha</h3>
         <button type="button" class="modal-close" id="closePasswordBtn">&times;</button>
       </div>
-      <p class="modal-desc">Crie uma senha só sua, com pelo menos 6 caracteres. Ela passa a valer já no próximo login.</p>
+      <p class="modal-desc" id="passwordModalDesc">Crie uma senha só sua, com pelo menos 6 caracteres. Ela passa a valer já no próximo login.</p>
       <form id="passwordForm">
-        <div class="input-group">
+        <div class="input-group" id="currentPasswordGroup">
           <label for="currentPassword">Senha atual:</label>
           <input type="password" id="currentPassword" minlength="6" maxlength="72" autocomplete="off" placeholder="Deixe em branco se nunca trocou">
         </div>
@@ -345,13 +345,13 @@
           <label for="confirmPassword">Confirmar nova senha:</label>
           <input type="password" id="confirmPassword" minlength="6" maxlength="72" required autocomplete="off">
         </div>
-        <button type="submit" class="btn-primary-checkin">Salvar Nova Senha</button>
+        <button type="submit" class="btn-primary-checkin" id="passwordSubmitBtn">Salvar Nova Senha</button>
       </form>
       <p class="profile-note" id="passwordMsg" style="display: none; margin-top: 12px;"></p>
     </div>
   </div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase.js"></script>
-  <script src="dashboard.js?v=5"></script>
+  <script src="dashboard.js?v=6"></script>
 </body>
 </html>

@@ -428,23 +428,61 @@ document.addEventListener('DOMContentLoaded', () => {
   const passwordModal = document.getElementById('passwordModal');
   const passwordMsg = document.getElementById('passwordMsg');
   const passwordKey = 'sari_senha_' + (user.isAdmin ? 'ADMIN' : user.matricula);
+  const closePasswordBtn = document.getElementById('closePasswordBtn');
+  const passwordModalTitle = document.getElementById('passwordModalTitle');
+  const passwordModalDesc = document.getElementById('passwordModalDesc');
+  const currentPasswordGroup = document.getElementById('currentPasswordGroup');
+  const passwordSubmitBtn = document.getElementById('passwordSubmitBtn');
+  // Troca obrigatória: entrou com o código temporário (ou link) do e-mail.
+  // A marca NÃO é apagada ao abrir: só sai quando a nova senha é salva,
+  // então recarregar a página mantém o bloqueio.
+  let trocaSenhaObrigatoria = localStorage.getItem('sari_trocar_senha') === '1';
+
+  const abrirTrocaSenhaObrigatoria = () => {
+    if (passwordModalTitle) {
+      passwordModalTitle.innerHTML = '<i class="fa-solid fa-key"></i> Crie sua nova senha';
+    }
+    if (passwordModalDesc) {
+      passwordModalDesc.textContent =
+        'Você entrou com o código temporário do e-mail, que funciona como ' +
+        'senha provisória. Para usar o site, crie agora uma senha só sua, ' +
+        'com pelo menos 6 caracteres. Sem isso, o SARI 2 PRO fica bloqueado.';
+    }
+    // Quem esqueceu a senha não tem "senha atual" para informar.
+    if (currentPasswordGroup) currentPasswordGroup.style.display = 'none';
+    if (closePasswordBtn) closePasswordBtn.style.display = 'none';
+    passwordModal.setAttribute('role', 'alertdialog');
+    passwordModal.setAttribute('aria-modal', 'true');
+    document.body.style.overflow = 'hidden';
+    passwordModal.classList.add('active');
+    const nova = document.getElementById('newPassword');
+    if (nova) nova.focus();
+  };
+
+  const liberarTrocaSenhaObrigatoria = () => {
+    trocaSenhaObrigatoria = false;
+    localStorage.removeItem('sari_trocar_senha');
+    if (closePasswordBtn) closePasswordBtn.style.display = '';
+    if (currentPasswordGroup) currentPasswordGroup.style.display = '';
+    document.body.style.overflow = '';
+  };
 
   document.getElementById('openPasswordBtn').addEventListener('click', () => {
+    if (trocaSenhaObrigatoria) { abrirTrocaSenhaObrigatoria(); return; }
     passwordMsg.style.display = 'none';
     document.getElementById('passwordForm').reset();
     passwordModal.classList.add('active');
   });
-  document.getElementById('closePasswordBtn').addEventListener('click', () => {
+  closePasswordBtn.addEventListener('click', () => {
+    if (trocaSenhaObrigatoria) return; // sem X na troca obrigatória
     passwordModal.classList.remove('active');
   });
-  // Veio da recuperação por e-mail institucional (item 3): abre a troca de senha.
-  if (localStorage.getItem('sari_trocar_senha') === '1') {
-    localStorage.removeItem('sari_trocar_senha');
-    passwordMsg.textContent = 'Você entrou com o código do e-mail. Crie uma nova senha para a sua conta.';
-    passwordMsg.style.display = 'block';
-    passwordMsg.style.color = '#047857';
-    passwordMsg.style.fontWeight = '700';
-    passwordModal.classList.add('active');
+  document.addEventListener('keydown', (e) => {
+    if (trocaSenhaObrigatoria && e.key === 'Escape') e.preventDefault();
+  });
+  // Veio da recuperação por e-mail institucional: bloqueia até trocar.
+  if (trocaSenhaObrigatoria) {
+    abrirTrocaSenhaObrigatoria();
   }
   document.getElementById('passwordForm').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -468,22 +506,46 @@ document.addEventListener('DOMContentLoaded', () => {
       showMsg('A confirmação não bate com a nova senha.', false);
       return;
     }
-    if (window.sariDB) {
-      const { error } = await window.sariDB.auth.updateUser({ password: next });
-      if (error) {
-        showMsg('Erro ao trocar a senha: ' + error.message, false);
-        return;
+    if (trocaSenhaObrigatoria && !window.sariDB) {
+      showMsg('Sem conexão com o banco de dados. Verifique sua internet e tente de novo.', false);
+      return;
+    }
+    if (passwordSubmitBtn) {
+      passwordSubmitBtn.disabled = true;
+      passwordSubmitBtn.textContent = 'Salvando...';
+    }
+    try {
+      if (window.sariDB) {
+        const { error } = await window.sariDB.auth.updateUser({ password: next });
+        if (error) {
+          showMsg('Erro ao trocar a senha: ' + error.message, false);
+          return;
+        }
+      }
+    } catch (err) {
+      console.error(err);
+      showMsg('Não foi possível salvar a nova senha agora. Tente de novo.', false);
+      return;
+    } finally {
+      if (passwordSubmitBtn) {
+        passwordSubmitBtn.disabled = false;
+        passwordSubmitBtn.textContent = 'Salvar Nova Senha';
       }
     }
     localStorage.setItem(passwordKey, next);
-    showMsg('Senha alterada com sucesso! Ela já vale no próximo login.', true);
-    setTimeout(() => passwordModal.classList.remove('active'), 2000);
+    const eraObrigatoria = trocaSenhaObrigatoria;
+    if (eraObrigatoria) liberarTrocaSenhaObrigatoria();
+    showMsg(eraObrigatoria
+      ? 'Senha criada com sucesso! Agora você já pode usar o site.'
+      : 'Senha alterada com sucesso! Ela já vale no próximo login.', true);
+    setTimeout(() => passwordModal.classList.remove('active'), eraObrigatoria ? 1200 : 2000);
   });
 
-  // Fechar os novos modais clicando fora deles
+  // Fechar os novos modais clicando fora deles (menos na troca obrigatória)
   [receiptModal, cardModal, passwordModal].forEach(modal => {
     if (!modal) return;
     modal.addEventListener('click', (e) => {
+      if (modal === passwordModal && trocaSenhaObrigatoria) return;
       if (e.target === modal) modal.classList.remove('active');
     });
   });
