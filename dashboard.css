@@ -7,6 +7,13 @@
 
 body.dashboard-body {
   background-color: #e8f1ec;
+  background-image:
+    radial-gradient(ellipse 900px 520px at 8% -6%, rgba(47, 191, 113, 0.16), transparent 65%),
+    radial-gradient(ellipse 820px 560px at 96% 12%, rgba(10, 122, 68, 0.12), transparent 65%),
+    radial-gradient(rgba(10, 122, 68, 0.07) 1.5px, transparent 1.5px),
+    linear-gradient(180deg, #eef6f1 0%, #e8f1ec 340px, #e2eee6 100%);
+  background-size: auto, auto, 22px 22px, auto;
+  background-attachment: fixed;
   color: #1c2f26;
   min-height: 100vh;
 }
@@ -14,6 +21,11 @@ body.dashboard-body {
 /* Header */
 .top-header {
   background-color: #063d28;
+  background-image:
+    radial-gradient(ellipse 560px 220px at 12% 0%, rgba(47, 191, 113, 0.30), transparent 70%),
+    radial-gradient(rgba(255, 255, 255, 0.10) 1.5px, transparent 1.5px),
+    linear-gradient(120deg, #07452e, #063d28 55%, #052f1f);
+  background-size: auto, 18px 18px, auto;
   color: white;
   padding: 15px 40px;
 }
@@ -661,7 +673,17 @@ body.dashboard-body {
 }
 
 /* ===== NOVO: TEMA ESCURO ===== */
-body.dark { background-color: #0b1f16; color: #e3f0e8; }
+body.dark {
+  background-color: #0b1f16;
+  background-image:
+    radial-gradient(ellipse 900px 520px at 8% -6%, rgba(47, 191, 113, 0.14), transparent 65%),
+    radial-gradient(ellipse 820px 560px at 96% 12%, rgba(10, 122, 68, 0.16), transparent 65%),
+    radial-gradient(rgba(185, 232, 204, 0.05) 1.5px, transparent 1.5px),
+    linear-gradient(180deg, #0d261a 0%, #0b1f16 340px, #081a11 100%);
+  background-size: auto, auto, 22px 22px, auto;
+  background-attachment: fixed;
+  color: #e3f0e8;
+}
 
 body.dark .admin-section { background-color: #142e21; border-left-color: #2fbf71; }
 body.dark .admin-header-title h3 { color: #f2f8f4; }

@@ -7,6 +7,11 @@
 
 body.login-body {
   background-color: #063d28;
+  background-image:
+    radial-gradient(ellipse 720px 520px at 12% 8%, rgba(47, 191, 113, 0.26), transparent 65%),
+    radial-gradient(ellipse 820px 600px at 88% 92%, rgba(10, 122, 68, 0.38), transparent 65%),
+    radial-gradient(ellipse 520px 420px at 72% 18%, rgba(185, 232, 204, 0.10), transparent 70%),
+    linear-gradient(160deg, #07452e 0%, #063d28 45%, #042a1b 100%);
   min-height: 100vh;
   display: flex;
   align-items: center;
@@ -32,8 +37,69 @@ body.login-body {
   pointer-events: none;
 }
 
-.shape-large { width: 300px; height: 300px; top: 10%; left: 5%; }
-.shape-small { width: 120px; height: 120px; bottom: 12%; right: 8%; }
+.shape-large { width: 300px; height: 300px; top: 10%; left: 5%; transform: rotate(14deg); animation: floaty 13s ease-in-out infinite alternate; }
+.shape-small { width: 120px; height: 120px; bottom: 12%; right: 8%; transform: rotate(-12deg); animation: floaty 10s ease-in-out infinite alternate-reverse; }
+
+/* Camadas extras do fundo (decorativas) */
+.bottom-pattern {
+  position: absolute;
+  bottom: 0; left: 0;
+  width: 320px; height: 320px;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.12) 2px, transparent 2px);
+  background-size: 16px 16px;
+  -webkit-mask-image: radial-gradient(circle at bottom left, #000 30%, transparent 75%);
+  mask-image: radial-gradient(circle at bottom left, #000 30%, transparent 75%);
+  pointer-events: none;
+}
+.top-pattern {
+  -webkit-mask-image: radial-gradient(circle at top right, #000 30%, transparent 75%);
+  mask-image: radial-gradient(circle at top right, #000 30%, transparent 75%);
+}
+.shape-ring {
+  position: absolute;
+  border: 2px solid rgba(185, 232, 204, 0.22);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.ring-large { width: 420px; height: 420px; top: -170px; left: -130px; animation: floaty 16s ease-in-out infinite alternate; }
+.ring-medium { width: 190px; height: 190px; bottom: 6%; left: 38%; border-color: rgba(47, 191, 113, 0.28); animation: floaty 12s ease-in-out infinite alternate-reverse; }
+.ring-small { width: 84px; height: 84px; top: 16%; right: 30%; border-width: 10px; border-color: rgba(47, 191, 113, 0.16); animation: floaty 9s ease-in-out infinite alternate; }
+.shape-diamond {
+  position: absolute;
+  width: 90px; height: 90px;
+  top: 58%; left: 3%;
+  border-radius: 18px;
+  background: rgba(47, 191, 113, 0.10);
+  transform: rotate(45deg);
+  pointer-events: none;
+  animation: floaty 11s ease-in-out infinite alternate;
+}
+.shape-dot {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(185, 232, 204, 0.35);
+  pointer-events: none;
+}
+.dot-1 { width: 12px; height: 12px; top: 24%; left: 34%; }
+.dot-2 { width: 8px; height: 8px; top: 72%; right: 26%; background: rgba(47, 191, 113, 0.55); }
+.dot-3 { width: 16px; height: 16px; bottom: 20%; left: 16%; background: rgba(47, 191, 113, 0.22); }
+.dot-4 { width: 7px; height: 7px; top: 8%; right: 44%; }
+.bg-icon {
+  position: absolute;
+  color: rgba(185, 232, 204, 0.09);
+  pointer-events: none;
+  line-height: 1;
+}
+.bg-icon-utensils { font-size: 190px; bottom: -34px; right: 3%; transform: rotate(-14deg); animation: floaty 15s ease-in-out infinite alternate; }
+.bg-icon-bowl { font-size: 110px; top: 5%; left: 30%; transform: rotate(10deg); color: rgba(185, 232, 204, 0.07); animation: floaty 12s ease-in-out infinite alternate-reverse; }
+.bg-icon-mug { font-size: 84px; bottom: 30%; left: 6%; transform: rotate(-8deg); color: rgba(185, 232, 204, 0.08); }
+@keyframes floaty {
+  from { translate: 0 0; }
+  to { translate: 0 -16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .decorative-shape, .shape-ring, .shape-diamond, .bg-icon { animation: none; }
+}
 
 /* Container Principal em Duas Colunas */
 .login-wrapper {
@@ -304,6 +370,9 @@ body.login-body {
   .brand-info-list {
     display: none;
   }
+  .bg-icon-bowl, .ring-medium, .shape-diamond { display: none; }
+  .bg-icon-utensils { font-size: 130px; opacity: 0.7; }
+  .shape-large { width: 190px; height: 190px; }
 }
 
 /* Status do sistema na página de login */
