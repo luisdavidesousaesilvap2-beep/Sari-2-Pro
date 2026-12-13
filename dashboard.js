@@ -23,14 +23,23 @@ document.addEventListener('DOMContentLoaded', () => {
     return partes.length === 3 ? `${partes[2]}/${partes[1]}/${partes[0]}` : String(iso);
   };
 
-  // Separação de visão: admin não vê os cards de aluno (Minha Conta / Restrições)
+  // Separação de visão: admin não vê os cards de aluno (Minha Conta /
+  // Restrições / Acesso Rápido). Sem nenhum card, a grade inteira some
+  // para o Cardápio da Semana subir sem buraco; o Trocar Senha do admin
+  // fica no header, ao lado do nome/sair.
   const aplicarVisaoPorPerfil = () => {
     if (adminControlPanel) adminControlPanel.style.display = user.isAdmin ? '' : 'none';
     if (toggleAdminBtn) toggleAdminBtn.style.display = user.isAdmin ? '' : 'none';
     const cardMinhaConta = document.getElementById('cardMinhaConta');
     const cardRestricoes = document.getElementById('cardRestricoes');
+    const cardAcessoRapido = document.getElementById('cardAcessoRapido');
+    const profileGrid = document.getElementById('profileGrid');
+    const openPasswordBtnAdmin = document.getElementById('openPasswordBtnAdmin');
     if (cardMinhaConta) cardMinhaConta.style.display = user.isAdmin ? 'none' : '';
     if (cardRestricoes) cardRestricoes.style.display = user.isAdmin ? 'none' : '';
+    if (cardAcessoRapido) cardAcessoRapido.style.display = user.isAdmin ? 'none' : '';
+    if (profileGrid) profileGrid.style.display = user.isAdmin ? 'none' : '';
+    if (openPasswordBtnAdmin) openPasswordBtnAdmin.style.display = user.isAdmin ? '' : 'none';
   };
 
   // Guarda de acesso: precisa estar logado no Supabase; perfil vem do banco.
@@ -467,12 +476,16 @@ document.addEventListener('DOMContentLoaded', () => {
     document.body.style.overflow = '';
   };
 
-  document.getElementById('openPasswordBtn').addEventListener('click', () => {
+  const abrirTrocaSenha = () => {
     if (trocaSenhaObrigatoria) { abrirTrocaSenhaObrigatoria(); return; }
     passwordMsg.style.display = 'none';
     document.getElementById('passwordForm').reset();
     passwordModal.classList.add('active');
-  });
+  };
+  // Aluno: botão no Acesso Rápido. Admin: botão no header. Mesmo modal.
+  document.getElementById('openPasswordBtn').addEventListener('click', abrirTrocaSenha);
+  const openPasswordBtnAdmin = document.getElementById('openPasswordBtnAdmin');
+  if (openPasswordBtnAdmin) openPasswordBtnAdmin.addEventListener('click', abrirTrocaSenha);
   closePasswordBtn.addEventListener('click', () => {
     if (trocaSenhaObrigatoria) return; // sem X na troca obrigatória
     passwordModal.classList.remove('active');

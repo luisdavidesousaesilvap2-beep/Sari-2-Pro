@@ -105,6 +105,33 @@ body.dashboard-body {
   color: #ef4444;
 }
 
+/* Trocar Senha do admin no header (admin não tem o card Acesso Rápido) */
+.header-password-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(185, 205, 193, 0.45);
+  border-radius: 999px;
+  color: #e6f5ec;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 7px 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+.header-password-btn:hover {
+  background: rgba(47, 191, 113, 0.22);
+  border-color: #2fbf71;
+}
+
+@media (max-width: 650px) {
+  .header-password-btn span { display: none; }
+  .header-password-btn { padding: 7px 10px; }
+}
+
 /* Container Principal */
 .dashboard-container {
   max-width: 1400px;

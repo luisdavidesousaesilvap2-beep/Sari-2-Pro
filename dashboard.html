@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SARI 2 PRO - Sistema de Agendamento</title>
-  <link rel="stylesheet" href="dashboard.css?v=5">
+  <link rel="stylesheet" href="dashboard.css?v=6">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body class="dashboard-body">
@@ -24,6 +24,9 @@
           <span class="user-name" id="userName">Usuário</span>
           <span class="user-mat" id="userMat">Matrícula: ---</span>
         </div>
+        <button class="header-password-btn" id="openPasswordBtnAdmin" title="Trocar Senha" style="display: none;">
+          <i class="fa-solid fa-key"></i> <span>Trocar Senha</span>
+        </button>
         <button class="theme-btn" id="themeToggle" title="Mudar tema (claro/escuro)">
           <i class="fa-solid fa-moon"></i>
         </button>
@@ -121,7 +124,7 @@
       </div>
     </div>
     <!-- MEU PERFIL: CONTA, RESTRIÇÕES E ACESSO RÁPIDO -->
-    <section class="profile-grid">
+    <section class="profile-grid" id="profileGrid">
       <div class="profile-card" id="cardMinhaConta">
         <h3><i class="fa-solid fa-user-check"></i> Minha Conta</h3>
         <p class="profile-line"><strong>Status:</strong> <span class="status-badge" id="accountStatusBadge">Ativa</span></p>
@@ -136,7 +139,7 @@
         <button class="btn-profile" id="saveRestrictionsBtn"><i class="fa-solid fa-floppy-disk"></i> Salvar</button>
         <p class="profile-line" id="restrictionsSaved" style="display: none;">Salvo: <strong id="restrictionsText"></strong></p>
       </div>
-      <div class="profile-card">
+      <div class="profile-card" id="cardAcessoRapido">
         <h3><i class="fa-solid fa-bolt"></i> Acesso Rápido</h3>
         <button class="btn-profile" id="openCardBtn"><i class="fa-solid fa-id-card"></i> Meu Cartão SARI</button>
         <button class="btn-profile" id="openPasswordBtn"><i class="fa-solid fa-key"></i> Trocar Senha</button>
@@ -352,6 +355,6 @@
   </div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase.js"></script>
-  <script src="dashboard.js?v=6"></script>
+  <script src="dashboard.js?v=7"></script>
 </body>
 </html>
