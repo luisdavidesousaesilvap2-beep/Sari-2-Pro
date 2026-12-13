@@ -460,6 +460,20 @@ document.addEventListener('DOMContentLoaded', () => {
       checkinModal.classList.remove('active');
     });
 
+    // Agendamentos por dia da semana (segunda a sexta)
+    if (window.sariDB && user.isAdmin) {
+      window.sariDB.from('agendamentos').select('dia')
+        .gte('data', dataDoDia('segunda')).lte('data', dataDoDia('sexta'))
+        .then(({ data, error }) => {
+          if (!error && data) {
+            DAYS.forEach(d => {
+              const el = document.getElementById('count-' + d.key);
+              if (el) el.textContent = data.filter(a => a.dia === d.key).length;
+            });
+          }
+        }).catch(() => {});
+    }
+
     // Métricas reais de hoje: total, entregues (quitado) e aguardando
     if (window.sariDB && user.isAdmin) {
       const hojeISO = new Date().toISOString().slice(0, 10);
