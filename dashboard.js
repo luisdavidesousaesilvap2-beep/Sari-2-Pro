@@ -61,7 +61,7 @@ document.addEventListener('DOMContentLoaded', () => {
           el.classList.add('editable-active');
         });
       } else {
-        toggleAdminBtn.style.backgroundColor = '#2563eb';
+        toggleAdminBtn.style.backgroundColor = '#0a7a44';
         toggleAdminBtn.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Modo ADM (Editar Cardápio)';
         editableFields.forEach(el => {
           el.contentEditable = "false";

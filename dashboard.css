@@ -6,14 +6,14 @@
 }
 
 body.dashboard-body {
-  background-color: #d1d9e0;
-  color: #1e293b;
+  background-color: #e8f1ec;
+  color: #1c2f26;
   min-height: 100vh;
 }
 
 /* Header */
 .top-header {
-  background-color: #0b291e;
+  background-color: #063d28;
   color: white;
   padding: 15px 40px;
 }
@@ -35,7 +35,7 @@ body.dashboard-body {
 .brand-icon {
   width: 28px;
   height: 28px;
-  stroke: #2ec4b6;
+  stroke: #2fbf71;
 }
 
 .logo-area h1 {
@@ -51,14 +51,14 @@ body.dashboard-body {
 }
 
 .avatar-icon {
-  background-color: #1e4d3b;
+  background-color: #0b5a39;
   width: 36px;
   height: 36px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #2ec4b6;
+  color: #2fbf71;
   font-size: 1.1rem;
 }
 
@@ -80,7 +80,7 @@ body.dashboard-body {
 .logout-btn {
   background: transparent;
   border: none;
-  color: #a0aec0;
+  color: #b9cdc1;
   font-size: 1.1rem;
   cursor: pointer;
   margin-left: 10px;
@@ -101,11 +101,11 @@ body.dashboard-body {
 
 /* Seção do ADM e Métricas */
 .admin-section {
-  background-color: #e2e8f0;
+  background-color: #e2efe6;
   padding: 22px 25px;
   border-radius: 16px;
   margin-bottom: 25px;
-  border-left: 5px solid #2563eb;
+  border-left: 5px solid #0a7a44;
 }
 
 .admin-header-title {
@@ -117,11 +117,11 @@ body.dashboard-body {
 
 .admin-header-title h3 {
   font-size: 1.1rem;
-  color: #1e293b;
+  color: #1c2f26;
 }
 
 .btn-checkin-modal {
-  background-color: #0288d1;
+  background-color: #0a7a44;
   color: white;
   border: none;
   padding: 10px 16px;
@@ -135,7 +135,7 @@ body.dashboard-body {
 }
 
 .btn-checkin-modal:hover {
-  background-color: #0277bd;
+  background-color: #075e34;
 }
 
 .metrics-grid {
@@ -164,7 +164,7 @@ body.dashboard-body {
   font-size: 1.3rem;
 }
 
-.card-total .metric-icon { background-color: #e0f2fe; color: #0288d1; }
+.card-total .metric-icon { background-color: #dff3e7; color: #0a7a44; }
 .card-delivered .metric-icon { background-color: #dcfce7; color: #15803d; }
 .card-pending .metric-icon { background-color: #fef3c7; color: #b45309; }
 
@@ -176,12 +176,12 @@ body.dashboard-body {
 .metric-number {
   font-size: 1.4rem;
   font-weight: 800;
-  color: #0f172a;
+  color: #10231a;
 }
 
 .metric-label {
   font-size: 0.75rem;
-  color: #64748b;
+  color: #5f7267;
   font-weight: 600;
 }
 
@@ -212,19 +212,19 @@ body.dashboard-body {
 }
 
 .info-blue { 
-  background-color: #cbd5e1; 
-  color: #0f172a; 
+  background-color: #dcefe3; 
+  color: #10231a; 
 }
 
 .card-text h3 { 
   font-size: 0.95rem; 
-  color: #334155; 
+  color: #2f463a; 
   margin-bottom: 4px; 
 }
 
 .card-text p { 
   font-size: 0.85rem; 
-  color: #64748b; 
+  color: #5f7267; 
 }
 
 /* Card de Status do Aluno Clean */
@@ -236,17 +236,17 @@ body.dashboard-body {
   align-items: center;
   gap: 18px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-  border: 1px solid #e2e8f0;
+  border: 1px solid #dce8df;
 }
 
 .status-icon {
-  background-color: #ecfdf5;
-  color: #059669;
+  background-color: #e6f5ec;
+  color: #067647;
 }
 
 .status-card h3 {
   font-size: 0.85rem;
-  color: #64748b;
+  color: #5f7267;
   font-weight: 600;
   margin-bottom: 6px;
   text-transform: uppercase;
@@ -257,8 +257,8 @@ body.dashboard-body {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background-color: #d1fae5;
-  color: #047857;
+  background-color: #cdeed9;
+  color: #065f3a;
   font-size: 0.85rem;
   font-weight: 700;
   padding: 6px 12px;
@@ -273,11 +273,11 @@ body.dashboard-body {
   margin-bottom: 25px;
 }
 
-.section-header h2 { font-size: 1.6rem; color: #0f172a; font-weight: 700; }
-.sub-text { font-size: 0.85rem; color: #64748b; margin-top: 4px; }
+.section-header h2 { font-size: 1.6rem; color: #10231a; font-weight: 700; }
+.sub-text { font-size: 0.85rem; color: #5f7267; margin-top: 4px; }
 
 .admin-toggle-btn {
-  background-color: #2563eb;
+  background-color: #0a7a44;
   color: white;
   border: none;
   padding: 10px 18px;
@@ -291,7 +291,7 @@ body.dashboard-body {
   transition: all 0.2s;
 }
 
-.admin-toggle-btn:hover { background-color: #1d4ed8; }
+.admin-toggle-btn:hover { background-color: #075e34; }
 
 /* Grid do Cardápio */
 .menu-grid {
@@ -301,7 +301,7 @@ body.dashboard-body {
 }
 
 .day-card {
-  background-color: #e2e8f0;
+  background-color: #eef5f0;
   border-radius: 16px;
   padding: 20px;
   display: flex;
@@ -309,16 +309,16 @@ body.dashboard-body {
   min-height: 420px;
 }
 
-.day-card.active-day { border: 1px solid #10b981; }
+.day-card.active-day { border: 1px solid #1fa463; }
 .day-header { margin-bottom: 16px; }
-.day-header h3 { font-size: 1.05rem; color: #0f172a; font-weight: 700; }
-.day-date { font-size: 0.75rem; color: #64748b; }
+.day-header h3 { font-size: 1.05rem; color: #10231a; font-weight: 700; }
+.day-date { font-size: 0.75rem; color: #5f7267; }
 
 .meal-group { margin-bottom: 14px; }
 .meal-label {
   font-size: 0.7rem;
   font-weight: 700;
-  color: #64748b;
+  color: #5f7267;
   letter-spacing: 0.5px;
   display: block;
   margin-bottom: 4px;
@@ -326,14 +326,14 @@ body.dashboard-body {
 
 .editable-content {
   font-size: 0.82rem;
-  color: #1e293b;
+  color: #1c2f26;
   line-height: 1.35;
   font-weight: 600;
 }
 
 .editable-active {
   background-color: #ffffff;
-  border: 1px dashed #2563eb;
+  border: 1px dashed #0a7a44;
   padding: 6px;
   border-radius: 6px;
   outline: none;
@@ -354,16 +354,16 @@ body.dashboard-body {
   gap: 6px;
 }
 
-.btn-agendar.agendado { background-color: #10b981; color: #022c22; }
-.btn-agendar.disponivel { background-color: #2ec4b6; color: #0f382c; }
-.btn-agendar.disabled { background-color: #cbd5e1; color: #64748b; cursor: not-allowed; }
+.btn-agendar.agendado { background-color: #0e7c46; color: #ffffff; }
+.btn-agendar.disponivel { background-color: #35c878; color: #05331f; }
+.btn-agendar.disabled { background-color: #d3ded6; color: #6b7f72; cursor: not-allowed; }
 
 /* MODAL DE PORTARIA */
 .modal-overlay {
   position: fixed;
   top: 0; left: 0;
   width: 100vw; height: 100vh;
-  background: rgba(11, 41, 30, 0.7);
+  background: rgba(6, 61, 40, 0.72);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
@@ -400,12 +400,12 @@ body.dashboard-body {
   border: none;
   font-size: 1.6rem;
   cursor: pointer;
-  color: #64748b;
+  color: #5f7267;
 }
 
 .modal-desc {
   font-size: 0.9rem;
-  color: #64748b;
+  color: #5f7267;
   margin-bottom: 20px;
 }
 
@@ -413,7 +413,7 @@ body.dashboard-body {
   display: block;
   font-size: 0.9rem;
   font-weight: 700;
-  color: #334155;
+  color: #2f463a;
   margin-bottom: 6px;
 }
 
@@ -422,7 +422,7 @@ body.dashboard-body {
   padding: 12px 15px;
   font-size: 1.1rem;
   font-weight: 600;
-  border: 2px solid #cbd5e1;
+  border: 2px solid #c9d8cf;
   border-radius: 8px;
   outline: none;
   text-transform: uppercase;
@@ -430,13 +430,13 @@ body.dashboard-body {
 }
 
 #checkinMatricula:focus {
-  border-color: #0288d1;
+  border-color: #0a7a44;
 }
 
 .btn-primary-checkin {
   width: 100%;
   padding: 14px;
-  background-color: #0288d1;
+  background-color: #0a7a44;
   color: white;
   border: none;
   border-radius: 8px;
@@ -448,7 +448,7 @@ body.dashboard-body {
 }
 
 .btn-primary-checkin:hover {
-  background-color: #0277bd;
+  background-color: #075e34;
 }
 
 .status-box {
@@ -465,7 +465,7 @@ body.dashboard-body {
 .status-box.approved {
   background-color: #dcfce7;
   color: #15803d;
-  border: 2px solid #22c55e;
+  border: 2px solid #2fbf71;
 }
 
 .status-box.denied {
@@ -492,7 +492,7 @@ body.dashboard-body {
 .theme-btn {
   background: transparent;
   border: none;
-  color: #a0aec0;
+  color: #b9cdc1;
   font-size: 1.1rem;
   cursor: pointer;
   padding: 5px;
@@ -514,7 +514,7 @@ body.dashboard-body {
   border-radius: 16px;
   padding: 20px 22px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-  border: 1px solid #e2e8f0;
+  border: 1px solid #dce8df;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -522,38 +522,38 @@ body.dashboard-body {
 
 .profile-card h3 {
   font-size: 1rem;
-  color: #0f172a;
+  color: #10231a;
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.profile-line { font-size: 0.85rem; color: #334155; }
+.profile-line { font-size: 0.85rem; color: #2f463a; }
 
 .profile-note {
   font-size: 0.8rem;
-  color: #64748b;
+  color: #5f7267;
   line-height: 1.45;
 }
 
 .profile-card input {
   width: 100%;
   padding: 10px 12px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid #c9d8cf;
   border-radius: 8px;
   font-size: 0.9rem;
   outline: none;
 }
 
-.profile-card input:focus { border-color: #0d9488; }
+.profile-card input:focus { border-color: #0a7a44; }
 
 .btn-profile {
   width: 100%;
   padding: 10px;
   border: none;
   border-radius: 10px;
-  background-color: #e2e8f0;
-  color: #0f172a;
+  background-color: #dce8df;
+  color: #10231a;
   font-weight: 700;
   font-size: 0.85rem;
   cursor: pointer;
@@ -564,12 +564,12 @@ body.dashboard-body {
   transition: background-color 0.2s;
 }
 
-.btn-profile:hover { background-color: #cbd5e1; }
+.btn-profile:hover { background-color: #d7e6dc; }
 
 /* ===== NOVO: COMPROVANTE ===== */
 .receipt-meta {
   font-size: 0.85rem;
-  color: #334155;
+  color: #2f463a;
   line-height: 1.6;
   margin-bottom: 8px;
 }
@@ -579,12 +579,12 @@ body.dashboard-body {
   flex-direction: column;
   gap: 2px;
   padding: 10px 0;
-  border-bottom: 1px dashed #cbd5e1;
+  border-bottom: 1px dashed #c9d8cf;
   font-size: 0.9rem;
-  color: #0f172a;
+  color: #10231a;
 }
 
-.receipt-row span { color: #475569; font-size: 0.85rem; }
+.receipt-row span { color: #41584b; font-size: 0.85rem; }
 
 .receipt-actions {
   display: flex;
@@ -613,7 +613,7 @@ body.dashboard-body {
 
 /* ===== NOVO: CARTÃO SARI ===== */
 .id-card {
-  background: linear-gradient(135deg, #0b291e, #123e2d);
+  background: linear-gradient(135deg, #063d28, #0d6b3f);
   color: #ffffff;
   border-radius: 16px;
   padding: 22px;
@@ -661,40 +661,40 @@ body.dashboard-body {
 }
 
 /* ===== NOVO: TEMA ESCURO ===== */
-body.dark { background-color: #0f172a; color: #e2e8f0; }
+body.dark { background-color: #0b1f16; color: #e3f0e8; }
 
-body.dark .admin-section { background-color: #1e293b; border-left-color: #2563eb; }
-body.dark .admin-header-title h3 { color: #f1f5f9; }
-body.dark .metric-card { background-color: #1e293b; box-shadow: none; }
-body.dark .metric-number { color: #f1f5f9; }
-body.dark .metric-label { color: #94a3b8; }
-body.dark .info-blue { background-color: #1e293b; }
-body.dark .status-card { background-color: #1e293b; border-color: #334155; }
-body.dark .status-card h3 { color: #94a3b8; }
-body.dark .day-card { background-color: #1e293b; }
-body.dark .day-card.active-day { border-color: #10b981; }
-body.dark .day-header h3 { color: #f1f5f9; }
-body.dark .day-date { color: #94a3b8; }
-body.dark .meal-label { color: #94a3b8; }
-body.dark .editable-content { color: #e2e8f0; }
-body.dark .section-header h2 { color: #f1f5f9; }
-body.dark .sub-text { color: #94a3b8; }
-body.dark .profile-card { background-color: #1e293b; border-color: #334155; }
-body.dark .profile-card h3 { color: #f1f5f9; }
-body.dark .profile-line { color: #cbd5e1; }
-body.dark .profile-note { color: #94a3b8; }
-body.dark .profile-card input { background-color: #0f172a; border-color: #334155; color: #e2e8f0; }
-body.dark .btn-profile { background-color: #334155; color: #f1f5f9; }
-body.dark .btn-profile:hover { background-color: #475569; }
-body.dark .btn-agendar.disabled { background-color: #334155; color: #94a3b8; }
-body.dark .checkin-card { background-color: #1e293b; color: #e2e8f0; }
-body.dark .modal-header h3 { color: #f1f5f9; }
-body.dark .modal-desc { color: #94a3b8; }
-body.dark .input-group label { color: #cbd5e1; }
-body.dark #checkinMatricula { background-color: #0f172a; border-color: #334155; color: #e2e8f0; }
-body.dark .receipt-meta { color: #cbd5e1; }
-body.dark .receipt-row { color: #f1f5f9; border-bottom-color: #334155; }
-body.dark .receipt-row span { color: #94a3b8; }
+body.dark .admin-section { background-color: #142e21; border-left-color: #2fbf71; }
+body.dark .admin-header-title h3 { color: #f2f8f4; }
+body.dark .metric-card { background-color: #142e21; box-shadow: none; }
+body.dark .metric-number { color: #f2f8f4; }
+body.dark .metric-label { color: #9db8a9; }
+body.dark .info-blue { background-color: #142e21; }
+body.dark .status-card { background-color: #142e21; border-color: #274637; }
+body.dark .status-card h3 { color: #9db8a9; }
+body.dark .day-card { background-color: #142e21; }
+body.dark .day-card.active-day { border-color: #35c878; }
+body.dark .day-header h3 { color: #f2f8f4; }
+body.dark .day-date { color: #9db8a9; }
+body.dark .meal-label { color: #9db8a9; }
+body.dark .editable-content { color: #e3f0e8; }
+body.dark .section-header h2 { color: #f2f8f4; }
+body.dark .sub-text { color: #9db8a9; }
+body.dark .profile-card { background-color: #142e21; border-color: #274637; }
+body.dark .profile-card h3 { color: #f2f8f4; }
+body.dark .profile-line { color: #c4d8cb; }
+body.dark .profile-note { color: #9db8a9; }
+body.dark .profile-card input { background-color: #0b1f16; border-color: #274637; color: #e3f0e8; }
+body.dark .btn-profile { background-color: #274637; color: #f2f8f4; }
+body.dark .btn-profile:hover { background-color: #315845; }
+body.dark .btn-agendar.disabled { background-color: #274637; color: #9db8a9; }
+body.dark .checkin-card { background-color: #142e21; color: #e3f0e8; }
+body.dark .modal-header h3 { color: #f2f8f4; }
+body.dark .modal-desc { color: #9db8a9; }
+body.dark .input-group label { color: #c4d8cb; }
+body.dark #checkinMatricula { background-color: #0b1f16; border-color: #274637; color: #e3f0e8; }
+body.dark .receipt-meta { color: #c4d8cb; }
+body.dark .receipt-row { color: #f2f8f4; border-bottom-color: #274637; }
+body.dark .receipt-row span { color: #9db8a9; }
 
 /* ===== NOVO: IMPRESSÃO DO COMPROVANTE ===== */
 @media print {
