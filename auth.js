@@ -121,7 +121,7 @@ document.addEventListener('DOMContentLoaded', () => {
           salvarSessaoLocal({ nome, matricula, role: 'aluno' });
         } else {
           let matriculaLogin = matricula;
-          if (!/^\d{4}/.test(matricula) && matricula !== 'ADMIN') {
+          if (matricula !== 'ADMIN') {
             const { data: resolvida } = await window.sariDB.rpc('resolver_login', { p_login: matricula.toLowerCase() });
             if (resolvida) matriculaLogin = resolvida;
           }
