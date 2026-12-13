@@ -8,6 +8,31 @@ document.addEventListener('DOMContentLoaded', () => {
   const adminControlPanel = document.getElementById('adminControlPanel');
   const toggleAdminBtn = document.getElementById('toggleAdminBtn');
 
+  // Código da reserva: derivado estável do id (uuid) do agendamento
+  const codigoDaReserva = (id) => {
+    if (!id) return '';
+    return 'SARI-' + String(id).replace(/-/g, '').slice(0, 8).toUpperCase();
+  };
+  // Escapa texto vindo do banco antes de jogar no HTML (nome, restrição etc.)
+  const escapeHtml = (valor) => String(valor ?? '').replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+  const formatarDataISO = (iso) => {
+    if (!iso) return '';
+    const partes = String(iso).slice(0, 10).split('-');
+    return partes.length === 3 ? `${partes[2]}/${partes[1]}/${partes[0]}` : String(iso);
+  };
+
+  // Separação de visão: admin não vê os cards de aluno (Minha Conta / Restrições)
+  const aplicarVisaoPorPerfil = () => {
+    if (adminControlPanel) adminControlPanel.style.display = user.isAdmin ? '' : 'none';
+    if (toggleAdminBtn) toggleAdminBtn.style.display = user.isAdmin ? '' : 'none';
+    const cardMinhaConta = document.getElementById('cardMinhaConta');
+    const cardRestricoes = document.getElementById('cardRestricoes');
+    if (cardMinhaConta) cardMinhaConta.style.display = user.isAdmin ? 'none' : '';
+    if (cardRestricoes) cardRestricoes.style.display = user.isAdmin ? 'none' : '';
+  };
+
   // Guarda de acesso: precisa estar logado no Supabase; perfil vem do banco.
   if (window.sariDB) {
     window.sariDB.auth.getSession().then(async ({ data }) => {
@@ -22,9 +47,9 @@ document.addEventListener('DOMContentLoaded', () => {
         localStorage.setItem('sari_user', JSON.stringify(user));
         document.getElementById('userName').textContent = user.nome;
         document.getElementById('userMat').textContent = `${user.isAdmin ? 'Nutricionista / Gestão' : 'Aluno'} - Matrícula: ${user.matricula}`;
-        if (adminControlPanel) adminControlPanel.style.display = user.isAdmin ? '' : 'none';
-        if (toggleAdminBtn) toggleAdminBtn.style.display = user.isAdmin ? '' : 'none';
+        aplicarVisaoPorPerfil();
         carregarAgendamentosDoBanco();
+        if (user.isAdmin) carregarDadosAdmin();
       }
     }).catch(() => {});
   }
@@ -33,11 +58,8 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('userMat').textContent = `${user.isAdmin ? 'Nutricionista / Gestão' : 'Aluno'} - Matrícula: ${user.matricula}`;
 
 
-  // Controle de Visualização por Perfil
-  if (!user.isAdmin) {
-    if (adminControlPanel) adminControlPanel.style.display = 'none';
-    if (toggleAdminBtn) toggleAdminBtn.style.display = 'none';
-  }
+  // Controle de Visualização por Perfil (pelo localStorage; o banco confirma depois)
+  aplicarVisaoPorPerfil();
 
   // Logout
   document.getElementById('logoutBtn').addEventListener('click', async () => {
@@ -132,12 +154,24 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   const requestUnblockBtn = document.getElementById('requestUnblockBtn');
   if (requestUnblockBtn) {
-    requestUnblockBtn.addEventListener('click', () => {
-      if (faltas >= 3) {
-        localStorage.setItem('sari_desbloqueio_' + user.matricula, new Date().toISOString());
-        alert('Pedido de desbloqueio enviado! A secretaria vai liberar sua conta.');
-      } else {
+    requestUnblockBtn.addEventListener('click', async () => {
+      if (faltas < 3) {
         alert('Sua conta está ativa, não é preciso pedir desbloqueio.');
+        return;
+      }
+      let enviado = false;
+      if (window.sariDB) {
+        const { error } = await window.sariDB.from('pedidos_desbloqueio')
+          .insert({ matricula: user.matricula, nome: user.nome });
+        if (!error) enviado = true;
+        else console.warn('Erro ao enviar pedido de desbloqueio:', error.message);
+      }
+      if (enviado) {
+        alert('Pedido de desbloqueio enviado para a administração! Aguarde a liberação da sua conta.');
+      } else {
+        // Tabela ainda não existe no banco (ou sem conexão): não finge que enviou.
+        localStorage.setItem('sari_desbloqueio_' + user.matricula, new Date().toISOString());
+        alert('O pedido ficou registrado neste aparelho, mas ainda não foi enviado para a administração. Procure a secretaria para liberar sua conta.');
       }
     });
   }
@@ -242,26 +276,42 @@ document.addEventListener('DOMContentLoaded', () => {
     const btn = document.getElementById(d.btn);
     if (!btn) return;
     btn.addEventListener('click', async () => {
-      if (editMode) return;
+      if (editMode || btn.disabled) return;
       const idx = bookings.indexOf(d.key);
       if (idx >= 0) {
         bookings.splice(idx, 1);
         saveBookings();
         renderBookings();
         if (window.sariDB) {
-          await window.sariDB.from('agendamentos').delete()
+          const { error } = await window.sariDB.from('agendamentos').delete()
             .eq('matricula', user.matricula).eq('data', dataDoDia(d.key));
+          if (error) {
+            bookings.push(d.key);
+            renderBookings();
+            alert('Não foi possível cancelar o agendamento agora. Tente de novo.');
+          }
         }
       } else {
+        if (!window.sariDB) {
+          alert('Sem conexão com o banco de dados. O agendamento não foi feito; tente de novo.');
+          return;
+        }
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Agendando...';
+        const { data: inserido, error } = await window.sariDB.from('agendamentos')
+          .insert({ matricula: user.matricula, dia: d.key, data: dataDoDia(d.key) })
+          .select('id, dia, data, quitado')
+          .single();
+        btn.disabled = false;
+        if (error || !inserido) {
+          renderBookings();
+          alert('Não foi possível agendar agora. Nenhuma reserva foi feita; tente de novo.');
+          return;
+        }
         bookings.push(d.key);
         saveBookings();
         renderBookings();
-        if (window.sariDB) {
-          const { error } = await window.sariDB.from('agendamentos')
-            .insert({ matricula: user.matricula, dia: d.key, data: dataDoDia(d.key) });
-          if (error) console.warn('Erro ao agendar no banco:', error.message);
-        }
-        openReceipt([d.key]);
+        openReceipt([inserido]);
       }
     });
   });
@@ -297,10 +347,9 @@ document.addEventListener('DOMContentLoaded', () => {
   // ===== MODAL DE COMPROVANTE =====
   const receiptModal = document.getElementById('receiptModal');
   const receiptContent = document.getElementById('receiptContent');
-  const whatsappReceiptBtn = document.getElementById('whatsappReceiptBtn');
 
   function getDayMenu(dayKey) {
-    const day = DAYS.find(x => x.key === dayKey);
+    const day = DAYS.find(x => x.key === dayKey) || { key: dayKey, label: dayKey, btn: '' };
     const btn = document.getElementById(day.btn);
     const card = btn ? btn.closest('.day-card') : null;
     const lunch = card ? card.querySelectorAll('.editable-content')[0].textContent.trim() : '';
@@ -308,46 +357,54 @@ document.addEventListener('DOMContentLoaded', () => {
     return { label: day.label, lunch, snack };
   }
 
-  const openReceipt = (dayKeys) => {
-    const days = dayKeys.length ? dayKeys : bookings;
-    const now = new Date();
-    const dateStr = now.toLocaleDateString('pt-BR');
-    const timeStr = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-    const code = 'SARI-' + user.matricula.slice(-4) + '-' + Date.now().toString(36).toUpperCase();
-
+  // rows: agendamentos vindos do banco ({id, dia, data, quitado})
+  const renderReceipt = (rows, mensagemErro) => {
     let html = `<div class="receipt-meta">
-      <strong>${user.nome}</strong><br>
-      Matrícula: ${user.matricula}<br>
-      Emitido em ${dateStr} às ${timeStr}<br>
-      Código: ${code}
+      <strong>${escapeHtml(user.nome)}</strong><br>
+      Matrícula: ${escapeHtml(user.matricula)}
     </div>`;
 
-    if (!days.length) {
+    if (mensagemErro) {
+      html += `<p class="profile-note">${escapeHtml(mensagemErro)}</p>`;
+    } else if (!rows.length) {
       html += '<p class="profile-note">Você ainda não agendou nenhum dia desta semana. Toque em "Agendar Almoço" no dia desejado.</p>';
     } else {
-      days.forEach(key => {
-        const m = getDayMenu(key);
-        html += `<div class="receipt-row"><strong>${m.label} — Almoço</strong><span>${m.lunch}</span><span>Lanche: ${m.snack}</span></div>`;
+      html += '<p class="profile-note">Sua reserva já foi enviada para a administração. Apresente o código na portaria se pedirem.</p>';
+      rows.forEach(row => {
+        const m = getDayMenu(row.dia);
+        const status = row.quitado ? 'Entregue' : 'Pendente';
+        html += `<div class="receipt-row"><strong>${escapeHtml(m.label)}${row.data ? ' — ' + formatarDataISO(row.data) : ''} — Almoço</strong><span>${escapeHtml(m.lunch)}</span><span>Lanche: ${escapeHtml(m.snack)}</span><span>Código: <strong>${escapeHtml(codigoDaReserva(row.id))}</strong> · Status: ${status}</span></div>`;
       });
     }
 
     receiptContent.innerHTML = html;
-
-    const labels = days.map(k => getDayMenu(k).label).join(', ');
-    const msg = days.length
-      ? `Olá! Meu agendamento no SARI 2 PRO está confirmado: ${labels}. Nome: ${user.nome} - Matrícula: ${user.matricula}. Código: ${code}.`
-      : `Olá! Estou usando o SARI 2 PRO.`;
-    whatsappReceiptBtn.href = 'https://wa.me/?text=' + encodeURIComponent(msg);
-
     receiptModal.classList.add('active');
   };
 
-  document.getElementById('openReceiptBtn').addEventListener('click', () => openReceipt([]));
+  const openReceipt = (rows) => renderReceipt(rows || []);
+
+  // "Meus Comprovantes": busca no banco os agendamentos desta semana
+  const openMyReceipts = async () => {
+    if (!window.sariDB) {
+      renderReceipt([], 'Sem conexão com o banco de dados. Não foi possível carregar seus comprovantes; tente de novo.');
+      return;
+    }
+    const { data, error } = await window.sariDB.from('agendamentos')
+      .select('id, dia, data, quitado')
+      .eq('matricula', user.matricula)
+      .gte('data', dataDoDia('segunda'))
+      .lte('data', dataDoDia('sexta'))
+      .order('data', { ascending: true });
+    if (error) {
+      renderReceipt([], 'Não foi possível carregar seus comprovantes agora. Tente de novo em instantes.');
+      return;
+    }
+    renderReceipt(data || []);
+  };
+
+  document.getElementById('openReceiptBtn').addEventListener('click', openMyReceipts);
   document.getElementById('closeReceiptBtn').addEventListener('click', () => {
     receiptModal.classList.remove('active');
-  });
-  document.getElementById('printReceiptBtn').addEventListener('click', () => {
-    window.print();
   });
 
   // ===== MODAL DO CARTÃO SARI =====
@@ -380,6 +437,15 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('closePasswordBtn').addEventListener('click', () => {
     passwordModal.classList.remove('active');
   });
+  // Veio da recuperação por e-mail institucional (item 3): abre a troca de senha.
+  if (localStorage.getItem('sari_trocar_senha') === '1') {
+    localStorage.removeItem('sari_trocar_senha');
+    passwordMsg.textContent = 'Você entrou com o código do e-mail. Crie uma nova senha para a sua conta.';
+    passwordMsg.style.display = 'block';
+    passwordMsg.style.color = '#047857';
+    passwordMsg.style.fontWeight = '700';
+    passwordModal.classList.add('active');
+  }
   document.getElementById('passwordForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const current = document.getElementById('currentPassword').value;
@@ -422,6 +488,211 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  // ===== PAINEL ADM: MÉTRICAS, BUSCA E LISTAS =====
+  const carregarMetricasAdmin = () => {
+    if (!window.sariDB || !user.isAdmin) return;
+    // Agendamentos por dia da semana (segunda a sexta)
+    window.sariDB.from('agendamentos').select('dia')
+      .gte('data', dataDoDia('segunda')).lte('data', dataDoDia('sexta'))
+      .then(({ data, error }) => {
+        if (!error && data) {
+          DAYS.forEach(d => {
+            const el = document.getElementById('count-' + d.key);
+            if (el) el.textContent = data.filter(a => a.dia === d.key).length;
+          });
+        }
+      }).catch(() => {});
+    // Métricas reais de hoje: total, entregues (quitado) e aguardando
+    const hojeISO = new Date().toISOString().slice(0, 10);
+    window.sariDB.from('agendamentos').select('quitado').eq('data', hojeISO)
+      .then(({ data, error }) => {
+        if (!error && data) {
+          deliveredCount = data.filter(a => a.quitado).length;
+          pendingCount = data.length - deliveredCount;
+          document.getElementById('countTotal').textContent = data.length;
+          document.getElementById('countDelivered').textContent = deliveredCount;
+          document.getElementById('countPending').textContent = pendingCount;
+        }
+      }).catch(() => {});
+  };
+
+  const nomesPorMatricula = async (matriculas) => {
+    const nomes = {};
+    const unicas = [...new Set(matriculas.filter(Boolean))];
+    if (!window.sariDB || !unicas.length) return nomes;
+    const { data } = await window.sariDB.from('perfis')
+      .select('matricula, nome').in('matricula', unicas);
+    (data || []).forEach(p => { nomes[p.matricula] = p.nome; });
+    return nomes;
+  };
+
+  const rotuloDia = (dia) => {
+    const d = DAYS.find(x => x.key === dia);
+    return d ? d.label : (dia || '');
+  };
+
+  // Busca do admin por código da reserva ou matrícula (completa ou curta)
+  const buscarReservaAdmin = async () => {
+    const input = document.getElementById('adminSearchInput');
+    const resultado = document.getElementById('adminSearchResult');
+    if (!input || !resultado || !user.isAdmin) return;
+    const termo = input.value.trim().toUpperCase().replace(/\s+/g, '');
+    if (!termo) {
+      resultado.innerHTML = '<p class="admin-list-note">Digite o código da reserva ou a matrícula para buscar.</p>';
+      return;
+    }
+    if (!window.sariDB) {
+      resultado.innerHTML = '<p class="admin-list-note">Sem conexão com o banco de dados. Tente de novo.</p>';
+      return;
+    }
+    resultado.innerHTML = '<p class="admin-list-note">Buscando...</p>';
+    let rows = null;
+    try {
+      if (termo.startsWith('SARI-') || /^[0-9A-F]{8}$/.test(termo)) {
+        const hex = termo.startsWith('SARI-') ? termo.slice(5) : termo;
+        if (!/^[0-9A-F]{8}$/.test(hex)) {
+          resultado.innerHTML = '<p class="admin-list-note">Código inválido. Use o formato SARI-XXXXXXXX (8 caracteres).</p>';
+          return;
+        }
+        const { data, error } = await window.sariDB.from('agendamentos')
+          .select('id, matricula, dia, data, quitado')
+          .order('data', { ascending: false })
+          .limit(500);
+        if (error) throw error;
+        rows = (data || []).filter(a => codigoDaReserva(a.id) === 'SARI-' + hex);
+      } else {
+        let matricula = termo;
+        const { data: resolvida } = await window.sariDB.rpc('resolver_login', { p_login: termo.toLowerCase() });
+        if (resolvida) matricula = resolvida;
+        const { data, error } = await window.sariDB.from('agendamentos')
+          .select('id, matricula, dia, data, quitado')
+          .eq('matricula', matricula)
+          .gte('data', dataDoDia('segunda'))
+          .order('data', { ascending: true })
+          .limit(50);
+        if (error) throw error;
+        rows = data || [];
+      }
+    } catch (e) {
+      resultado.innerHTML = '<p class="admin-list-note">Não foi possível buscar agora. Tente de novo em instantes.</p>';
+      return;
+    }
+    if (!rows.length) {
+      resultado.innerHTML = '<p class="admin-list-note">Nenhuma reserva encontrada para "' + escapeHtml(termo) + '". Confira o código ou a matrícula.</p>';
+      return;
+    }
+    const nomes = await nomesPorMatricula(rows.map(r => r.matricula));
+    resultado.innerHTML = rows.map(r => `
+      <div class="admin-list-item">
+        <strong>${escapeHtml(nomes[r.matricula] || 'Aluno IFPI')}</strong>
+        <span>Matrícula: ${escapeHtml(r.matricula)}</span>
+        <span>${escapeHtml(rotuloDia(r.dia))} — ${escapeHtml(formatarDataISO(r.data))}</span>
+        <span>Código: <strong>${escapeHtml(codigoDaReserva(r.id))}</strong> · Status: ${r.quitado ? 'Entregue' : 'Pendente'}</span>
+      </div>`).join('');
+  };
+
+  const adminSearchBtn = document.getElementById('adminSearchBtn');
+  if (adminSearchBtn) adminSearchBtn.addEventListener('click', buscarReservaAdmin);
+  const adminSearchInput = document.getElementById('adminSearchInput');
+  if (adminSearchInput) {
+    adminSearchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); buscarReservaAdmin(); }
+    });
+  }
+
+  // Pedidos de desbloqueio pendentes (tabela pode ainda não existir no banco)
+  const carregarPedidosDesbloqueio = async () => {
+    const box = document.getElementById('listaPedidosDesbloqueio');
+    if (!box || !user.isAdmin) return;
+    if (!window.sariDB) {
+      box.innerHTML = '<p class="admin-list-note">Sem conexão com o banco de dados.</p>';
+      return;
+    }
+    const { data, error } = await window.sariDB.from('pedidos_desbloqueio')
+      .select('id, matricula, nome, status, created_at')
+      .eq('status', 'pendente')
+      .order('created_at', { ascending: true });
+    if (error) {
+      const msg = (error.message || '') + ' ' + (error.code || '');
+      box.innerHTML = /does not exist|could not find|schema cache|42P01|PGRST205/i.test(msg)
+        ? '<p class="admin-list-note">Área de pedidos ainda não ativada no banco.</p>'
+        : '<p class="admin-list-note">Não foi possível carregar os pedidos agora.</p>';
+      return;
+    }
+    if (!data || !data.length) {
+      box.innerHTML = '<p class="admin-list-note">Nenhum pedido de desbloqueio pendente.</p>';
+      return;
+    }
+    box.innerHTML = data.map(pedido => `
+      <div class="admin-list-item">
+        <strong>${escapeHtml(pedido.nome || 'Aluno IFPI')}</strong>
+        <span>Matrícula: ${escapeHtml(pedido.matricula)}</span>
+        <span>Pedido em ${pedido.created_at ? escapeHtml(new Date(pedido.created_at).toLocaleString('pt-BR')) : '-'}</span>
+        <button type="button" class="btn-admin-approve" data-aprovar-pedido="${escapeHtml(pedido.id)}" data-matricula="${escapeHtml(pedido.matricula)}">Aprovar e desbloquear</button>
+      </div>`).join('');
+  };
+
+  const listaPedidosBox = document.getElementById('listaPedidosDesbloqueio');
+  if (listaPedidosBox) {
+    listaPedidosBox.addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-aprovar-pedido]');
+      if (!btn || !window.sariDB || btn.disabled) return;
+      btn.disabled = true;
+      btn.textContent = 'Desbloqueando...';
+      const matricula = btn.getAttribute('data-matricula');
+      const { error: erroFaltas } = await window.sariDB.from('faltas')
+        .upsert({ matricula, quantidade: 0 });
+      if (erroFaltas) {
+        btn.disabled = false;
+        btn.textContent = 'Aprovar e desbloquear';
+        alert('Não foi possível zerar as faltas do aluno. O pedido continua pendente; tente de novo.');
+        return;
+      }
+      const { error: erroPedido } = await window.sariDB.from('pedidos_desbloqueio')
+        .update({ status: 'aprovado' })
+        .eq('id', btn.getAttribute('data-aprovar-pedido'));
+      if (erroPedido) {
+        alert('As faltas foram zeradas, mas não foi possível marcar o pedido como aprovado.');
+      }
+      carregarPedidosDesbloqueio();
+    });
+  }
+
+  // Alunos com alergia/intolerância informada
+  const carregarRestricoesAdmin = async () => {
+    const box = document.getElementById('listaRestricoesAdmin');
+    if (!box || !user.isAdmin) return;
+    if (!window.sariDB) {
+      box.innerHTML = '<p class="admin-list-note">Sem conexão com o banco de dados.</p>';
+      return;
+    }
+    const { data, error } = await window.sariDB.from('restricoes')
+      .select('matricula, texto');
+    if (error) {
+      box.innerHTML = '<p class="admin-list-note">Não foi possível carregar as restrições agora.</p>';
+      return;
+    }
+    const comTexto = (data || []).filter(r => r.texto && r.texto.trim());
+    if (!comTexto.length) {
+      box.innerHTML = '<p class="admin-list-note">Nenhum aluno informou alergia ou intolerância.</p>';
+      return;
+    }
+    const nomes = await nomesPorMatricula(comTexto.map(r => r.matricula));
+    box.innerHTML = comTexto.map(r => `
+      <div class="admin-list-item">
+        <strong>${escapeHtml(nomes[r.matricula] || 'Aluno IFPI')}</strong>
+        <span>Matrícula: ${escapeHtml(r.matricula)}</span>
+        <span>${escapeHtml(r.texto)}</span>
+      </div>`).join('');
+  };
+
+  const carregarDadosAdmin = () => {
+    if (!user.isAdmin) return;
+    carregarMetricasAdmin();
+    carregarPedidosDesbloqueio();
+    carregarRestricoesAdmin();
+  };
+
   // LÓGICA DO TERMINAL DA PORTARIA (CHECK-IN)
   const openCheckinBtn = document.getElementById('openCheckinBtn');
   const checkinModal = document.getElementById('checkinModal');
@@ -454,35 +725,6 @@ document.addEventListener('DOMContentLoaded', () => {
     closeCheckinBtn.addEventListener('click', () => {
       checkinModal.classList.remove('active');
     });
-
-    // Agendamentos por dia da semana (segunda a sexta)
-    if (window.sariDB && user.isAdmin) {
-      window.sariDB.from('agendamentos').select('dia')
-        .gte('data', dataDoDia('segunda')).lte('data', dataDoDia('sexta'))
-        .then(({ data, error }) => {
-          if (!error && data) {
-            DAYS.forEach(d => {
-              const el = document.getElementById('count-' + d.key);
-              if (el) el.textContent = data.filter(a => a.dia === d.key).length;
-            });
-          }
-        }).catch(() => {});
-    }
-
-    // Métricas reais de hoje: total, entregues (quitado) e aguardando
-    if (window.sariDB && user.isAdmin) {
-      const hojeISO = new Date().toISOString().slice(0, 10);
-      window.sariDB.from('agendamentos').select('quitado').eq('data', hojeISO)
-        .then(({ data, error }) => {
-          if (!error && data) {
-            deliveredCount = data.filter(a => a.quitado).length;
-            pendingCount = data.length - deliveredCount;
-            document.getElementById('countTotal').textContent = data.length;
-            document.getElementById('countDelivered').textContent = deliveredCount;
-            document.getElementById('countPending').textContent = pendingCount;
-          }
-        }).catch(() => {});
-    }
 
     checkinForm.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -523,4 +765,7 @@ document.addEventListener('DOMContentLoaded', () => {
       checkinMatricula.focus();
     });
   }
+
+  // Admin pelo localStorage: já carrega métricas e listas (o banco confirma depois)
+  if (user.isAdmin) carregarDadosAdmin();
 });

@@ -511,3 +511,42 @@ body.login-body {
   background: #f59e0b;
   box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25);
 }
+
+/* Mensagens na tela (login com Google / recuperação de senha) */
+.form-message {
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border: 1px solid #b9e8cc;
+  border-radius: 10px;
+  background: #eef9f2;
+  color: #063d28;
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.form-message.sucesso {
+  background: #d1fae5;
+  border-color: #a7f3d0;
+  color: #047857;
+}
+
+.form-message.erro {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #b91c1c;
+}
+
+.btn-primary:disabled,
+.btn-google:disabled {
+  opacity: 0.65;
+  cursor: wait;
+  transform: none;
+}
+
+#recoveryCode {
+  text-align: center;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 4px;
+}

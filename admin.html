@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Painel do Admin - Validação de Almoço</title>
-  <link rel="stylesheet" href="login.css?v=4">
+  <link rel="stylesheet" href="login.css?v=5">
   <style>
     .admin-container {
       max-width: 900px;
@@ -115,8 +115,8 @@
 
       <!-- Campo para Entrada Rápida de Matrícula -->
       <div class="scan-box">
-        <label for="matriculaInput">Digite ou passe o leitor de Matrícula e aperte ENTER:</label>
-        <input type="text" id="matriculaInput" placeholder="Ex: 2025123ISINF0026" autofocus autocomplete="off">
+        <label for="matriculaInput">Digite a matrícula ou o código da reserva e aperte ENTER:</label>
+        <input type="text" id="matriculaInput" placeholder="Ex: 2025123ISINF0026 ou SARI-A992BCB1" autofocus autocomplete="off">
       </div>
 
       <!-- Tabela de Alunos do Dia -->
@@ -126,6 +126,7 @@
             <tr>
               <th>Matrícula</th>
               <th>Nome</th>
+              <th>Código</th>
               <th>Status</th>
               <th>Hora da Entrada</th>
             </tr>
@@ -146,6 +147,17 @@
     if (!user.isAdmin) {
       alert('Acesso negado! Esta área é exclusiva para Administradores.');
       window.location.href = 'dashboard.html';
+    }
+
+    // Código da reserva: derivado estável do id (uuid) do agendamento
+    function codigoDaReserva(id) {
+      if (!id) return '';
+      return 'SARI-' + String(id).replace(/-/g, '').slice(0, 8).toUpperCase();
+    }
+    function escapeHtml(valor) {
+      return String(valor ?? '').replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
     }
 
     // Agendamentos reais de hoje, vindos do banco de dados
@@ -183,14 +195,15 @@
       lista.innerHTML = '';
       let quitadosCount = 0;
       if (!agendamentos.length) {
-        lista.innerHTML = '<tr><td colspan="4">Nenhum agendamento para hoje ainda.</td></tr>';
+        lista.innerHTML = '<tr><td colspan="5">Nenhum agendamento para hoje ainda.</td></tr>';
       }
       agendamentos.forEach(item => {
         if (item.quitado) quitadosCount++;
         const tr = document.createElement('tr');
         tr.innerHTML = `
-          <td><strong>${item.matricula}</strong></td>
-          <td>${item.nome}</td>
+          <td><strong>${escapeHtml(item.matricula)}</strong></td>
+          <td>${escapeHtml(item.nome)}</td>
+          <td><strong>${escapeHtml(codigoDaReserva(item.id))}</strong></td>
           <td>
             <span class="status-badge ${item.quitado ? 'status-quitado' : 'status-pendente'}">
               ${item.quitado ? 'ALMOÇOU (QUITADO)' : 'PENDENTE'}
@@ -208,11 +221,12 @@
     // Ação do ENTER na Matrícula: confirma presença no banco
     input.addEventListener('keypress', async (e) => {
       if (e.key === 'Enter') {
-        const val = input.value.trim().toUpperCase();
-        const aluno = agendamentos.find(a => a.matricula === val);
+        const val = input.value.trim().toUpperCase().replace(/\s+/g, '');
+        const codigoBuscado = /^[0-9A-F]{8}$/.test(val) ? 'SARI-' + val : val;
+        const aluno = agendamentos.find(a => a.matricula === val || codigoDaReserva(a.id) === codigoBuscado);
         if (aluno) {
           if (aluno.quitado) {
-            alert(`Atenção: A matrícula ${val} já confirmou presença!`);
+            alert(`Atenção: ${val} já confirmou presença!`);
           } else {
             aluno.quitado = true;
             aluno.hora = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -223,7 +237,7 @@
             }
           }
         } else {
-          alert(`Matrícula ${val} não encontrada na lista de agendamentos de hoje.`);
+          alert(`${val} não encontrado na lista de agendamentos de hoje.`);
         }
         input.value = '';
         atualizarTela();
@@ -231,9 +245,6 @@
     });
 
     atualizarTela();
-      }
-    });
-
     carregarDoBanco();
   </script>
 </body>

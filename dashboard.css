@@ -497,7 +497,6 @@ body.dashboard-body {
   .top-cards-grid, .menu-grid { grid-template-columns: 1fr; }
   .dashboard-container { padding: 0 15px; }
   .profile-grid { grid-template-columns: 1fr; }
-  .receipt-actions { flex-direction: column; }
 }
 
 /* ===== NOVO: BOTÃO DE TEMA NO HEADER ===== */
@@ -598,31 +597,6 @@ body.dashboard-body {
 
 .receipt-row span { color: #41584b; font-size: 0.85rem; }
 
-.receipt-actions {
-  display: flex;
-  gap: 10px;
-  margin-top: 18px;
-}
-
-.receipt-actions .btn-primary-checkin { margin-top: 0; flex: 1; }
-
-.btn-whatsapp {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  background-color: #25d366;
-  color: #ffffff;
-  border-radius: 8px;
-  font-weight: 700;
-  font-size: 0.95rem;
-  text-decoration: none;
-  padding: 14px;
-}
-
-.btn-whatsapp:hover { background-color: #1da851; }
-
 /* ===== NOVO: CARTÃO SARI ===== */
 .id-card {
   background: linear-gradient(135deg, #063d28, #0d6b3f);
@@ -718,17 +692,65 @@ body.dark .receipt-meta { color: #c4d8cb; }
 body.dark .receipt-row { color: #f2f8f4; border-bottom-color: #274637; }
 body.dark .receipt-row span { color: #9db8a9; }
 
-/* ===== NOVO: IMPRESSÃO DO COMPROVANTE ===== */
-@media print {
-  body * { visibility: hidden; }
-  #receiptModal, #receiptModal * { visibility: visible; }
-  #receiptModal {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    background: #ffffff;
-    opacity: 1;
-  }
-  .receipt-actions, #closeReceiptBtn { display: none !important; }
+/* ===== PAINEL ADM: BUSCA E LISTAS ===== */
+.admin-search { margin-top: 18px; }
+.admin-search h4, .admin-list-box h4 { color: #064e33; margin-bottom: 10px; }
+.admin-search-row { display: flex; gap: 10px; }
+.admin-search-row input {
+  flex: 1;
+  padding: 11px 14px;
+  border: 2px solid #c9d8cf;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  outline: none;
+  background: #ffffff;
+  color: #10231a;
 }
+.admin-search-row input:focus { border-color: #0a7a44; }
+.btn-admin-search, .btn-admin-approve {
+  background-color: #0a7a44;
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  padding: 11px 20px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn-admin-search:hover, .btn-admin-approve:hover { background-color: #065f3a; }
+.btn-admin-approve { padding: 8px 14px; margin-top: 6px; align-self: flex-start; }
+.btn-admin-approve:disabled { opacity: 0.6; cursor: wait; }
+.admin-lists {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+  margin-top: 18px;
+}
+.admin-list-box {
+  background: #e6f5ec;
+  border-radius: 14px;
+  padding: 16px;
+}
+.admin-list-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: #ffffff;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  font-size: 0.9rem;
+  color: #10231a;
+}
+.admin-list-item span { color: #41584b; font-size: 0.85rem; }
+.admin-list-note { font-size: 0.88rem; color: #5f7267; margin-top: 8px; }
+.admin-search-result { margin-top: 10px; }
+@media (max-width: 650px) {
+  .admin-lists { grid-template-columns: 1fr; }
+  .admin-search-row { flex-direction: column; }
+}
+body.dark .admin-search h4, body.dark .admin-list-box h4 { color: #f2f8f4; }
+body.dark .admin-search-row input { background: #0b1f16; border-color: #274637; color: #e3f0e8; }
+body.dark .admin-list-box { background: #142e21; }
+body.dark .admin-list-item { background: #0b1f16; color: #e3f0e8; }
+body.dark .admin-list-item span { color: #9db8a9; }
+body.dark .admin-list-note { color: #9db8a9; }
