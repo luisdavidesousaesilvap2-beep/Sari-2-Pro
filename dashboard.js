@@ -191,15 +191,10 @@ document.addEventListener('DOMContentLoaded', () => {
     { key: 'sexta', label: 'Sexta-feira', btn: 'btn-sexta' }
   ];
 
+  // Agendamentos vêm só do banco (localStorage antigo causava clique invertido)
   let bookings = [];
-  try {
-    bookings = JSON.parse(localStorage.getItem('sari_agendamentos')) || [];
-  } catch (e) {
-    bookings = [];
-  }
-  const saveBookings = () => {
-    localStorage.setItem('sari_agendamentos', JSON.stringify(bookings));
-  };
+  localStorage.removeItem('sari_agendamentos');
+  const saveBookings = () => {};
 
   // Data real de cada dia da semana atual (segunda a sexta)
   const dataDoDia = (dayKey) => {
