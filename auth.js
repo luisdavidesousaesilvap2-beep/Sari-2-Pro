@@ -5,6 +5,23 @@ document.addEventListener('DOMContentLoaded', () => {
   const nomeGroup = document.getElementById('nomeGroup');
   const loginCurtoInput = document.getElementById('loginCurto');
   const loginCurtoGroup = document.getElementById('loginCurtoGroup');
+  const usuarioLabel = document.getElementById('usuarioLabel');
+
+  // Matrícula curta: ano de entrada + sigla do curso + 2 últimos dígitos.
+  // Ex.: 2025123ISINF0026 -> 2025INF26
+  const gerarMatriculaCurta = (matricula) => {
+    const m = matricula.trim().toUpperCase();
+    const ano = m.slice(0, 4);
+    const curso = (m.match(/INF|ADM|AMB|MA/) || [])[0];
+    const final = m.replace(/\D/g, '').slice(-2);
+    if (!/^\d{4}$/.test(ano) || !curso || final.length < 2) return '';
+    return ano + curso + final;
+  };
+  if (usuarioInput && loginCurtoInput) {
+    usuarioInput.addEventListener('input', () => {
+      if (modoCadastro) loginCurtoInput.value = gerarMatriculaCurta(usuarioInput.value);
+    });
+  }
   const togglePassword = document.getElementById('togglePassword');
   const senhaInput = document.getElementById('senha');
   const formTitle = document.getElementById('formTitle');
@@ -33,6 +50,8 @@ document.addEventListener('DOMContentLoaded', () => {
       modoCadastro = !modoCadastro;
       if (nomeGroup) nomeGroup.style.display = modoCadastro ? 'block' : 'none';
       if (loginCurtoGroup) loginCurtoGroup.style.display = modoCadastro ? 'block' : 'none';
+      if (usuarioLabel) usuarioLabel.textContent = modoCadastro ? 'Matrícula (obrigatória):' : 'Matrícula ou matrícula curta:';
+      if (modoCadastro && loginCurtoInput) loginCurtoInput.value = gerarMatriculaCurta(usuarioInput.value);
       if (formTitle) formTitle.textContent = modoCadastro ? 'Criar conta' : 'Login';
       if (submitBtn) submitBtn.textContent = modoCadastro ? 'Criar conta e entrar' : 'Acessar';
       toggleModeLink.textContent = modoCadastro
@@ -83,9 +102,9 @@ document.addEventListener('DOMContentLoaded', () => {
             alert('Digite seu nome completo para criar a conta.');
             return;
           }
-          const loginCurto = loginCurtoInput ? loginCurtoInput.value.trim().toLowerCase() : '';
-          if (loginCurto && !/^[a-z0-9._-]{3,20}$/.test(loginCurto)) {
-            alert('Login curto inválido: use de 3 a 20 letras, números, ponto, hífen ou underline, sem espaços.');
+          const loginCurto = gerarMatriculaCurta(matricula).toLowerCase();
+          if (!loginCurto) {
+            alert('Confira a matrícula: não consegui gerar a matrícula curta (ano + sigla do curso + 2 últimos dígitos).');
             return;
           }
           if (senha.length < 6) {
@@ -114,7 +133,7 @@ document.addEventListener('DOMContentLoaded', () => {
           const { error: perfilError } = await window.sariDB.from('perfis')
             .insert({ id: userId, matricula, nome, login: loginCurto || null, role: 'aluno' });
           if (perfilError && perfilError.message.includes('perfis_login_key')) {
-            alert('Esse login curto já está em uso. Escolha outro e tente de novo.');
+            alert('Essa matrícula curta já está em uso. Confira se a matrícula está certa ou se você já tem conta.');
             return;
           }
           if (perfilError && !perfilError.message.includes('duplicate')) throw perfilError;

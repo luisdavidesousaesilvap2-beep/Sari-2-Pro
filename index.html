@@ -45,7 +45,7 @@
             <input type="text" id="nome" placeholder="Seu nome" autocomplete="name">
           </div>
           <div class="input-group">
-            <label for="usuario">Matrícula ou login curto:</label>
+            <label for="usuario" id="usuarioLabel">Matrícula ou matrícula curta:</label>
             <input 
               type="text" 
               id="usuario" 
@@ -57,8 +57,8 @@
             >
           </div>
           <div class="input-group" id="loginCurtoGroup" style="display:none;">
-            <label for="loginCurto">Login curto (para não digitar a matrícula toda):</label>
-            <input type="text" id="loginCurto" placeholder="Ex.: luis.davi" autocomplete="off">
+            <label for="loginCurto">Matrícula curta (gerada da sua matrícula):</label>
+            <input type="text" id="loginCurto" placeholder="Ex.: 2025INF26" autocomplete="off" readonly>
           </div>
           <div class="input-group">
             <label for="senha">Senha:</label>
