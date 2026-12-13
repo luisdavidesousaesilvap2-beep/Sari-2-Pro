@@ -334,19 +334,19 @@
         <h3 id="passwordModalTitle"><i class="fa-solid fa-key"></i> Trocar Senha</h3>
         <button type="button" class="modal-close" id="closePasswordBtn">&times;</button>
       </div>
-      <p class="modal-desc" id="passwordModalDesc">Crie uma senha só sua, com pelo menos 6 caracteres. Ela passa a valer já no próximo login.</p>
+      <p class="modal-desc" id="passwordModalDesc">Informe sua senha atual e crie uma nova, com pelo menos 6 caracteres. Ela passa a valer já no próximo login.</p>
       <form id="passwordForm">
         <div class="input-group" id="currentPasswordGroup">
           <label for="currentPassword">Senha atual:</label>
-          <input type="password" id="currentPassword" minlength="6" maxlength="72" autocomplete="off" placeholder="Deixe em branco se nunca trocou">
+          <input type="password" id="currentPassword" minlength="6" maxlength="72" required autocomplete="current-password" placeholder="Digite sua senha atual">
         </div>
         <div class="input-group">
           <label for="newPassword">Nova senha:</label>
-          <input type="password" id="newPassword" minlength="6" maxlength="72" required autocomplete="off">
+          <input type="password" id="newPassword" minlength="6" maxlength="72" required autocomplete="new-password">
         </div>
         <div class="input-group">
           <label for="confirmPassword">Confirmar nova senha:</label>
-          <input type="password" id="confirmPassword" minlength="6" maxlength="72" required autocomplete="off">
+          <input type="password" id="confirmPassword" minlength="6" maxlength="72" required autocomplete="new-password">
         </div>
         <button type="submit" class="btn-primary-checkin" id="passwordSubmitBtn">Salvar Nova Senha</button>
       </form>
@@ -355,6 +355,6 @@
   </div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase.js"></script>
-  <script src="dashboard.js?v=7"></script>
+  <script src="dashboard.js?v=8"></script>
 </body>
 </html>

@@ -436,7 +436,9 @@ document.addEventListener('DOMContentLoaded', () => {
   // ===== MODAL DE TROCA DE SENHA =====
   const passwordModal = document.getElementById('passwordModal');
   const passwordMsg = document.getElementById('passwordMsg');
-  const passwordKey = 'sari_senha_' + (user.isAdmin ? 'ADMIN' : user.matricula);
+  const currentPasswordInput = document.getElementById('currentPassword');
+  // Versões antigas guardavam a senha em texto no navegador; apaga esse rastro.
+  localStorage.removeItem('sari_senha_' + (user.isAdmin ? 'ADMIN' : user.matricula));
   const closePasswordBtn = document.getElementById('closePasswordBtn');
   const passwordModalTitle = document.getElementById('passwordModalTitle');
   const passwordModalDesc = document.getElementById('passwordModalDesc');
@@ -459,6 +461,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     // Quem esqueceu a senha não tem "senha atual" para informar.
     if (currentPasswordGroup) currentPasswordGroup.style.display = 'none';
+    if (currentPasswordInput) currentPasswordInput.required = false;
     if (closePasswordBtn) closePasswordBtn.style.display = 'none';
     passwordModal.setAttribute('role', 'alertdialog');
     passwordModal.setAttribute('aria-modal', 'true');
@@ -473,14 +476,28 @@ document.addEventListener('DOMContentLoaded', () => {
     localStorage.removeItem('sari_trocar_senha');
     if (closePasswordBtn) closePasswordBtn.style.display = '';
     if (currentPasswordGroup) currentPasswordGroup.style.display = '';
+    if (currentPasswordInput) currentPasswordInput.required = true;
     document.body.style.overflow = '';
   };
 
   const abrirTrocaSenha = () => {
     if (trocaSenhaObrigatoria) { abrirTrocaSenhaObrigatoria(); return; }
+    // Troca voluntária: senha atual visível e obrigatória.
+    if (passwordModalTitle) {
+      passwordModalTitle.innerHTML = '<i class="fa-solid fa-key"></i> Trocar Senha';
+    }
+    if (passwordModalDesc) {
+      passwordModalDesc.textContent =
+        'Informe sua senha atual e crie uma nova, com pelo menos 6 caracteres. ' +
+        'Ela passa a valer já no próximo login.';
+    }
+    if (currentPasswordGroup) currentPasswordGroup.style.display = '';
+    if (currentPasswordInput) currentPasswordInput.required = true;
+    if (closePasswordBtn) closePasswordBtn.style.display = '';
     passwordMsg.style.display = 'none';
     document.getElementById('passwordForm').reset();
     passwordModal.classList.add('active');
+    if (currentPasswordInput) currentPasswordInput.focus();
   };
   // Aluno: botão no Acesso Rápido. Admin: botão no header. Mesmo modal.
   document.getElementById('openPasswordBtn').addEventListener('click', abrirTrocaSenha);
@@ -502,7 +519,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const current = document.getElementById('currentPassword').value;
     const next = document.getElementById('newPassword').value;
     const confirm = document.getElementById('confirmPassword').value;
-    const stored = localStorage.getItem(passwordKey);
 
     const showMsg = (text, ok) => {
       passwordMsg.textContent = text;
@@ -511,6 +527,11 @@ document.addEventListener('DOMContentLoaded', () => {
       passwordMsg.style.fontWeight = '700';
     };
 
+    if (!trocaSenhaObrigatoria && !current) {
+      showMsg('Informe sua senha atual para trocar a senha.', false);
+      if (currentPasswordInput) currentPasswordInput.focus();
+      return;
+    }
     if (next.length < 6) {
       showMsg('A nova senha precisa ter pelo menos 6 caracteres.', false);
       return;
@@ -519,21 +540,52 @@ document.addEventListener('DOMContentLoaded', () => {
       showMsg('A confirmação não bate com a nova senha.', false);
       return;
     }
-    if (trocaSenhaObrigatoria && !window.sariDB) {
+    if (!trocaSenhaObrigatoria && next === current) {
+      showMsg('A nova senha precisa ser diferente da senha atual.', false);
+      return;
+    }
+    if (!window.sariDB) {
       showMsg('Sem conexão com o banco de dados. Verifique sua internet e tente de novo.', false);
       return;
     }
     if (passwordSubmitBtn) {
       passwordSubmitBtn.disabled = true;
-      passwordSubmitBtn.textContent = 'Salvando...';
+      passwordSubmitBtn.textContent = trocaSenhaObrigatoria ? 'Salvando...' : 'Conferindo senha atual...';
     }
     try {
-      if (window.sariDB) {
-        const { error } = await window.sariDB.auth.updateUser({ password: next });
-        if (error) {
-          showMsg('Erro ao trocar a senha: ' + error.message, false);
+      if (!trocaSenhaObrigatoria) {
+        // Troca voluntária: confere a senha atual de verdade (reautenticação
+        // com o e-mail da sessão) antes de deixar trocar.
+        const { data: sessao, error: sessaoError } = await window.sariDB.auth.getUser();
+        const email = sessao && sessao.user ? sessao.user.email : null;
+        if (sessaoError || !email) {
+          showMsg('Sua sessão expirou. Saia, entre de novo e tente trocar a senha.', false);
           return;
         }
+        const { error: loginError } = await window.sariDB.auth.signInWithPassword({
+          email, password: current
+        });
+        if (loginError) {
+          showMsg('Senha atual incorreta. Confira e tente de novo.', false);
+          if (currentPasswordInput) {
+            currentPasswordInput.select();
+            currentPasswordInput.focus();
+          }
+          return;
+        }
+        if (passwordSubmitBtn) passwordSubmitBtn.textContent = 'Salvando...';
+      }
+      const { error } = await window.sariDB.auth.updateUser({ password: next });
+      if (error) {
+        const detalhe = String(error.message || '').toLowerCase();
+        if (detalhe.includes('same') || detalhe.includes('different')) {
+          showMsg('A nova senha precisa ser diferente da senha atual.', false);
+        } else if (detalhe.includes('weak') || detalhe.includes('short') || detalhe.includes('least')) {
+          showMsg('A nova senha é muito fraca. Use pelo menos 6 caracteres.', false);
+        } else {
+          showMsg('Não foi possível trocar a senha agora. Tente de novo.', false);
+        }
+        return;
       }
     } catch (err) {
       console.error(err);
@@ -545,7 +597,6 @@ document.addEventListener('DOMContentLoaded', () => {
         passwordSubmitBtn.textContent = 'Salvar Nova Senha';
       }
     }
-    localStorage.setItem(passwordKey, next);
     const eraObrigatoria = trocaSenhaObrigatoria;
     if (eraObrigatoria) liberarTrocaSenhaObrigatoria();
     showMsg(eraObrigatoria
