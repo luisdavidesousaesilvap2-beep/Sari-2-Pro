@@ -12,7 +12,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const gerarMatriculaCurta = (matricula) => {
     const m = matricula.trim().toUpperCase();
     const ano = m.slice(0, 4);
-    const curso = (m.match(/INF|ADM|AMB|MA/) || [])[0];
+    const curso = (m.match(/INF|ADM|AMB/) || [])[0];
     const final = m.replace(/\D/g, '').slice(-2);
     if (!/^\d{4}$/.test(ano) || !curso || final.length < 2) return '';
     return ano + curso + final;
