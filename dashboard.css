@@ -54,6 +54,7 @@ body.dashboard-body {
   font-size: 1.4rem;
   font-weight: 700;
   letter-spacing: 0.5px;
+  white-space: nowrap;
 }
 
 .user-info {
@@ -269,6 +270,8 @@ body.dashboard-body {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
   background-color: #cdeed9;
   color: #065f3a;
   font-size: 0.85rem;

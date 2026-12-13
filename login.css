@@ -219,15 +219,19 @@ body.login-body {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
   margin-bottom: 24px;
 }
 
 .card-header h1 {
   font-size: 1.8rem;
   color: #10231a;
+  min-width: 0;
 }
 
 .badge-ifpi {
+  white-space: nowrap;
+  flex-shrink: 0;
   background: linear-gradient(180deg, #eef9f2, #dcf0e3);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 3px rgba(6, 61, 40, 0.12);
   color: #067647;
