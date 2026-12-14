@@ -141,16 +141,12 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Status do sistema na página de login (cada dia trava às 10h, horário de Pedro II/PI)
+  // Status do sistema na página de login: aviso curto do ciclo de reserva
+  // (abre 15h da véspera, quando sai o cardápio; trava 10h do próprio dia).
   const systemStatus = document.getElementById('systemStatus');
   const systemStatusText = document.getElementById('systemStatusText');
   if (systemStatus && systemStatusText) {
-    const horaFortaleza = parseInt(new Intl.DateTimeFormat('en-CA', {
-      timeZone: 'America/Fortaleza', hour: '2-digit', hour12: false
-    }).format(new Date()), 10) % 24;
-    systemStatusText.textContent = horaFortaleza >= 10
-      ? 'Sistema funcionando • Hoje encerrou às 10h, próximos dias abertos'
-      : 'Sistema funcionando • Agendamentos abertos até às 10h de hoje';
+    systemStatusText.textContent = 'Sistema funcionando • Reservas: 15h da véspera às 10h do dia';
   }
 
   // ===== ITEM 2: Entrar com o Google institucional =====
