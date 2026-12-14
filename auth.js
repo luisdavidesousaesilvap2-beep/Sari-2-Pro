@@ -597,8 +597,7 @@ document.addEventListener('DOMContentLoaded', () => {
             mostrarMensagemRecuperacao(
               semConta
                 ? 'Esse e-mail ainda não tem conta no SARI 2 PRO. Crie sua ' +
-                  'conta ou entre com o Google institucional. (Conta antiga ' +
-                  'só com matrícula não recebe código.)'
+                  'conta ou entre com o Google institucional.'
                 : 'Não foi possível enviar agora: ' + (error.message || 'erro desconhecido') +
                   '. Tente de novo em instantes.', 'erro');
             if (semConta && recoveryNoAccountActions) {
