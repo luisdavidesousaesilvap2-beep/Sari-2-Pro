@@ -399,6 +399,7 @@ body.dashboard-body {
 .btn-agendar.agendado { background-color: #0e7c46; color: #ffffff; }
 .btn-agendar.disponivel { background-color: #35c878; color: #05331f; }
 .btn-agendar.disabled { background-color: #d3ded6; color: #6b7f72; cursor: not-allowed; }
+.btn-agendar:disabled { cursor: not-allowed; opacity: 0.85; }
 
 /* MODAL DE PORTARIA */
 .modal-overlay {

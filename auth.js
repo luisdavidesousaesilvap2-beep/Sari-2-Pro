@@ -141,15 +141,16 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Status do sistema na página de login (agendamentos abrem às 15h)
+  // Status do sistema na página de login (cada dia trava às 10h, horário de Pedro II/PI)
   const systemStatus = document.getElementById('systemStatus');
   const systemStatusText = document.getElementById('systemStatusText');
   if (systemStatus && systemStatusText) {
-    const open = new Date().getHours() >= 15;
-    systemStatusText.textContent = open
-      ? 'Sistema funcionando • Agendamentos abertos'
-      : 'Sistema funcionando • Agendamentos abrem às 15h';
-    if (!open) systemStatus.classList.add('closed');
+    const horaFortaleza = parseInt(new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'America/Fortaleza', hour: '2-digit', hour12: false
+    }).format(new Date()), 10) % 24;
+    systemStatusText.textContent = horaFortaleza >= 10
+      ? 'Sistema funcionando • Hoje encerrou às 10h, próximos dias abertos'
+      : 'Sistema funcionando • Agendamentos abertos até às 10h de hoje';
   }
 
   // ===== ITEM 2: Entrar com o Google institucional =====

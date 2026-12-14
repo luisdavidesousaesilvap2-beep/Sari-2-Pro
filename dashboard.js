@@ -123,14 +123,15 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // ===== STATUS DO SISTEMA (agendamentos abrem às 15h) =====
+  // ===== STATUS DO SISTEMA (cada dia trava às 10h do próprio dia) =====
   const bookingStatusText = document.getElementById('bookingStatusText');
-  if (bookingStatusText) {
-    const hour = new Date().getHours();
-    bookingStatusText.textContent = hour >= 15
-      ? 'Agendamentos abertos agora.'
-      : 'Agendamentos abrem às 15h do dia anterior.';
-  }
+  const atualizarStatusAgendamento = () => {
+    if (!bookingStatusText) return;
+    const agora = agoraFortaleza();
+    bookingStatusText.textContent = agora.hora >= 10
+      ? 'Agendamento de hoje encerrado às 10h. Os próximos dias seguem abertos.'
+      : 'Agendamentos abertos. Hoje trava às 10h.';
+  };
 
   // ===== MINHA CONTA: FALTAS E DESBLOQUEIO =====
   const faltasKey = 'sari_faltas_' + user.matricula;
@@ -239,17 +240,47 @@ document.addEventListener('DOMContentLoaded', () => {
   localStorage.removeItem('sari_agendamentos');
   const saveBookings = () => {};
 
-  // Data real de cada dia da semana atual (segunda a sexta)
-  const dataDoDia = (dayKey) => {
+  // ===== HORÁRIO DE PEDRO II/PI (America/Fortaleza) =====
+  // Regra do Luis (2026-12-13): cada dia trava às 10h da manhã do próprio
+  // dia — depois disso ninguém reserva nem cancela aquele dia; os outros
+  // dias seguem normais. Dias passados também travados.
+  function agoraFortaleza(agora = new Date()) {
+    const partes = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'America/Fortaleza',
+      year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+    }).formatToParts(agora);
+    const v = {};
+    partes.forEach(x => { v[x.type] = x.value; });
+    const hora = parseInt(v.hour, 10) % 24;
+    return {
+      dataISO: `${v.year}-${v.month}-${v.day}`,
+      hora,
+      minuto: parseInt(v.minute, 10),
+      // dia da semana (0=domingo) da data em Fortaleza, sem depender do fuso local
+      diaSemana: new Date(Date.UTC(+v.year, +v.month - 1, +v.day)).getUTCDay()
+    };
+  }
+  const somarDiasISO = (iso, dias) => {
+    const [a, m, d] = iso.split('-').map(Number);
+    return new Date(Date.UTC(a, m - 1, d + dias)).toISOString().slice(0, 10);
+  };
+
+  // Data real de cada dia da semana atual (segunda a sexta), em Fortaleza.
+  // Fim de semana: agenda a próxima semana.
+  const dataDoDia = (dayKey, agora = agoraFortaleza()) => {
     const ordem = ['segunda', 'terca', 'quarta', 'quinta', 'sexta'];
-    const hoje = new Date();
-    const segunda = new Date(hoje);
-    const desloc = (hoje.getDay() + 6) % 7; // 0 = segunda
-    segunda.setDate(hoje.getDate() - desloc);
-    if (hoje.getDay() === 0 || hoje.getDay() === 6) segunda.setDate(segunda.getDate() + 7); // fim de semana: agenda a próxima semana
-    const d = new Date(segunda);
-    d.setDate(segunda.getDate() + ordem.indexOf(dayKey));
-    return d.toISOString().slice(0, 10);
+    const desloc = (agora.diaSemana + 6) % 7; // 0 = segunda
+    let segundaISO = somarDiasISO(agora.dataISO, -desloc);
+    if (agora.diaSemana === 0 || agora.diaSemana === 6) segundaISO = somarDiasISO(segundaISO, 7);
+    return somarDiasISO(segundaISO, ordem.indexOf(dayKey));
+  };
+
+  // O dia está travado? Passado, ou hoje a partir das 10h (Fortaleza).
+  const diaTravado = (dayKey, agora = agoraFortaleza()) => {
+    const data = dataDoDia(dayKey, agora);
+    if (data < agora.dataISO) return true;
+    return data === agora.dataISO && agora.hora >= 10;
   };
 
   // Carrega do banco os agendamentos desta semana
@@ -268,24 +299,44 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   const renderBookings = () => {
+    const agora = agoraFortaleza();
     DAYS.forEach(d => {
       const btn = document.getElementById(d.btn);
       if (!btn) return;
       const booked = bookings.includes(d.key);
-      btn.className = 'btn-agendar ' + (booked ? 'agendado' : 'disponivel');
-      btn.innerHTML = booked
-        ? '<i class="fa-solid fa-check"></i> Almoço Agendado'
-        : '<i class="fa-solid fa-plus"></i> Agendar Almoço';
+      const travado = diaTravado(d.key, agora);
+      btn.disabled = travado;
+      btn.className = 'btn-agendar ' + (travado ? 'disabled' : (booked ? 'agendado' : 'disponivel'));
+      btn.title = travado ? 'Agendamento encerrado às 10h deste dia.' : '';
+      btn.setAttribute('aria-disabled', travado ? 'true' : 'false');
+      if (travado) {
+        btn.innerHTML = booked
+          ? '<i class="fa-solid fa-lock"></i> Almoço Agendado · Encerrado às 10h'
+          : '<i class="fa-solid fa-lock"></i> Agendamento encerrado às 10h';
+      } else {
+        btn.innerHTML = booked
+          ? '<i class="fa-solid fa-check"></i> Almoço Agendado'
+          : '<i class="fa-solid fa-plus"></i> Agendar Almoço';
+      }
     });
+    atualizarStatusAgendamento();
   };
   renderBookings();
+  // Trava sozinho quando bate 10h, sem precisar recarregar a página.
+  setInterval(renderBookings, 30000);
   carregarAgendamentosDoBanco();
 
   DAYS.forEach(d => {
     const btn = document.getElementById(d.btn);
     if (!btn) return;
     btn.addEventListener('click', async () => {
-      if (editMode || btn.disabled) return;
+      if (editMode) return;
+      if (diaTravado(d.key)) {
+        renderBookings();
+        alert('Agendamento encerrado às 10h deste dia. Não dá mais para reservar nem cancelar; os outros dias seguem abertos.');
+        return;
+      }
+      if (btn.disabled) return;
       const idx = bookings.indexOf(d.key);
       if (idx >= 0) {
         bookings.splice(idx, 1);
@@ -629,7 +680,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }).catch(() => {});
     // Métricas reais de hoje: total, entregues (quitado) e aguardando
-    const hojeISO = new Date().toISOString().slice(0, 10);
+    const hojeISO = agoraFortaleza().dataISO;
     window.sariDB.from('agendamentos').select('quitado').eq('data', hojeISO)
       .then(({ data, error }) => {
         if (!error && data) {
@@ -865,7 +916,7 @@ document.addEventListener('DOMContentLoaded', () => {
       // Sem banco (offline), cai na regra de teste antiga: par = aprovado, ímpar = negado.
       let aprovado = null;
       if (window.sariDB) {
-        const hojeISO = new Date().toISOString().slice(0, 10);
+        const hojeISO = agoraFortaleza().dataISO;
         const { data, error } = await window.sariDB.from('agendamentos')
           .select('id').eq('matricula', val).eq('data', hojeISO).maybeSingle();
         if (!error) aprovado = !!data;
