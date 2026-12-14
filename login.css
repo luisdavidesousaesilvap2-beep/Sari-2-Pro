@@ -454,22 +454,32 @@ body.login-body {
 }
 
 @media (max-width: 850px) {
+  body.login-body {
+    align-items: flex-start;
+  }
   .login-wrapper {
     flex-direction: column;
-    gap: 30px;
+    gap: 20px;
+    padding-top: 10px;
   }
   .brand-panel {
     text-align: center;
   }
   .brand-logo-large {
-    justify-content: center;
+    /* !important: o HTML tem justify-content inline (flex-start, pensado pro PC) */
+    justify-content: center !important;
+    margin-bottom: 10px;
+  }
+  .brand-subtitle {
+    margin-bottom: 16px;
   }
   .brand-info-list {
     display: none;
   }
-  .bg-icon-bowl, .ring-medium, .shape-diamond { display: none; }
-  .bg-icon-utensils { font-size: 130px; opacity: 0.7; }
-  .shape-large { width: 190px; height: 190px; }
+  /* Fundo limpo no celular: sem elementos decorativos sobrepostos,
+     fica só o verde em degradê do body (no PC nada muda). */
+  .top-pattern, .bottom-pattern, .decorative-shape, .shape-ring,
+  .shape-diamond, .shape-dot, .bg-icon { display: none; }
   .login-panel::before { inset: -20px -12px; filter: blur(16px); }
   .login-panel::after { bottom: -20px; height: 30px; }
   .login-card {
