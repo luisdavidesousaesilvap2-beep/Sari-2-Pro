@@ -628,55 +628,6 @@ body.dashboard-body {
 
 .receipt-row span { color: #41584b; font-size: 0.85rem; }
 
-/* ===== NOVO: CARTÃO SARI ===== */
-.id-card {
-  background: linear-gradient(135deg, #063d28, #0d6b3f);
-  color: #ffffff;
-  border-radius: 16px;
-  padding: 22px;
-}
-
-.id-card-top {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 16px;
-}
-
-.id-card-logo {
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  background: #ffffff;
-  padding: 2px;
-}
-
-.id-card-title { font-weight: 800; letter-spacing: 1px; }
-
-.id-card-name { font-size: 1.2rem; font-weight: 800; }
-
-.id-card-mat { font-size: 0.85rem; opacity: 0.85; margin-bottom: 14px; }
-
-.barcode {
-  display: flex;
-  gap: 2px;
-  align-items: stretch;
-  height: 44px;
-  background: #ffffff;
-  padding: 6px 10px;
-  border-radius: 6px;
-}
-
-.barcode span { background: #000000; display: block; }
-
-.id-card-code {
-  text-align: center;
-  font-size: 0.8rem;
-  letter-spacing: 3px;
-  margin-top: 8px;
-  opacity: 0.9;
-}
-
 /* ===== NOVO: TEMA ESCURO ===== */
 body.dark {
   background-color: #0b1f16;

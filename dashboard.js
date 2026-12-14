@@ -467,23 +467,6 @@ document.addEventListener('DOMContentLoaded', () => {
     receiptModal.classList.remove('active');
   });
 
-  // ===== MODAL DO CARTÃO SARI =====
-  const cardModal = document.getElementById('cardModal');
-  document.getElementById('openCardBtn').addEventListener('click', () => {
-    document.getElementById('cardUserName').textContent = user.nome;
-    document.getElementById('cardUserMat').textContent = 'Matrícula: ' + user.matricula;
-    document.getElementById('cardUserCode').textContent = user.matricula;
-    const barcode = document.getElementById('cardBarcode');
-    barcode.innerHTML = user.matricula.split('').map(ch => {
-      const w = 1 + (ch.charCodeAt(0) % 4);
-      return `<span style="width: ${w}px;"></span>`;
-    }).join('');
-    cardModal.classList.add('active');
-  });
-  document.getElementById('closeCardBtn').addEventListener('click', () => {
-    cardModal.classList.remove('active');
-  });
-
   // ===== MODAL DE TROCA DE SENHA =====
   const passwordModal = document.getElementById('passwordModal');
   const passwordMsg = document.getElementById('passwordMsg');
@@ -657,7 +640,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // Fechar os novos modais clicando fora deles (menos na troca obrigatória)
-  [receiptModal, cardModal, passwordModal].forEach(modal => {
+  [receiptModal, passwordModal].forEach(modal => {
     if (!modal) return;
     modal.addEventListener('click', (e) => {
       if (modal === passwordModal && trocaSenhaObrigatoria) return;

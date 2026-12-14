@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SARI 2 PRO - Sistema de Agendamento</title>
-  <link rel="stylesheet" href="dashboard.css?v=7">
+  <link rel="stylesheet" href="dashboard.css?v=8">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body class="dashboard-body">
@@ -141,7 +141,6 @@
       </div>
       <div class="profile-card" id="cardAcessoRapido">
         <h3><i class="fa-solid fa-bolt"></i> Acesso Rápido</h3>
-        <button class="btn-profile" id="openCardBtn"><i class="fa-solid fa-id-card"></i> Meu Cartão SARI</button>
         <button class="btn-profile" id="openPasswordBtn"><i class="fa-solid fa-key"></i> Trocar Senha</button>
         <button class="btn-profile" id="openReceiptBtn"><i class="fa-solid fa-receipt"></i> Meus Comprovantes</button>
       </div>
@@ -307,26 +306,6 @@
       <div id="receiptContent"></div>
     </div>
   </div>
-  <!-- MODAL DO CARTÃO SARI -->
-  <div class="modal-overlay" id="cardModal">
-    <div class="modal-card checkin-card">
-      <div class="modal-header">
-        <h3><i class="fa-solid fa-id-card"></i> Meu Cartão SARI</h3>
-        <button type="button" class="modal-close" id="closeCardBtn">&times;</button>
-      </div>
-      <p class="modal-desc">Apresente este cartão na portaria. Ele vale como identificação, sem precisar digitar a matrícula.</p>
-      <div class="id-card">
-        <div class="id-card-top">
-          <img src="logo.png" alt="SARI 2 PRO" class="id-card-logo">
-          <span class="id-card-title">SARI 2 PRO</span>
-        </div>
-        <div class="id-card-name" id="cardUserName">Aluno IFPI</div>
-        <div class="id-card-mat" id="cardUserMat">Matrícula: ---</div>
-        <div class="barcode" id="cardBarcode"></div>
-        <div class="id-card-code" id="cardUserCode">---</div>
-      </div>
-    </div>
-  </div>
   <!-- MODAL DE TROCA DE SENHA -->
   <div class="modal-overlay" id="passwordModal">
     <div class="modal-card checkin-card">
@@ -355,6 +334,6 @@
   </div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase.js"></script>
-  <script src="dashboard.js?v=9"></script>
+  <script src="dashboard.js?v=10"></script>
 </body>
 </html>

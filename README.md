@@ -12,7 +12,6 @@ Sistema web (HTML, CSS e JavaScript puro) com banco de dados real no Supabase, c
 - Agendamento do almoço para a semana toda (segunda a sexta), salvo no banco de dados
 - Comprovante de agendamento com código, opção de imprimir e enviar no WhatsApp
 - Troca de senha individual por aluno
-- Cartão digital do aluno com código de barras
 - Campo de restrições alimentares salvo no banco
 - Contador de faltas com solicitação de desbloqueio
 - Status do sistema (horário de abertura dos agendamentos)
