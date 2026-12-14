@@ -133,10 +133,14 @@
         <button type="submit" class="btn-primary" id="recoveryVerifyBtn">Entrar e criar nova senha</button>
       </form>
       <div class="form-message info" id="recoveryMessage" role="status" aria-live="polite" style="display:none; margin-top:15px;"></div>
+      <div id="recoveryNoAccountActions" style="display:none; margin-top:12px;">
+        <button type="button" class="btn-primary" id="recoveryCreateAccountBtn">Criar conta</button>
+        <button type="button" class="btn-google" id="recoveryGoogleBtn" style="margin-top:10px;">Entrar com o Google</button>
+      </div>
     </div>
   </div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase.js"></script>
-  <script src="auth.js?v=7"></script>
+  <script src="auth.js?v=8"></script>
 </body>
 </html>

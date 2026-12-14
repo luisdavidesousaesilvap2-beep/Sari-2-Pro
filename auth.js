@@ -500,7 +500,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const recoveryCodeInput = document.getElementById('recoveryCode');
   const recoveryVerifyBtn = document.getElementById('recoveryVerifyBtn');
   const recoveryMessage = document.getElementById('recoveryMessage');
+  const recoveryNoAccountActions = document.getElementById('recoveryNoAccountActions');
+  const recoveryCreateAccountBtn = document.getElementById('recoveryCreateAccountBtn');
+  const recoveryGoogleBtn = document.getElementById('recoveryGoogleBtn');
   let emailRecuperacao = '';
+
+  const esconderAcoesSemConta = () => {
+    if (recoveryNoAccountActions) recoveryNoAccountActions.style.display = 'none';
+  };
 
   const mostrarMensagemRecuperacao = (texto, tipo) => {
     if (!recoveryMessage) return;
@@ -516,6 +523,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const emailSalvo = localStorage.getItem('sari_email_institucional') || '';
       if (recoveryEmailInput && emailSalvo) recoveryEmailInput.value = emailSalvo;
       if (recoveryMessage) recoveryMessage.style.display = 'none';
+      esconderAcoesSemConta();
       recoveryModal.classList.add('active');
       if (recoveryEmailInput) recoveryEmailInput.focus();
     });
@@ -532,10 +540,35 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
+    // Sem conta: em vez de só avisar, oferece os dois caminhos de entrada.
+    if (recoveryCreateAccountBtn) {
+      recoveryCreateAccountBtn.addEventListener('click', () => {
+        recoveryModal.classList.remove('active');
+        esconderAcoesSemConta();
+        if (!modoCadastro && !modoCompletar && toggleModeLink) toggleModeLink.click();
+        // A matrícula já vem do e-mail institucional digitado.
+        const matricula = extrairMatriculaDoEmail(
+          recoveryEmailInput ? recoveryEmailInput.value : '');
+        if (matricula && usuarioInput) {
+          usuarioInput.value = matricula;
+          if (loginCurtoInput) loginCurtoInput.value = gerarMatriculaCurta(matricula);
+        }
+        if (nomeInput) nomeInput.focus();
+      });
+    }
+    if (recoveryGoogleBtn) {
+      recoveryGoogleBtn.addEventListener('click', () => {
+        recoveryModal.classList.remove('active');
+        esconderAcoesSemConta();
+        if (googleBtn) googleBtn.click();
+      });
+    }
+
     // Etapa 1: enviar código/link para o e-mail institucional.
     if (recoveryForm) {
       recoveryForm.addEventListener('submit', async (e) => {
         e.preventDefault();
+        esconderAcoesSemConta();
         const email = recoveryEmailInput ? recoveryEmailInput.value.trim().toLowerCase() : '';
         if (!ehEmailInstitucional(email)) {
           mostrarMensagemRecuperacao(
@@ -563,11 +596,14 @@ document.addEventListener('DOMContentLoaded', () => {
               .test(error.message || '');
             mostrarMensagemRecuperacao(
               semConta
-                ? 'Esse e-mail ainda não tem conta no SARI 2 PRO. Entre com o ' +
-                  'Google institucional ou crie conta com a matrícula — contas ' +
-                  'antigas só com matrícula não recebem código.'
+                ? 'Esse e-mail ainda não tem conta no SARI 2 PRO. Crie sua ' +
+                  'conta ou entre com o Google institucional. (Conta antiga ' +
+                  'só com matrícula não recebe código.)'
                 : 'Não foi possível enviar agora: ' + (error.message || 'erro desconhecido') +
                   '. Tente de novo em instantes.', 'erro');
+            if (semConta && recoveryNoAccountActions) {
+              recoveryNoAccountActions.style.display = 'block';
+            }
             return;
           }
           emailRecuperacao = email;
