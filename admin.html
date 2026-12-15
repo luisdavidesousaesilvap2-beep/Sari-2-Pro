@@ -13,6 +13,7 @@
   <meta name="twitter:card" content="summary">
   <title>Painel do Admin - Validação de Almoço</title>
   <link rel="stylesheet" href="login.css?v=7">
+  <link rel="stylesheet" href="toast.css?v=1">
   <style>
     .admin-container {
       max-width: 900px;
@@ -162,11 +163,18 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase.js"></script>
+  <script src="toast.js?v=1"></script>
   <script>
     // Proteção da Rota Admin
     const user = JSON.parse(localStorage.getItem('sari_user') || '{}');
     if (!user.isAdmin) {
-      alert('Acesso negado! Esta área é exclusiva para Administradores.');
+      // Redireciona na hora; o aviso aparece como toast já no dashboard.
+      try {
+        sessionStorage.setItem('sari_toast_pendente', JSON.stringify({
+          texto: 'Acesso negado! Esta área é exclusiva para Administradores.',
+          tipo: 'erro'
+        }));
+      } catch (e) { /* segue o redirecionamento sem aviso */ }
       window.location.href = 'dashboard.html';
     }
 
@@ -247,7 +255,7 @@
         const aluno = agendamentos.find(a => a.matricula === val || codigoDaReserva(a.id) === codigoBuscado);
         if (aluno) {
           if (aluno.quitado) {
-            alert(`Atenção: ${val} já confirmou presença!`);
+            mostrarToast(`Atenção: ${val} já confirmou presença!`, 'aviso');
           } else {
             aluno.quitado = true;
             aluno.hora = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -258,7 +266,7 @@
             }
           }
         } else {
-          alert(`${val} não encontrado na lista de agendamentos de hoje.`);
+          mostrarToast(`${val} não encontrado na lista de agendamentos de hoje.`, 'erro');
         }
         input.value = '';
         atualizarTela();

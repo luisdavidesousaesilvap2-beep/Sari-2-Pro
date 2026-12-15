@@ -103,7 +103,7 @@ document.addEventListener('DOMContentLoaded', () => {
           el.classList.remove('editable-active');
         });
         salvarCardapioNoBanco();
-        alert('Cardápio atualizado e salvo com sucesso!');
+        mostrarToast('Cardápio atualizado e salvo com sucesso!', 'sucesso');
       }
     });
   }
@@ -170,7 +170,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (requestUnblockBtn) {
     requestUnblockBtn.addEventListener('click', async () => {
       if (faltas < 3) {
-        alert('Sua conta está ativa, não é preciso pedir desbloqueio.');
+        mostrarToast('Sua conta está ativa, não é preciso pedir desbloqueio.', 'aviso');
         return;
       }
       let enviado = false;
@@ -181,11 +181,11 @@ document.addEventListener('DOMContentLoaded', () => {
         else console.warn('Erro ao enviar pedido de desbloqueio:', error.message);
       }
       if (enviado) {
-        alert('Pedido de desbloqueio enviado para a administração! Aguarde a liberação da sua conta.');
+        mostrarToast('Pedido de desbloqueio enviado para a administração! Aguarde a liberação da sua conta.', 'sucesso');
       } else {
         // Tabela ainda não existe no banco (ou sem conexão): não finge que enviou.
         localStorage.setItem('sari_desbloqueio_' + user.matricula, new Date().toISOString());
-        alert('O pedido ficou registrado neste aparelho, mas ainda não foi enviado para a administração. Procure a secretaria para liberar sua conta.');
+        mostrarToast('O pedido ficou registrado neste aparelho, mas ainda não foi enviado para a administração. Procure a secretaria para liberar sua conta.', 'aviso');
       }
     });
   }
@@ -226,7 +226,7 @@ document.addEventListener('DOMContentLoaded', () => {
           .upsert({ matricula: user.matricula, texto: val, updated_at: new Date().toISOString() });
         if (error) console.warn('Erro ao salvar restrições no banco:', error.message);
       }
-      alert('Restrições alimentares salvas!');
+      mostrarToast('Restrições alimentares salvas!', 'sucesso');
     });
   }
 
@@ -341,7 +341,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (editMode) return;
       if (diaTravado(d.key)) {
         renderBookings();
-        alert('Agendamento encerrado às 10h deste dia. Não dá mais para reservar nem cancelar; os outros dias seguem abertos.');
+        mostrarToast('Agendamento encerrado às 10h deste dia. Não dá mais para reservar nem cancelar; os outros dias seguem abertos.', 'aviso');
         return;
       }
       if (btn.disabled) return;
@@ -358,12 +358,12 @@ document.addEventListener('DOMContentLoaded', () => {
           if (error) {
             bookings.push(d.key);
             renderBookings();
-            alert('Não foi possível cancelar o agendamento agora. Tente de novo.');
+            mostrarToast('Não foi possível cancelar o agendamento agora. Tente de novo.', 'erro');
           }
         }
       } else {
         if (!window.sariDB) {
-          alert('Sem conexão com o banco de dados. O agendamento não foi feito; tente de novo.');
+          mostrarToast('Sem conexão com o banco de dados. O agendamento não foi feito; tente de novo.', 'erro');
           return;
         }
         btn.disabled = true;
@@ -375,7 +375,7 @@ document.addEventListener('DOMContentLoaded', () => {
         btn.disabled = false;
         if (error || !inserido) {
           renderBookings();
-          alert('Não foi possível agendar agora. Nenhuma reserva foi feita; tente de novo.');
+          mostrarToast('Não foi possível agendar agora. Nenhuma reserva foi feita; tente de novo.', 'erro');
           return;
         }
         bookings.push(d.key);
@@ -815,14 +815,14 @@ document.addEventListener('DOMContentLoaded', () => {
       if (erroFaltas) {
         btn.disabled = false;
         btn.textContent = 'Aprovar e desbloquear';
-        alert('Não foi possível zerar as faltas do aluno. O pedido continua pendente; tente de novo.');
+        mostrarToast('Não foi possível zerar as faltas do aluno. O pedido continua pendente; tente de novo.', 'erro');
         return;
       }
       const { error: erroPedido } = await window.sariDB.from('pedidos_desbloqueio')
         .update({ status: 'aprovado' })
         .eq('id', btn.getAttribute('data-aprovar-pedido'));
       if (erroPedido) {
-        alert('As faltas foram zeradas, mas não foi possível marcar o pedido como aprovado.');
+        mostrarToast('As faltas foram zeradas, mas não foi possível marcar o pedido como aprovado.', 'aviso');
       }
       carregarPedidosDesbloqueio();
     });

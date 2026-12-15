@@ -1,0 +1,72 @@
+/* Toast SARI 2 PRO: mensagem dentro da tela, no visual do site.
+   Verde IFPI, funciona nos temas claro/escuro, celular e computador. */
+.sari-toast-box {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: min(92vw, 440px);
+  pointer-events: none;
+}
+.sari-toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 13px 15px;
+  border-radius: 14px;
+  border: 1px solid rgba(185, 232, 204, 0.35);
+  background: linear-gradient(135deg, #07452e, #063d28 60%, #052f1f);
+  color: #eef9f2;
+  box-shadow: 0 14px 34px rgba(4, 42, 27, 0.38);
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.45;
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.sari-toast.visivel { opacity: 1; transform: translateY(0); }
+.sari-toast.saindo { opacity: 0; transform: translateY(10px); }
+.sari-toast .sari-toast-icone {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  font-weight: 800;
+  margin-top: 1px;
+}
+.sari-toast.sucesso .sari-toast-icone { background: #2fbf71; color: #042a1b; }
+.sari-toast.erro { border-color: rgba(254, 202, 202, 0.55); }
+.sari-toast.erro .sari-toast-icone { background: #ef4444; color: #ffffff; }
+.sari-toast.aviso { border-color: rgba(253, 224, 71, 0.5); }
+.sari-toast.aviso .sari-toast-icone { background: #facc15; color: #713f12; }
+.sari-toast .sari-toast-texto { flex: 1; }
+.sari-toast .sari-toast-fechar {
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  color: rgba(238, 249, 242, 0.75);
+  font-size: 1.05rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 2px 2px 2px 6px;
+}
+.sari-toast .sari-toast-fechar:hover { color: #ffffff; }
+@media (max-width: 700px) {
+  .sari-toast-box { bottom: 14px; width: calc(100vw - 24px); }
+  .sari-toast { font-size: 0.9rem; padding: 12px 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sari-toast { transition: none; transform: none; }
+}

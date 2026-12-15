@@ -24,7 +24,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Mensagem na própria tela (sem alert) para os fluxos novos.
   const mostrarMensagem = (texto, tipo) => {
-    if (!authMessage) { alert(texto); return; }
+    if (!authMessage) { mostrarToast(texto, tipo === 'erro' ? 'erro' : (tipo === 'sucesso' ? 'sucesso' : 'aviso')); return; }
     authMessage.textContent = texto;
     authMessage.className = 'form-message ' + (tipo || 'info');
     authMessage.style.display = 'block';
@@ -317,7 +317,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!matricula || !senha) return;
 
       if (!window.sariDB) {
-        alert('Sem conexão com o banco de dados. Verifique sua internet e tente de novo.');
+        mostrarToast('Sem conexão com o banco de dados. Verifique sua internet e tente de novo.', 'erro');
         return;
       }
 
@@ -377,16 +377,16 @@ document.addEventListener('DOMContentLoaded', () => {
         } else if (modoCadastro) {
           const nome = nomeInput ? nomeInput.value.trim() : '';
           if (!nome) {
-            alert('Digite seu nome completo para criar a conta.');
+            mostrarMensagem('Digite seu nome completo para criar a conta.', 'erro');
             return;
           }
           const loginCurto = gerarMatriculaCurta(matricula).toLowerCase();
           if (!loginCurto) {
-            alert('Confira a matrícula: não consegui gerar a matrícula curta (ano + sigla do curso + 2 últimos dígitos).');
+            mostrarMensagem('Confira a matrícula: não consegui gerar a matrícula curta (ano + sigla do curso + 2 últimos dígitos).', 'erro');
             return;
           }
           if (senha.length < 6) {
-            alert('A senha precisa ter pelo menos 6 caracteres.');
+            mostrarMensagem('A senha precisa ter pelo menos 6 caracteres.', 'erro');
             return;
           }
           const { data, error } = await window.sariDB.auth.signUp({
@@ -402,7 +402,7 @@ document.addEventListener('DOMContentLoaded', () => {
               password: senha
             });
             if (login.error) {
-              alert('Conta criada! Agora faça login com sua matrícula e senha.');
+              mostrarToast('Conta criada! Agora faça login com sua matrícula e senha.', 'sucesso');
               toggleModeLink.click();
               return;
             }
@@ -411,7 +411,7 @@ document.addEventListener('DOMContentLoaded', () => {
           const { error: perfilError } = await window.sariDB.from('perfis')
             .insert({ id: userId, matricula, nome, login: loginCurto || null, role: 'aluno' });
           if (perfilError && perfilError.message.includes('perfis_login_key')) {
-            alert('Essa matrícula curta já está em uso. Confira se a matrícula está certa ou se você já tem conta.');
+            mostrarMensagem('Essa matrícula curta já está em uso. Confira se a matrícula está certa ou se você já tem conta.', 'erro');
             return;
           }
           if (perfilError && !perfilError.message.includes('duplicate')) throw perfilError;
@@ -451,9 +451,9 @@ document.addEventListener('DOMContentLoaded', () => {
           }
           if (!data) {
             if (ultimoErro && /rate limit|too many/i.test(ultimoErro.message || '')) {
-              alert('Muitas tentativas de login. Espere um pouco e tente de novo.');
+              mostrarMensagem('Muitas tentativas de login. Espere um pouco e tente de novo.', 'aviso');
             } else {
-              alert('Matrícula/login curto ou senha incorretos. Se ainda não tem conta, clique em "Criar conta".');
+              mostrarMensagem('Matrícula/login curto ou senha incorretos. Se ainda não tem conta, clique em "Criar conta".', 'erro');
             }
             return;
           }
@@ -479,7 +479,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (modoCompletar) {
           mostrarMensagem('Não foi possível concluir o cadastro: ' + (err.message || 'erro desconhecido'), 'erro');
         } else {
-          alert('Não foi possível concluir: ' + (err.message || 'erro desconhecido'));
+          mostrarMensagem('Não foi possível concluir: ' + (err.message || 'erro desconhecido'), 'erro');
         }
       } finally {
         submitBtn.disabled = false;
