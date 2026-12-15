@@ -600,3 +600,23 @@ body.login-body {
   font-weight: 700;
   letter-spacing: 4px;
 }
+
+/* Botão discreto de instalar o aplicativo (PWA), só aparece quando o
+   navegador permite instalar e some depois de instalado. */
+.btn-instalar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 14px;
+  padding: 11px 16px;
+  background: transparent;
+  color: #0a7a44;
+  border: 1.5px dashed rgba(10, 122, 68, 0.55);
+  border-radius: 12px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn-instalar:hover { background: rgba(10, 122, 68, 0.08); }
