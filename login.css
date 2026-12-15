@@ -5,6 +5,12 @@
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
+html {
+  /* Cor das áreas fora do body no aplicativo instalado (barras do
+     Android): igual ao fim do degradê, sem faixa clara nas bordas. */
+  background-color: #042a1b;
+}
+
 body.login-body {
   background-color: #063d28;
   background-image:
@@ -13,6 +19,7 @@ body.login-body {
     radial-gradient(ellipse 520px 420px at 72% 18%, rgba(185, 232, 204, 0.10), transparent 70%),
     linear-gradient(160deg, #07452e 0%, #063d28 45%, #042a1b 100%);
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -124,6 +131,17 @@ body.login-body {
   align-items: center;
   gap: 16px;
   margin-bottom: 16px;
+}
+
+/* Fundo verde atrás da logo: preenche os cantos transparentes da
+   imagem, então o prato branco não "vaza" para fora do quadrado
+   verde embaixo (o border-radius do <img> recorta tudo junto). */
+.brand-icon {
+  background: linear-gradient(160deg, #097541 0%, #075e34 55%, #06422a 100%);
+  /* Respiro interno: o prato fica inteiro dentro do quadrado verde,
+     sem encostar/vazar na borda de baixo. */
+  padding: 4px;
+  object-fit: contain;
 }
 
 .brand-logo-large h1 {
@@ -456,11 +474,16 @@ body.login-body {
 @media (max-width: 850px) {
   body.login-body {
     align-items: flex-start;
+    overflow-x: clip;
   }
   .login-wrapper {
     flex-direction: column;
     gap: 20px;
-    padding-top: 10px;
+    width: 100%;
+    padding-top: calc(10px + env(safe-area-inset-top));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom));
+    padding-left: calc(20px + env(safe-area-inset-left));
+    padding-right: calc(20px + env(safe-area-inset-right));
   }
   .brand-panel {
     text-align: center;
@@ -478,8 +501,12 @@ body.login-body {
   }
   /* Fundo limpo no celular: sem elementos decorativos sobrepostos,
      fica só o verde em degradê do body (no PC nada muda). */
-  .top-pattern, .bottom-pattern, .decorative-shape, .shape-ring,
-  .shape-diamond, .shape-dot, .bg-icon { display: none; }
+  /* body.login-body + !important: o CSS do Font Awesome carrega depois
+     e vencia a regra antiga, deixando os ícones de fundo no celular. */
+  body.login-body .top-pattern, body.login-body .bottom-pattern,
+  body.login-body .decorative-shape, body.login-body .shape-ring,
+  body.login-body .shape-diamond, body.login-body .shape-dot,
+  body.login-body .bg-icon { display: none !important; }
   .login-panel::before { inset: -20px -12px; filter: blur(16px); }
   .login-panel::after { bottom: -20px; height: 30px; }
   .login-card {

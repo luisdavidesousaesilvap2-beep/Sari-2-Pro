@@ -48,6 +48,10 @@ body.dashboard-body {
   width: 28px;
   height: 28px;
   stroke: #2fbf71;
+  /* Mesmo fundo verde do login: sem pontinha branca fora do quadrado. */
+  background: linear-gradient(160deg, #097541 0%, #075e34 55%, #06422a 100%);
+  padding: 3px;
+  object-fit: contain;
 }
 
 .logo-area h1 {
