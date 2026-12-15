@@ -518,30 +518,40 @@ body.login-body {
   height: 9px;
   border-radius: 50%;
   background: #2fbf71;
-  box-shadow: 0 0 0 3px rgba(47, 191, 113, 0.25);
+  box-shadow: 0 0 0 3px rgba(47, 191, 113, 0.35), 0 0 10px 2px rgba(47, 191, 113, 0.55);
   flex-shrink: 0;
+  transform-origin: center;
+  animation: pulso-bolinha 1.4s ease-in-out infinite;
 }
 
-/* Pulso suave da bolinha, tipo indicador "ao vivo" */
+/* Pulso bem visível da bolinha, tipo indicador "ao vivo":
+   a própria bolinha cresce e diminui (transform, sem pular o layout)
+   enquanto o anel expande e some ao redor dela. */
 .status-dot::after {
   content: "";
   position: absolute;
-  inset: -3px;
+  inset: -4px;
   border-radius: 50%;
-  border: 2px solid rgba(47, 191, 113, 0.55);
-  animation: pulso-status 1.8s ease-out infinite;
+  border: 3px solid rgba(53, 224, 138, 0.9);
+  animation: pulso-status 1.4s ease-out infinite;
   pointer-events: none;
 }
 
+@keyframes pulso-bolinha {
+  0%, 100% { transform: scale(1); filter: brightness(1); }
+  50% { transform: scale(1.5); filter: brightness(1.35); }
+}
+
 @keyframes pulso-status {
-  0% { transform: scale(0.55); opacity: 0.9; }
-  70% { transform: scale(1.9); opacity: 0; }
-  100% { transform: scale(1.9); opacity: 0; }
+  0% { transform: scale(0.5); opacity: 1; }
+  70% { transform: scale(2.4); opacity: 0; }
+  100% { transform: scale(2.4); opacity: 0; }
 }
 
 .system-status.closed .status-dot {
   background: #f59e0b;
   box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25);
+  animation: none;
 }
 
 .system-status.closed .status-dot::after {
@@ -549,6 +559,7 @@ body.login-body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .status-dot { animation: none; }
   .status-dot::after { animation: none; display: none; }
 }
 
