@@ -747,3 +747,47 @@ body.dark .admin-list-note { color: #9db8a9; }
 @media (max-width: 650px) {
   .week-counts { grid-template-columns: repeat(3, 1fr); }
 }
+
+/* ===== CELULAR: dashboard sem corte (2026-12-15) =====
+   Fica no fim do arquivo de propósito: as regras de .profile-grid etc.
+   vêm depois das media queries antigas e venciam o empilhamento. */
+@media (max-width: 700px) {
+  html, body.dashboard-body { overflow-x: hidden; max-width: 100%; }
+  .top-header { padding: 14px 16px; }
+  .header-content { flex-direction: column; align-items: stretch; gap: 10px; max-width: 100%; }
+  .logo-area { min-width: 0; }
+  .logo-area h1 { font-size: 1.25rem !important; }
+  .user-info { width: 100%; min-width: 0; gap: 8px; }
+  .avatar-icon { flex-shrink: 0; }
+  .user-details { flex: 1; min-width: 0; }
+  .user-name, .user-mat { overflow-wrap: anywhere; line-height: 1.3; }
+  .user-name { font-size: 0.92rem; }
+  .user-mat { font-size: 0.8rem; }
+  .theme-btn, .logout-btn, .header-password-btn { flex-shrink: 0; }
+  .logout-btn { margin-left: 0; padding: 8px; }
+  .theme-btn { padding: 8px; min-width: 36px; min-height: 36px; }
+  .logout-btn { min-width: 36px; min-height: 36px; }
+  .header-password-btn { min-height: 36px; }
+  .dashboard-container { padding: 0 14px; margin: 18px auto; max-width: 100%; }
+  .top-cards-grid, .profile-grid, .menu-grid, .metrics-grid, .admin-lists { grid-template-columns: 1fr; }
+  .info-card, .status-card { padding: 18px; gap: 14px; min-width: 0; }
+  .card-icon { flex-shrink: 0; }
+  .card-text, .status-card > div { min-width: 0; }
+  .profile-card { padding: 20px 18px; min-width: 0; }
+  .profile-card h3 { font-size: 1.05rem; }
+  .profile-note { font-size: 0.92rem; }
+  .profile-line { font-size: 0.92rem; }
+  .btn-profile { padding: 13px 10px; font-size: 0.95rem; white-space: normal; text-align: center; }
+  .profile-card input { font-size: 1rem; min-width: 0; }
+  .admin-section { padding: 18px 16px; }
+  .admin-header-title { flex-direction: column; align-items: stretch; gap: 12px; }
+  .btn-checkin-modal { justify-content: center; text-align: center; }
+  .section-header { flex-direction: column; align-items: stretch; gap: 12px; }
+  .admin-toggle-btn { justify-content: center; }
+  .day-card { min-height: 0; padding: 18px; min-width: 0; }
+  .editable-content { font-size: 0.92rem; }
+  .btn-agendar { font-size: 0.9rem; padding: 14px 10px; white-space: normal; text-align: center; }
+  .admin-search-row input { min-width: 0; width: 100%; }
+  .checkin-card { padding: 24px 18px; }
+  img { max-width: 100%; }
+}
