@@ -183,9 +183,13 @@ document.addEventListener('DOMContentLoaded', () => {
           provider: 'google',
           options: {
             redirectTo: location.origin + location.pathname,
-            // hd é só uma dica para o Google priorizar a conta institucional;
-            // a conferência de verdade é feita na volta, pelo e-mail.
-            queryParams: { hd: 'aluno.ifpi.edu.br', prompt: 'select_account' }
+            // Sem hd de propósito: com hd, no celular o Google procura conta
+            // daquele domínio no navegador e, não achando, cai na tela de
+            // adicionar conta no aparelho (que trava se a conta já existe
+            // no dispositivo). Sem hd ele mostra o seletor de contas normal.
+            // A conferência de verdade é feita na volta, pelo e-mail:
+            // extrairMatriculaDoEmail só aceita @aluno.ifpi.edu.br.
+            queryParams: { prompt: 'select_account' }
           }
         });
         if (error) throw error;
