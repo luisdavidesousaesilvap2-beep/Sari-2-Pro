@@ -513,6 +513,7 @@ body.login-body {
 }
 
 .status-dot {
+  position: relative;
   width: 9px;
   height: 9px;
   border-radius: 50%;
@@ -521,9 +522,34 @@ body.login-body {
   flex-shrink: 0;
 }
 
+/* Pulso suave da bolinha, tipo indicador "ao vivo" */
+.status-dot::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 2px solid rgba(47, 191, 113, 0.55);
+  animation: pulso-status 1.8s ease-out infinite;
+  pointer-events: none;
+}
+
+@keyframes pulso-status {
+  0% { transform: scale(0.55); opacity: 0.9; }
+  70% { transform: scale(1.9); opacity: 0; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+
 .system-status.closed .status-dot {
   background: #f59e0b;
   box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25);
+}
+
+.system-status.closed .status-dot::after {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status-dot::after { animation: none; display: none; }
 }
 
 /* Mensagens na tela (login com Google / recuperação de senha) */
