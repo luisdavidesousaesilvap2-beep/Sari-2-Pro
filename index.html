@@ -12,7 +12,22 @@
   <meta property="og:image" content="https://luisdavidesousaesilvap2-beep.github.io/Sari-2-Pro/logo.png">
   <meta name="twitter:card" content="summary">
   <title>SARI 2 PRO - Login</title>
-  <link rel="stylesheet" href="login.css?v=9">
+  <link rel="stylesheet" href="login.css?v=10">
+  <style>
+    /* Pulso da bolinha embutido na página: anima mesmo se o login.css
+       vier de cache antigo ou o aparelho estiver com animações reduzidas. */
+    .status-dot { animation: pulso-bolinha 1.4s ease-in-out infinite; }
+    .status-dot::after { display: block; animation: pulso-status 1.4s ease-out infinite; }
+    @keyframes pulso-bolinha {
+      0%, 100% { transform: scale(1); filter: brightness(1); }
+      50% { transform: scale(1.5); filter: brightness(1.35); }
+    }
+    @keyframes pulso-status {
+      0% { transform: scale(0.5); opacity: 1; }
+      70% { transform: scale(2.4); opacity: 0; }
+      100% { transform: scale(2.4); opacity: 0; }
+    }
+  </style>
   <link rel="stylesheet" href="toast.css?v=1">
   <link rel="stylesheet" href="confirmar.css?v=1">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">

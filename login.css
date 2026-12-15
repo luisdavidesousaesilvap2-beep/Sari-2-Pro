@@ -558,10 +558,9 @@ body.login-body {
   display: none;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .status-dot { animation: none; }
-  .status-dot::after { animation: none; display: none; }
-}
+/* A bolinha pulsa sempre, mesmo com animações reduzidas no aparelho:
+   foi pedido explicitamente pelo dono do sistema. O resto do site
+   continua respeitando prefers-reduced-motion. */
 
 /* Mensagens na tela (login com Google / recuperação de senha) */
 .form-message {
