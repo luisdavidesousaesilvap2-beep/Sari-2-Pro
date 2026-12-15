@@ -285,11 +285,11 @@
         <h3><i class="fa-solid fa-desktop"></i> Validação na Portaria do SARI 2 PRO</h3>
         <button type="button" class="modal-close" id="closeCheckinBtn">&times;</button>
       </div>
-      <p class="modal-desc">Digite a matrícula do aluno para validar o agendamento prévio no terminal da entrada.</p>
+      <p class="modal-desc">Digite a matrícula curta ou o código da reserva para validar o agendamento prévio no terminal da entrada.</p>
       <form id="checkinForm">
         <div class="input-group">
-          <label for="checkinMatricula">Matrícula do Aluno:</label>
-          <input type="text" id="checkinMatricula" placeholder="Digite a matrícula e dê ENTER" required autocomplete="off" autofocus>
+          <label for="checkinMatricula">Matrícula curta ou código da reserva:</label>
+          <input type="text" id="checkinMatricula" placeholder="Matrícula curta ou código da reserva (ex.: 2024ADM10 ou SARI-A992BCB1)" required autocomplete="off" autofocus>
         </div>
         <button type="submit" class="btn-primary-checkin">Validar Entrada</button>
       </form>
@@ -346,6 +346,6 @@
   <script src="supabase.js"></script>
   <script src="toast.js?v=1"></script>
   <script src="confirmar.js?v=1"></script>
-  <script src="dashboard.js?v=13"></script>
+  <script src="dashboard.js?v=14"></script>
 </body>
 </html>

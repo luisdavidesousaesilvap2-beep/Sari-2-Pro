@@ -138,8 +138,8 @@
 
       <!-- Campo para Entrada Rápida de Matrícula -->
       <div class="scan-box">
-        <label for="matriculaInput">Digite a matrícula ou o código da reserva e aperte ENTER:</label>
-        <input type="text" id="matriculaInput" placeholder="Ex: 2024ADM10 ou SARI-A992BCB1" autofocus autocomplete="off">
+        <label for="matriculaInput">Digite a matrícula curta ou o código da reserva e aperte ENTER:</label>
+        <input type="text" id="matriculaInput" placeholder="Matrícula curta ou código da reserva (ex.: 2024ADM10 ou SARI-A992BCB1)" autofocus autocomplete="off">
       </div>
 
       <!-- Tabela de Alunos do Dia -->
@@ -206,12 +206,17 @@
         .eq('data', hoje)
         .order('matricula');
       if (!error && data) {
-        const { data: perfis } = await window.sariDB.from('perfis').select('matricula, nome');
+        const { data: perfis } = await window.sariDB.from('perfis').select('matricula, nome, login');
         const nomes = {};
-        (perfis || []).forEach(p => { nomes[p.matricula] = p.nome; });
+        const matriculasCurtas = {};
+        (perfis || []).forEach(p => {
+          nomes[p.matricula] = p.nome;
+          matriculasCurtas[p.matricula] = String(p.login || '').toUpperCase();
+        });
         agendamentos = data.map(a => ({
           id: a.id,
           matricula: a.matricula,
+          matriculaCurta: matriculasCurtas[a.matricula] || '',
           nome: nomes[a.matricula] || 'Aluno IFPI',
           quitado: a.quitado,
           hora: a.hora_entrada
@@ -249,30 +254,81 @@
       document.getElementById('totalFaltam').innerText = agendamentos.length - quitadosCount;
     }
 
-    // Ação do ENTER na Matrícula: confirma presença no banco
+    // Ação do ENTER: na validação só passa matrícula curta ou código da reserva.
+    // A matrícula completa continua valendo no login, mas não valida aqui.
     input.addEventListener('keypress', async (e) => {
-      if (e.key === 'Enter') {
-        const val = input.value.trim().toUpperCase().replace(/\s+/g, '');
-        const codigoBuscado = /^[0-9A-F]{8}$/.test(val) ? 'SARI-' + val : val;
-        const aluno = agendamentos.find(a => a.matricula === val || codigoDaReserva(a.id) === codigoBuscado);
-        if (aluno) {
-          if (aluno.quitado) {
-            mostrarToast(`Atenção: ${val} já confirmou presença!`, 'aviso');
-          } else {
-            aluno.quitado = true;
-            aluno.hora = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-            if (window.sariDB) {
-              await window.sariDB.from('agendamentos')
-                .update({ quitado: true, hora_entrada: new Date().toISOString() })
-                .eq('id', aluno.id);
-            }
-          }
-        } else {
-          mostrarToast(`${val} não encontrado na lista de agendamentos de hoje.`, 'erro');
-        }
+      if (e.key !== 'Enter') return;
+      const val = input.value.trim().toUpperCase().replace(/\s+/g, '');
+      if (!val) return;
+
+      const ehMatriculaCurta = /^\d{4}(INF|ADM|AMB)\d{2}$/.test(val);
+      const ehCodigoReserva = /^SARI-[0-9A-F]{8}$/.test(val);
+      if (!ehMatriculaCurta && !ehCodigoReserva) {
+        mostrarToast('Use a matrícula curta ou o código da reserva.', 'erro');
         input.value = '';
-        atualizarTela();
+        return;
       }
+      if (!window.sariDB) {
+        mostrarToast('NÃO VALIDADO — Sem conexão, não validado.', 'erro');
+        input.value = '';
+        return;
+      }
+
+      let aluno = null;
+      if (ehCodigoReserva) {
+        aluno = agendamentos.find(a => codigoDaReserva(a.id) === val);
+      } else {
+        aluno = agendamentos.find(a => a.matriculaCurta === val);
+        if (!aluno) {
+          const { data: matriculaCompleta, error } = await window.sariDB
+            .rpc('resolver_login', { p_login: val.toLowerCase() });
+          if (error) {
+            mostrarToast('NÃO VALIDADO — Sem conexão, não validado.', 'erro');
+            input.value = '';
+            return;
+          }
+          if (matriculaCompleta) {
+            aluno = agendamentos.find(a => a.matricula === matriculaCompleta);
+          }
+        }
+      }
+
+      if (!aluno) {
+        mostrarToast(`${val} não encontrado na lista de agendamentos de hoje.`, 'erro');
+        input.value = '';
+        return;
+      }
+      if (aluno.quitado) {
+        mostrarToast(`Atenção: ${val} já confirmou presença!`, 'aviso');
+        input.value = '';
+        return;
+      }
+
+      // Só marca na tela depois da baixa confirmada no banco, e a baixa é
+      // condicionada a ainda estar pendente para não validar duas vezes.
+      const agora = new Date();
+      const { data: baixada, error: erroBaixa } = await window.sariDB.from('agendamentos')
+        .update({ quitado: true, hora_entrada: agora.toISOString() })
+        .eq('id', aluno.id)
+        .eq('quitado', false)
+        .select('id')
+        .maybeSingle();
+      if (erroBaixa) {
+        mostrarToast('NÃO VALIDADO — Sem conexão, não validado.', 'erro');
+        input.value = '';
+        return;
+      }
+      if (!baixada) {
+        mostrarToast(`Atenção: ${val} já confirmou presença!`, 'aviso');
+        input.value = '';
+        carregarDoBanco();
+        return;
+      }
+
+      aluno.quitado = true;
+      aluno.hora = agora.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      input.value = '';
+      atualizarTela();
     });
 
     atualizarTela();

@@ -18,7 +18,7 @@ Sistema web (HTML, CSS e JavaScript puro) com banco de dados real no Supabase, c
 - Cardápio da semana (almoço e lanche da manhã) vindo do banco, editável pela administração
 - Campo de restrições alimentares salvo no banco, visível para a administração
 - Contador de faltas com solicitação de desbloqueio registrada no banco
-- Visão do administrador separada da do aluno: métricas reais do dia e da semana, pedidos de desbloqueio, alunos com alergia/intolerância e validação na portaria por matrícula ou código, com hora de entrada e sem baixa dupla
+- Visão do administrador separada da do aluno: métricas reais do dia e da semana, pedidos de desbloqueio, alunos com alergia/intolerância e validação na portaria por matrícula curta ou código da reserva, com hora de entrada e sem baixa dupla
 - Tema claro e escuro, layout responsivo para celular
 
 ## Segurança

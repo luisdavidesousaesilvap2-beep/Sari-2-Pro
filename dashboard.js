@@ -911,52 +911,113 @@ document.addEventListener('DOMContentLoaded', () => {
 
     checkinForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const val = checkinMatricula.value.trim().toUpperCase();
+      const val = checkinMatricula.value.trim().toUpperCase().replace(/\s+/g, '');
 
       if (!val) return;
 
       boxApproved.style.display = 'none';
       boxDenied.style.display = 'none';
 
-      // Validação real: procura agendamento de hoje para esta matrícula no banco.
-      // Sem conseguir conferir (sem conexão/erro), NÃO valida ninguém:
-      // mostra "NÃO VALIDADO" e não mexe nos contadores.
-      let aprovado = null;
-      if (window.sariDB) {
-        const hojeISO = agoraFortaleza().dataISO;
-        const { data, error } = await window.sariDB.from('agendamentos')
-          .select('id').eq('matricula', val).eq('data', hojeISO).maybeSingle();
-        if (!error) aprovado = !!data;
-      }
-      if (aprovado === null) {
-        const titulo = boxDenied.querySelector('h2');
-        const texto = boxDenied.querySelector('p');
-        if (titulo) titulo.textContent = 'NÃO VALIDADO';
-        if (texto) texto.textContent = 'Sem conexão, não validado. Confira a internet e tente de novo.';
-        boxDenied.style.display = 'block';
+      const limparCampo = () => {
         checkinMatricula.value = '';
         checkinMatricula.focus();
+      };
+      const mostrarNegado = (titulo, texto) => {
+        const tituloEl = boxDenied.querySelector('h2');
+        const textoEl = boxDenied.querySelector('p');
+        if (tituloEl) tituloEl.textContent = titulo;
+        if (textoEl) textoEl.textContent = texto;
+        boxDenied.style.display = 'block';
+        limparCampo();
+      };
+      const mostrarNaoValidado = () => mostrarNegado(
+        'NÃO VALIDADO',
+        'Sem conexão, não validado. Confira a internet e tente de novo.'
+      );
+
+      // Na portaria só passa matrícula curta ou código da reserva.
+      // A matrícula completa continua valendo no login, mas não valida aqui.
+      const ehMatriculaCurta = /^\d{4}(INF|ADM|AMB)\d{2}$/.test(val);
+      const ehCodigoReserva = /^SARI-[0-9A-F]{8}$/.test(val);
+      if (!ehMatriculaCurta && !ehCodigoReserva) {
+        mostrarNegado('NEGADO', 'Use a matrícula curta ou o código da reserva.');
         return;
       }
-      const tituloNegado = boxDenied.querySelector('h2');
-      const textoNegado = boxDenied.querySelector('p');
-      if (tituloNegado) tituloNegado.textContent = 'NEGADO';
-      if (textoNegado) textoNegado.textContent = 'Sem agendamento prévio no SARI 2 PRO. Dirija-se ao final da fila.';
 
-      if (aprovado) {
-        boxApproved.style.display = 'block';
-        
-        // Atualiza as métricas da tela
-        deliveredCount++;
-        if (pendingCount > 0) pendingCount--;
-        document.getElementById('countDelivered').textContent = deliveredCount;
-        document.getElementById('countPending').textContent = pendingCount;
-      } else {
-        boxDenied.style.display = 'block';
+      // Validação real no banco. Sem conseguir conferir (sem conexão/erro),
+      // NÃO valida ninguém: mostra "NÃO VALIDADO" e não mexe nos contadores.
+      if (!window.sariDB) {
+        mostrarNaoValidado();
+        return;
       }
 
-      checkinMatricula.value = '';
-      checkinMatricula.focus();
+      const hojeISO = agoraFortaleza().dataISO;
+      let reserva = null;
+      try {
+        if (ehMatriculaCurta) {
+          const { data: matriculaCompleta, error: erroResolver } = await window.sariDB
+            .rpc('resolver_login', { p_login: val.toLowerCase() });
+          if (erroResolver) throw erroResolver;
+          if (matriculaCompleta) {
+            const { data, error } = await window.sariDB.from('agendamentos')
+              .select('id, quitado')
+              .eq('matricula', matriculaCompleta)
+              .eq('data', hojeISO)
+              .maybeSingle();
+            if (error) throw error;
+            reserva = data;
+          }
+        } else {
+          const { data, error } = await window.sariDB.from('agendamentos')
+            .select('id, quitado')
+            .eq('data', hojeISO);
+          if (error) throw error;
+          reserva = (data || []).find(a => codigoDaReserva(a.id) === val) || null;
+        }
+      } catch (erro) {
+        mostrarNaoValidado();
+        return;
+      }
+
+      if (!reserva) {
+        mostrarNegado('NEGADO', 'Sem agendamento prévio no SARI 2 PRO. Dirija-se ao final da fila.');
+        return;
+      }
+      if (reserva.quitado) {
+        mostrarNegado('JÁ VALIDADO', 'Esta reserva já foi validada. Não é possível validar de novo.');
+        return;
+      }
+
+      // Baixa condicionada a ainda estar pendente: evita validar duas vezes
+      // se o mesmo aluno passar de novo ou em outro terminal.
+      const { data: baixada, error: erroBaixa } = await window.sariDB.from('agendamentos')
+        .update({ quitado: true, hora_entrada: new Date().toISOString() })
+        .eq('id', reserva.id)
+        .eq('quitado', false)
+        .select('id')
+        .maybeSingle();
+      if (erroBaixa) {
+        mostrarNaoValidado();
+        return;
+      }
+      if (!baixada) {
+        mostrarNegado('JÁ VALIDADO', 'Esta reserva já foi validada. Não é possível validar de novo.');
+        return;
+      }
+
+      const tituloAprovado = boxApproved.querySelector('h2');
+      const textoAprovado = boxApproved.querySelector('p');
+      if (tituloAprovado) tituloAprovado.textContent = 'APROVADO';
+      if (textoAprovado) textoAprovado.textContent = 'Agendamento confirmado! Acesso liberado para a refeição.';
+      boxApproved.style.display = 'block';
+
+      // Atualiza as métricas da tela só depois da baixa confirmada no banco.
+      deliveredCount++;
+      if (pendingCount > 0) pendingCount--;
+      document.getElementById('countDelivered').textContent = deliveredCount;
+      document.getElementById('countPending').textContent = pendingCount;
+
+      limparCampo();
     });
   }
 
