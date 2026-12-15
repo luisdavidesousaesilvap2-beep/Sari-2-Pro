@@ -3,8 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SARI 2 PRO — agende seu almoço no IFPI Campus Pedro II, acompanhe o cardápio da semana e evite filas no restaurante acadêmico.">
+  <meta name="theme-color" content="#063d28">
+  <link rel="icon" type="image/png" href="logo.png?v=logo5">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="SARI 2 PRO">
+  <meta property="og:description" content="Agende seu almoço no IFPI Campus Pedro II e acompanhe o cardápio da semana.">
+  <meta property="og:image" content="https://luisdavidesousaesilvap2-beep.github.io/Sari-2-Pro/logo.png">
+  <meta name="twitter:card" content="summary">
   <title>SARI 2 PRO - Sistema de Agendamento</title>
-  <link rel="stylesheet" href="dashboard.css?v=8">
+  <link rel="stylesheet" href="dashboard.css?v=9">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body class="dashboard-body">
@@ -70,7 +78,7 @@
         </div>
       </div>
       <!-- Agendamentos por dia da semana -->
-      <div class="week-counts" style="display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin-top:14px;">
+      <div class="week-counts">
         <div style="background:#e6f5ec; border-radius:12px; padding:10px; text-align:center;"><strong id="count-segunda" style="font-size:1.3rem; color:#065f3a;">0</strong><br><span style="font-size:.8rem; font-weight:600; color:#2f463a;">Segunda</span></div>
         <div style="background:#e6f5ec; border-radius:12px; padding:10px; text-align:center;"><strong id="count-terca" style="font-size:1.3rem; color:#065f3a;">0</strong><br><span style="font-size:.8rem; font-weight:600; color:#2f463a;">Terça</span></div>
         <div style="background:#e6f5ec; border-radius:12px; padding:10px; text-align:center;"><strong id="count-quarta" style="font-size:1.3rem; color:#065f3a;">0</strong><br><span style="font-size:.8rem; font-weight:600; color:#2f463a;">Quarta</span></div>
@@ -148,7 +156,7 @@
     <div class="section-header">
       <div>
         <h2>Cardápio da Semana</h2>
-        <p class="sub-text">Selecione os dias desejados para agendar seu almoço e lanche</p>
+        <p class="sub-text">Selecione os dias desejados para agendar seu almoço</p>
       </div>
       <button class="admin-toggle-btn" id="toggleAdminBtn">
         <i class="fa-solid fa-pen-to-square"></i> Modo ADM (Editar Cardápio)
@@ -160,7 +168,7 @@
       <div class="day-card active-day">
         <div class="day-header">
           <h3>Segunda-feira</h3>
-          <span class="day-date">Dia Ativo</span>
+          <span class="day-date">—</span>
         </div>
         <div class="meal-group">
           <span class="meal-label">ALMOÇO</span>
@@ -182,7 +190,7 @@
       <div class="day-card">
         <div class="day-header">
           <h3>Terça-feira</h3>
-          <span class="day-date">Amanhã</span>
+          <span class="day-date">—</span>
         </div>
         <div class="meal-group">
           <span class="meal-label">ALMOÇO</span>
@@ -204,7 +212,7 @@
       <div class="day-card">
         <div class="day-header">
           <h3>Quarta-feira</h3>
-          <span class="day-date">Futuro</span>
+          <span class="day-date">—</span>
         </div>
         <div class="meal-group">
           <span class="meal-label">ALMOÇO</span>
@@ -226,7 +234,7 @@
       <div class="day-card">
         <div class="day-header">
           <h3>Quinta-feira</h3>
-          <span class="day-date">Futuro</span>
+          <span class="day-date">—</span>
         </div>
         <div class="meal-group">
           <span class="meal-label">ALMOÇO</span>
@@ -248,7 +256,7 @@
       <div class="day-card">
         <div class="day-header">
           <h3>Sexta-feira</h3>
-          <span class="day-date">Futuro</span>
+          <span class="day-date">—</span>
         </div>
         <div class="meal-group">
           <span class="meal-label">ALMOÇO</span>
@@ -334,6 +342,6 @@
   </div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase.js"></script>
-  <script src="dashboard.js?v=10"></script>
+  <script src="dashboard.js?v=11"></script>
 </body>
 </html>

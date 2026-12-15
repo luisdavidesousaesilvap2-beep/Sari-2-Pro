@@ -34,7 +34,7 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   // Matrícula curta: ano de entrada + sigla do curso + 2 últimos dígitos.
-  // Ex.: 2025123ISINF0026 -> 2025INF26
+  // Ex.: matrícula de 2024 de Administração terminada em 10 -> 2024ADM10
   const gerarMatriculaCurta = (matricula) => {
     const m = matricula.trim().toUpperCase();
     const ano = m.slice(0, 4);
@@ -141,12 +141,12 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Status do sistema na página de login: aviso curto do ciclo de reserva
-  // (abre 15h da véspera, quando sai o cardápio; trava 10h do próprio dia).
+  // Status do sistema na página de login: só se está funcionando.
+  // O horário de reserva é explicado dentro, depois de logar.
   const systemStatus = document.getElementById('systemStatus');
   const systemStatusText = document.getElementById('systemStatusText');
   if (systemStatus && systemStatusText) {
-    systemStatusText.textContent = 'Sistema funcionando • Reservas: 15h da véspera às 10h do dia';
+    systemStatusText.textContent = 'Sistema funcionando';
   }
 
   // ===== ITEM 2: Entrar com o Google institucional =====

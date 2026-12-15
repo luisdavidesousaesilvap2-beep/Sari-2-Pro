@@ -736,3 +736,14 @@ body.dark .admin-list-box { background: #142e21; }
 body.dark .admin-list-item { background: #0b1f16; color: #e3f0e8; }
 body.dark .admin-list-item span { color: #9db8a9; }
 body.dark .admin-list-note { color: #9db8a9; }
+
+/* ===== CONTAGEM POR DIA (ADM) ===== */
+.week-counts {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+  margin-top: 14px;
+}
+@media (max-width: 650px) {
+  .week-counts { grid-template-columns: repeat(3, 1fr); }
+}

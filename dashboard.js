@@ -1,7 +1,10 @@
 document.addEventListener('DOMContentLoaded', () => {
+  // Sem usuário padrão embutido: sem perfil salvo, os campos ficam vazios
+  // até o banco confirmar quem está logado (a guarda abaixo redireciona
+  // quem não tem sessão).
   let user = JSON.parse(localStorage.getItem('sari_user')) || {
-    nome: 'Aluno SARI',
-    matricula: '2025123ISINF0026',
+    nome: '',
+    matricula: '',
     isAdmin: false
   };
 
@@ -63,9 +66,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }).catch(() => {});
   }
 
-  document.getElementById('userName').textContent = user.nome;
-  document.getElementById('userMat').textContent = `${user.isAdmin ? 'Nutricionista / Gestão' : 'Aluno'} - Matrícula: ${user.matricula}`;
-
+  if (user.nome) {
+    document.getElementById('userName').textContent = user.nome;
+    document.getElementById('userMat').textContent = `${user.isAdmin ? 'Nutricionista / Gestão' : 'Aluno'} - Matrícula: ${user.matricula}`;
+  }
 
   // Controle de Visualização por Perfil (pelo localStorage; o banco confirma depois)
   aplicarVisaoPorPerfil();
@@ -307,7 +311,11 @@ document.addEventListener('DOMContentLoaded', () => {
       const travado = diaTravado(d.key, agora);
       btn.disabled = travado;
       btn.className = 'btn-agendar ' + (travado ? 'disabled' : (booked ? 'agendado' : 'disponivel'));
-      btn.title = travado ? 'Agendamento encerrado às 10h deste dia.' : '';
+      const rotuloData = btn.closest('.day-card')?.querySelector('.day-date');
+      if (rotuloData) rotuloData.textContent = formatarDataISO(dataDoDia(d.key, agora)).slice(0, 5);
+      btn.title = travado
+        ? 'Agendamento encerrado às 10h deste dia.'
+        : (booked ? 'Toque para cancelar este agendamento.' : '');
       btn.setAttribute('aria-disabled', travado ? 'true' : 'false');
       if (travado) {
         btn.innerHTML = booked
@@ -315,7 +323,7 @@ document.addEventListener('DOMContentLoaded', () => {
           : '<i class="fa-solid fa-lock"></i> Agendamento encerrado às 10h';
       } else {
         btn.innerHTML = booked
-          ? '<i class="fa-solid fa-check"></i> Almoço Agendado'
+          ? '<i class="fa-solid fa-check"></i> Almoço Agendado · toque para cancelar'
           : '<i class="fa-solid fa-plus"></i> Agendar Almoço';
       }
     });
@@ -339,6 +347,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (btn.disabled) return;
       const idx = bookings.indexOf(d.key);
       if (idx >= 0) {
+        const confirmar = confirm(`Cancelar o almoço de ${d.label} (${formatarDataISO(dataDoDia(d.key))})?`);
+        if (!confirmar) return;
         bookings.splice(idx, 1);
         saveBookings();
         renderBookings();
@@ -896,7 +906,8 @@ document.addEventListener('DOMContentLoaded', () => {
       boxDenied.style.display = 'none';
 
       // Validação real: procura agendamento de hoje para esta matrícula no banco.
-      // Sem banco (offline), cai na regra de teste antiga: par = aprovado, ímpar = negado.
+      // Sem conseguir conferir (sem conexão/erro), NÃO valida ninguém:
+      // mostra "NÃO VALIDADO" e não mexe nos contadores.
       let aprovado = null;
       if (window.sariDB) {
         const hojeISO = agoraFortaleza().dataISO;
@@ -905,9 +916,19 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!error) aprovado = !!data;
       }
       if (aprovado === null) {
-        const lastDigit = parseInt(val.slice(-1));
-        aprovado = !isNaN(lastDigit) && lastDigit % 2 === 0;
+        const titulo = boxDenied.querySelector('h2');
+        const texto = boxDenied.querySelector('p');
+        if (titulo) titulo.textContent = 'NÃO VALIDADO';
+        if (texto) texto.textContent = 'Sem conexão, não validado. Confira a internet e tente de novo.';
+        boxDenied.style.display = 'block';
+        checkinMatricula.value = '';
+        checkinMatricula.focus();
+        return;
       }
+      const tituloNegado = boxDenied.querySelector('h2');
+      const textoNegado = boxDenied.querySelector('p');
+      if (tituloNegado) tituloNegado.textContent = 'NEGADO';
+      if (textoNegado) textoNegado.textContent = 'Sem agendamento prévio no SARI 2 PRO. Dirija-se ao final da fila.';
 
       if (aprovado) {
         boxApproved.style.display = 'block';

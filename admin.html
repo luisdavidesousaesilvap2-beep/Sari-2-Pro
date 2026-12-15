@@ -3,6 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SARI 2 PRO — agende seu almoço no IFPI Campus Pedro II, acompanhe o cardápio da semana e evite filas no restaurante acadêmico.">
+  <meta name="theme-color" content="#063d28">
+  <link rel="icon" type="image/png" href="logo.png?v=logo5">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="SARI 2 PRO">
+  <meta property="og:description" content="Agende seu almoço no IFPI Campus Pedro II e acompanhe o cardápio da semana.">
+  <meta property="og:image" content="https://luisdavidesousaesilvap2-beep.github.io/Sari-2-Pro/logo.png">
+  <meta name="twitter:card" content="summary">
   <title>Painel do Admin - Validação de Almoço</title>
   <link rel="stylesheet" href="login.css?v=7">
   <style>
@@ -83,6 +91,19 @@
       text-decoration: none;
       font-weight: bold;
     }
+
+    /* Celular: cards empilham e a tabela rola na horizontal */
+    @media (max-width: 650px) {
+      .admin-container { margin: 16px; padding: 20px 16px; border-radius: 20px; }
+      .admin-header { flex-direction: column; align-items: flex-start; gap: 12px; }
+      .admin-header h1 { font-size: 1.4rem; }
+      .stats-grid { grid-template-columns: 1fr; }
+      .scan-box { padding: 16px; }
+      .scan-box input { font-size: 1rem; }
+      .table-container { overflow-x: auto; }
+      table { min-width: 560px; }
+      th, td { padding: 10px 12px; }
+    }
   </style>
 </head>
 <body class="login-body">
@@ -116,7 +137,7 @@
       <!-- Campo para Entrada Rápida de Matrícula -->
       <div class="scan-box">
         <label for="matriculaInput">Digite a matrícula ou o código da reserva e aperte ENTER:</label>
-        <input type="text" id="matriculaInput" placeholder="Ex: 2025123ISINF0026 ou SARI-A992BCB1" autofocus autocomplete="off">
+        <input type="text" id="matriculaInput" placeholder="Ex: 2024ADM10 ou SARI-A992BCB1" autofocus autocomplete="off">
       </div>
 
       <!-- Tabela de Alunos do Dia -->
