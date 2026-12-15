@@ -256,6 +256,9 @@ body.dashboard-body {
   color: #10231a; 
 }
 
+.info-blue .card-text h3 { color: #064e33; }
+.info-blue .card-text p { color: #065f3a; }
+
 .card-text h3 { 
   font-size: 0.95rem; 
   color: #2f463a; 
@@ -647,6 +650,8 @@ body.dark .metric-card { background-color: #142e21; box-shadow: none; }
 body.dark .metric-number { color: #f2f8f4; }
 body.dark .metric-label { color: #9db8a9; }
 body.dark .info-blue { background-color: #142e21; }
+body.dark .info-blue .card-text h3 { color: #cdeed9; }
+body.dark .info-blue .card-text p { color: #cdeed9; }
 body.dark .status-card { background-color: #142e21; border-color: #274637; }
 body.dark .status-card h3 { color: #9db8a9; }
 body.dark .day-card { background-color: #142e21; }
