@@ -347,9 +347,22 @@ document.addEventListener('DOMContentLoaded', () => {
       if (btn.disabled) return;
       const idx = bookings.indexOf(d.key);
       if (idx >= 0) {
-        const confirmar = confirm(`Cancelar o almoço de ${d.label} (${formatarDataISO(dataDoDia(d.key))})?`);
+        const confirmar = await confirmarAcao({
+          titulo: 'Cancelar reserva',
+          texto: `Cancelar o almoço de ${d.label} (${formatarDataISO(dataDoDia(d.key))})?`,
+          confirmar: 'Sim, cancelar',
+          voltar: 'Voltar'
+        });
         if (!confirmar) return;
-        bookings.splice(idx, 1);
+        // O modal é assíncrono: reconfere a trava e a reserva antes de apagar.
+        if (diaTravado(d.key)) {
+          renderBookings();
+          mostrarToast('Agendamento encerrado às 10h deste dia. Não dá mais para reservar nem cancelar; os outros dias seguem abertos.', 'aviso');
+          return;
+        }
+        const idxAtual = bookings.indexOf(d.key);
+        if (idxAtual < 0) { renderBookings(); return; }
+        bookings.splice(idxAtual, 1);
         saveBookings();
         renderBookings();
         if (window.sariDB) {

@@ -1,0 +1,113 @@
+/* Confirmação SARI 2 PRO: modal dentro da tela, no visual do site.
+   Verde IFPI, temas claro/escuro, celular e computador. */
+.sari-confirmar-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(6, 61, 40, 0.72);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+.sari-confirmar-overlay.visivel { opacity: 1; }
+.sari-confirmar-card {
+  width: min(100%, 420px);
+  padding: 28px 26px 24px;
+  border-radius: 20px;
+  border: 1px solid rgba(185, 232, 204, 0.35);
+  background: #ffffff;
+  color: #1c2f26;
+  box-shadow: 0 18px 44px rgba(4, 42, 27, 0.38);
+  text-align: center;
+  transform: translateY(12px) scale(0.98);
+  transition: transform 0.22s ease;
+}
+.sari-confirmar-overlay.visivel .sari-confirmar-card { transform: none; }
+.sari-confirmar-icone {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #07452e, #063d28 60%, #052f1f);
+  color: #2fbf71;
+  font-size: 1.45rem;
+  font-weight: 800;
+}
+.sari-confirmar-titulo {
+  font-size: 1.18rem;
+  font-weight: 800;
+  color: #063d28;
+  margin-bottom: 8px;
+}
+.sari-confirmar-texto {
+  font-size: 0.98rem;
+  line-height: 1.5;
+  color: #41584c;
+  margin-bottom: 22px;
+}
+.sari-confirmar-botoes {
+  display: flex;
+  gap: 10px;
+}
+.sari-confirmar-botoes button {
+  flex: 1;
+  min-height: 48px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 0.98rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color 0.18s ease, transform 0.18s ease;
+}
+.sari-confirmar-botoes button:active { transform: scale(0.98); }
+.sari-confirmar-botoes button:focus-visible {
+  outline: 3px solid rgba(47, 191, 113, 0.55);
+  outline-offset: 2px;
+}
+.sari-confirmar-voltar {
+  background: #e6f5ec;
+  border: 1px solid #c9d8cf;
+  color: #063d28;
+}
+.sari-confirmar-voltar:hover { background: #dcefe3; }
+.sari-confirmar-sim {
+  background: linear-gradient(135deg, #0a7a44, #075e34);
+  border: 1px solid #075e34;
+  color: #ffffff;
+  box-shadow: 0 8px 20px rgba(10, 122, 68, 0.30);
+}
+.sari-confirmar-sim:hover { background: linear-gradient(135deg, #075e34, #063d28); }
+
+/* Tema escuro do dashboard */
+body.dark .sari-confirmar-card {
+  background: #142e21;
+  border-color: #274637;
+  color: #e3f0e8;
+}
+body.dark .sari-confirmar-titulo { color: #f2f8f4; }
+body.dark .sari-confirmar-texto { color: #c4d8cb; }
+body.dark .sari-confirmar-voltar {
+  background: #274637;
+  border-color: #315845;
+  color: #f2f8f4;
+}
+body.dark .sari-confirmar-voltar:hover { background: #315845; }
+
+@media (max-width: 700px) {
+  .sari-confirmar-overlay { padding: 14px; }
+  .sari-confirmar-card { padding: 24px 20px 20px; border-radius: 18px; }
+  .sari-confirmar-botoes { flex-direction: column-reverse; }
+  .sari-confirmar-botoes button { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sari-confirmar-overlay,
+  .sari-confirmar-card,
+  .sari-confirmar-botoes button { transition: none; transform: none; }
+}
