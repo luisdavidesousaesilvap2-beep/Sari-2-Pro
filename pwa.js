@@ -31,12 +31,23 @@
       botao.style.display = 'none';
       return;
     }
+    // Botão sempre visível no navegador: o Chrome nem sempre dispara
+    // o beforeinstallprompt (ex.: app ainda instalado no aparelho).
+    botao.style.display = 'flex';
     botao.addEventListener('click', function () {
-      if (!promptInstalar) return;
+      if (!promptInstalar) {
+        if (window.mostrarToast) {
+          window.mostrarToast('Se já tem o aplicativo instalado, desinstale ele primeiro. Depois toque nos três pontinhos do Chrome e em "Instalar aplicativo".', 'aviso');
+        }
+        return;
+      }
       promptInstalar.prompt();
-      promptInstalar.userChoice.then(function () {
+      promptInstalar.userChoice.then(function (escolha) {
         promptInstalar = null;
-        botao.style.display = 'none';
+        // Só some se instalou de verdade; se cancelou, continua visível.
+        if (escolha && escolha.outcome === 'accepted') {
+          botao.style.display = 'none';
+        }
       }).catch(function () {});
     });
   });
