@@ -2,7 +2,7 @@
    Estratégia: rede primeiro para tudo do próprio site (nunca serve versão
    velha travada); o cache é só reserva para abrir sem internet.
    Chamadas ao Supabase/auth e qualquer outro domínio NUNCA são cacheadas. */
-const CACHE = 'sari-2-pro-v2';
+const CACHE = 'sari-2-pro-v3';
 const ARQUIVOS = [
   './',
   './index.html',
@@ -21,7 +21,7 @@ const ARQUIVOS = [
   './dashboard.js',
   './pwa.js',
   './manifest.webmanifest',
-  './logo.png'
+  './logo%20(1).png'
 ];
 
 self.addEventListener('install', (event) => {
