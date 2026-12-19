@@ -14,7 +14,7 @@
   <meta property="og:image" content="https://luisdavidesousaesilvap2-beep.github.io/Sari-2-Pro/logo%20(1).png">
   <meta name="twitter:card" content="summary">
   <title>SARI 2 PRO - Sistema de Agendamento</title>
-  <link rel="stylesheet" href="dashboard.css?v=12">
+  <link rel="stylesheet" href="dashboard.css?v=13">
   <link rel="stylesheet" href="toast.css?v=1">
   <link rel="stylesheet" href="confirmar.css?v=1">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -106,7 +106,8 @@
           <div id="listaPedidosDesbloqueio"><p class="admin-list-note">Carregando...</p></div>
         </div>
         <div class="admin-list-box">
-          <h4><i class="fa-solid fa-utensils"></i> Alunos com alergia/intolerância</h4>
+          <h4><i class="fa-solid fa-utensils"></i> Refeição especial — alergia/intolerância</h4>
+          <p class="admin-list-note">Quem agendou hoje aparece primeiro, para a cozinha saber quantas refeições especiais preparar.</p>
           <div id="listaRestricoesAdmin"><p class="admin-list-note">Carregando...</p></div>
         </div>
       </div>
@@ -153,6 +154,7 @@
       </div>
       <div class="profile-card" id="cardAcessoRapido">
         <h3><i class="fa-solid fa-bolt"></i> Acesso Rápido</h3>
+        <button class="btn-profile" id="openCardBtn"><i class="fa-solid fa-id-card"></i> Meu Cartão SARI 2 PRO</button>
         <button class="btn-profile" id="openPasswordBtn"><i class="fa-solid fa-key"></i> Trocar Senha</button>
         <button class="btn-profile" id="openReceiptBtn"><i class="fa-solid fa-receipt"></i> Meus Comprovantes</button>
       </div>
@@ -318,6 +320,17 @@
       <div id="receiptContent"></div>
     </div>
   </div>
+  <!-- MODAL DO CARTÃO SARI 2 PRO (aluno) -->
+  <div class="modal-overlay" id="cardModal">
+    <div class="modal-card checkin-card sari-card-modal">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-id-card"></i> Meu Cartão SARI 2 PRO</h3>
+        <button type="button" class="modal-close" id="closeCardBtn">&times;</button>
+      </div>
+      <div id="sariCardContent"></div>
+      <p class="modal-desc sari-card-hint">Mostre este cartão na portaria para passar mais rápido: a validação é feita no computador, pela sua matrícula curta ou pelo código da reserva de hoje.</p>
+    </div>
+  </div>
   <!-- MODAL DE TROCA DE SENHA -->
   <div class="modal-overlay" id="passwordModal">
     <div class="modal-card checkin-card">
@@ -348,7 +361,7 @@
   <script src="supabase.js"></script>
   <script src="toast.js?v=1"></script>
   <script src="confirmar.js?v=1"></script>
-  <script src="dashboard.js?v=14"></script>
+  <script src="dashboard.js?v=15"></script>
   <script src="pwa.js?v=2"></script>
 </body>
 </html>

@@ -5,6 +5,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let user = JSON.parse(localStorage.getItem('sari_user')) || {
     nome: '',
     matricula: '',
+    login: '',
     isAdmin: false
   };
 
@@ -55,7 +56,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const { data: perfil } = await window.sariDB.from('perfis')
         .select('*').eq('id', data.session.user.id).maybeSingle();
       if (perfil) {
-        user = { nome: perfil.nome, matricula: perfil.matricula, isAdmin: perfil.role === 'admin' };
+        user = { nome: perfil.nome, matricula: perfil.matricula, login: perfil.login || '', isAdmin: perfil.role === 'admin' };
         localStorage.setItem('sari_user', JSON.stringify(user));
         document.getElementById('userName').textContent = user.nome;
         document.getElementById('userMat').textContent = `${user.isAdmin ? 'Nutricionista / Gestão' : 'Aluno'} - Matrícula: ${user.matricula}`;
@@ -490,6 +491,85 @@ document.addEventListener('DOMContentLoaded', () => {
     receiptModal.classList.remove('active');
   });
 
+  // ===== CARTÃO SARI 2 PRO (aluno) =====
+  // Pedido do professor (2026-12-18): cartão para passar mais rápido na
+  // portaria. O cartão mostra a matrícula curta e o código da reserva de
+  // hoje — os dois formatos que a validação no computador já aceita.
+  const cardModal = document.getElementById('cardModal');
+  const sariCardContent = document.getElementById('sariCardContent');
+
+  const renderCartao = (reservaHoje, mensagemErro) => {
+    const matriculaCurta = String(user.login || '').trim().toUpperCase();
+    let statusHtml;
+    if (mensagemErro) {
+      statusHtml = `<div class="sari-card-status sari-card-status-erro">${escapeHtml(mensagemErro)}</div>`;
+    } else if (reservaHoje && reservaHoje.quitado) {
+      statusHtml = `<div class="sari-card-status sari-card-status-entregue">
+          <span class="sari-card-status-rotulo">Almoço de hoje já validado</span>
+          <strong class="sari-card-codigo">${escapeHtml(codigoDaReserva(reservaHoje.id))}</strong>
+        </div>`;
+    } else if (reservaHoje) {
+      statusHtml = `<div class="sari-card-status sari-card-status-agendado">
+          <span class="sari-card-status-rotulo">Reserva de hoje — código para a portaria</span>
+          <strong class="sari-card-codigo">${escapeHtml(codigoDaReserva(reservaHoje.id))}</strong>
+        </div>`;
+    } else {
+      statusHtml = `<div class="sari-card-status sari-card-status-sem-reserva">
+          <span class="sari-card-status-rotulo">Sem reserva para hoje</span>
+          <span class="sari-card-status-texto">Agende no Cardápio da Semana e o código de hoje aparece aqui.</span>
+        </div>`;
+    }
+    sariCardContent.innerHTML = `
+      <div class="sari-card">
+        <div class="sari-card-topo">
+          <img src="logo%20(1).png?v=logo6" alt="SARI 2 PRO" class="sari-card-logo" width="52" height="52">
+          <div class="sari-card-marca">
+            <strong>SARI 2 PRO</strong>
+            <span>Cartão do aluno · IFPI Campus Pedro II</span>
+          </div>
+          <i class="fa-solid fa-wifi sari-card-aproximacao" title="Aproxime/mostre na portaria"></i>
+        </div>
+        <div class="sari-card-nome">${escapeHtml(user.nome || 'Aluno IFPI')}</div>
+        <div class="sari-card-dados">
+          <div>
+            <span class="sari-card-rotulo">Matrícula curta</span>
+            <strong class="sari-card-matricula">${escapeHtml(matriculaCurta || '—')}</strong>
+          </div>
+          <div>
+            <span class="sari-card-rotulo">Matrícula</span>
+            <strong>${escapeHtml(user.matricula || '—')}</strong>
+          </div>
+        </div>
+        ${statusHtml}
+      </div>`;
+    cardModal.classList.add('active');
+  };
+
+  const abrirCartao = async () => {
+    if (user.isAdmin) return; // cartão é do aluno; admin tem visão separada
+    if (!window.sariDB) {
+      renderCartao(null, 'Sem conexão com o banco de dados. Não foi possível conferir a reserva de hoje; tente de novo.');
+      return;
+    }
+    const { data, error } = await window.sariDB.from('agendamentos')
+      .select('id, dia, data, quitado')
+      .eq('matricula', user.matricula)
+      .eq('data', agoraFortaleza().dataISO)
+      .maybeSingle();
+    if (error) {
+      renderCartao(null, 'Não foi possível conferir a reserva de hoje agora. Tente de novo em instantes.');
+      return;
+    }
+    renderCartao(data || null);
+  };
+
+  const openCardBtn = document.getElementById('openCardBtn');
+  if (openCardBtn) openCardBtn.addEventListener('click', abrirCartao);
+  const closeCardBtn = document.getElementById('closeCardBtn');
+  if (closeCardBtn) {
+    closeCardBtn.addEventListener('click', () => cardModal.classList.remove('active'));
+  }
+
   // ===== MODAL DE TROCA DE SENHA =====
   const passwordModal = document.getElementById('passwordModal');
   const passwordMsg = document.getElementById('passwordMsg');
@@ -663,7 +743,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // Fechar os novos modais clicando fora deles (menos na troca obrigatória)
-  [receiptModal, passwordModal].forEach(modal => {
+  [receiptModal, passwordModal, cardModal].forEach(modal => {
     if (!modal) return;
     modal.addEventListener('click', (e) => {
       if (modal === passwordModal && trocaSenhaObrigatoria) return;
@@ -841,7 +921,10 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Alunos com alergia/intolerância informada
+  // Cantinho da refeição especial (pedido do professor, 2026-12-18):
+  // alunos com alergia/intolerância mostrando também se agendaram, para a
+  // cozinha saber quando preparar a comida especial. Quem agendou hoje vem
+  // primeiro, com destaque; os dias da semana com reserva vão em selinhos.
   const carregarRestricoesAdmin = async () => {
     const box = document.getElementById('listaRestricoesAdmin');
     if (!box || !user.isAdmin) return;
@@ -860,13 +943,70 @@ document.addEventListener('DOMContentLoaded', () => {
       box.innerHTML = '<p class="admin-list-note">Nenhum aluno informou alergia ou intolerância.</p>';
       return;
     }
-    const nomes = await nomesPorMatricula(comTexto.map(r => r.matricula));
-    box.innerHTML = comTexto.map(r => `
-      <div class="admin-list-item">
+    const matriculas = comTexto.map(r => r.matricula);
+    const nomes = await nomesPorMatricula(matriculas);
+    // Reservas da semana desses alunos (dados reais do banco)
+    const hojeISO = agoraFortaleza().dataISO;
+    const reservasPorMatricula = {};
+    let reservasCarregadas = false;
+    const { data: reservas, error: erroReservas } = await window.sariDB.from('agendamentos')
+      .select('matricula, dia, data, quitado')
+      .in('matricula', matriculas)
+      .gte('data', dataDoDia('segunda'))
+      .lte('data', dataDoDia('sexta'))
+      .order('data', { ascending: true });
+    if (!erroReservas && reservas) {
+      reservasCarregadas = true;
+      reservas.forEach(a => {
+        if (!reservasPorMatricula[a.matricula]) reservasPorMatricula[a.matricula] = [];
+        reservasPorMatricula[a.matricula].push(a);
+      });
+    }
+    const selosSemana = (lista) => {
+      const dias = new Set((lista || []).map(a => a.dia));
+      return DAYS.map(d =>
+        `<span class="selo-dia${dias.has(d.key) ? ' selo-dia-ativo' : ''}" title="${escapeHtml(d.label)}${dias.has(d.key) ? ': agendado' : ': sem reserva'}">${escapeHtml(d.label.slice(0, 3))}</span>`
+      ).join('');
+    };
+    const montarItem = (r) => {
+      const lista = reservasPorMatricula[r.matricula] || [];
+      const reservaHoje = lista.find(a => String(a.data).slice(0, 10) === hojeISO);
+      let seloHoje;
+      if (!reservasCarregadas) {
+        seloHoje = '<span class="selo-hoje selo-hoje-sem-dado">Não foi possível conferir o agendamento de hoje</span>';
+      } else if (reservaHoje && reservaHoje.quitado) {
+        seloHoje = '<span class="selo-hoje selo-hoje-entregue"><i class="fa-solid fa-circle-check"></i> Agendou hoje · refeição já entregue</span>';
+      } else if (reservaHoje) {
+        seloHoje = '<span class="selo-hoje selo-hoje-agendou"><i class="fa-solid fa-bell"></i> Agendou hoje — preparar refeição especial</span>';
+      } else {
+        seloHoje = '<span class="selo-hoje selo-hoje-nao">Não agendou hoje</span>';
+      }
+      return `
+      <div class="admin-list-item${reservaHoje && !reservaHoje.quitado ? ' item-refeicao-especial' : ''}">
         <strong>${escapeHtml(nomes[r.matricula] || 'Aluno IFPI')}</strong>
         <span>Matrícula: ${escapeHtml(r.matricula)}</span>
         <span>${escapeHtml(r.texto)}</span>
-      </div>`).join('');
+        ${seloHoje}
+        <span class="selos-semana">${selosSemana(lista)}</span>
+      </div>`;
+    };
+    // Quem agendou hoje (e ainda não almoçou) primeiro; depois quem já
+    // almoçou; por último quem não agendou hoje. Dentro do grupo, por nome.
+    const prioridade = (r) => {
+      const lista = reservasPorMatricula[r.matricula] || [];
+      const reservaHoje = lista.find(a => String(a.data).slice(0, 10) === hojeISO);
+      if (reservaHoje && !reservaHoje.quitado) return 0;
+      if (reservaHoje) return 1;
+      return 2;
+    };
+    comTexto.sort((a, b) =>
+      prioridade(a) - prioridade(b) ||
+      String(nomes[a.matricula] || '').localeCompare(String(nomes[b.matricula] || ''), 'pt-BR'));
+    const totalHoje = comTexto.filter(r => prioridade(r) === 0).length;
+    const resumo = reservasCarregadas
+      ? `<p class="admin-list-note"><strong>${totalHoje}</strong> refeição(ões) especial(is) para preparar hoje.</p>`
+      : '';
+    box.innerHTML = resumo + comTexto.map(montarItem).join('');
   };
 
   const carregarDadosAdmin = () => {

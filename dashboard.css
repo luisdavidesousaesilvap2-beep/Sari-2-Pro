@@ -800,3 +800,133 @@ body.dark .admin-list-note { color: #9db8a9; }
   .checkin-card { padding: 24px 18px; }
   img { max-width: 100%; }
 }
+
+/* ===== REFEIÇÃO ESPECIAL (ADM): alergia + agendamento de hoje =====
+   Pedido do professor (2026-12-18): a cozinha precisa ver quem tem
+   alergia E agendou hoje, para preparar a comida especial. */
+.item-refeicao-especial {
+  border: 2px solid #d97706;
+  background: #fffbeb;
+}
+.selo-hoje {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  font-size: 0.8rem;
+  font-weight: 800;
+  padding: 5px 10px;
+  border-radius: 999px;
+  margin-top: 4px;
+}
+.selo-hoje-agendou { background: #fef3c7; color: #92400e; }
+.selo-hoje-entregue { background: #dcfce7; color: #166534; }
+.selo-hoje-nao { background: #e5e7eb; color: #4b5563; }
+.selo-hoje-sem-dado { background: #fee2e2; color: #991b1b; }
+.selos-semana { display: flex; gap: 4px; margin-top: 6px; flex-wrap: wrap; }
+.selo-dia {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #e5e7eb;
+  color: #6b7280;
+}
+.selo-dia-ativo { background: #0a7a44; color: #ffffff; }
+body.dark .item-refeicao-especial { background: #2a2110; border-color: #d97706; }
+body.dark .selo-dia { background: #274637; color: #9db8a9; }
+body.dark .selo-dia-ativo { background: #2fbf71; color: #042a1b; }
+body.dark .selo-hoje-nao { background: #274637; color: #c4d8cb; }
+
+/* ===== CARTÃO SARI 2 PRO (aluno) =====
+   Pedido do professor (2026-12-18): cartão para passar mais rápido na
+   portaria, mostrando matrícula curta e código da reserva de hoje. */
+.sari-card-modal { max-width: 520px; }
+.sari-card-hint { margin: 16px 0 0; }
+.sari-card {
+  background:
+    radial-gradient(ellipse 420px 200px at 90% -20%, rgba(47, 191, 113, 0.45), transparent 70%),
+    radial-gradient(rgba(255, 255, 255, 0.10) 1.5px, transparent 1.5px),
+    linear-gradient(135deg, #097541 0%, #063d28 55%, #042a1b 100%);
+  background-size: auto, 18px 18px, auto;
+  color: #ffffff;
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 0 14px 34px rgba(6, 61, 40, 0.35);
+}
+.sari-card-topo { display: flex; align-items: center; gap: 14px; }
+.sari-card-logo {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  background: linear-gradient(160deg, #097541 0%, #075e34 55%, #06422a 100%);
+  padding: 3px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+.sari-card-marca { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.sari-card-marca strong { font-size: 1.35rem; letter-spacing: 1px; }
+.sari-card-marca span { font-size: 0.8rem; color: #b9e4cc; }
+.sari-card-aproximacao {
+  font-size: 1.5rem;
+  color: #2fbf71;
+  transform: rotate(90deg);
+  flex-shrink: 0;
+}
+.sari-card-nome {
+  font-size: 1.25rem;
+  font-weight: 800;
+  margin-top: 22px;
+  overflow-wrap: anywhere;
+}
+.sari-card-dados {
+  display: flex;
+  gap: 28px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.sari-card-dados > div { display: flex; flex-direction: column; gap: 2px; }
+.sari-card-rotulo {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: #8fd6ae;
+}
+.sari-card-matricula { font-size: 1.3rem; letter-spacing: 1px; }
+.sari-card-status {
+  margin-top: 20px;
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.sari-card-status-rotulo {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+.sari-card-codigo { font-size: 1.7rem; letter-spacing: 2px; }
+.sari-card-status-texto { font-size: 0.88rem; }
+.sari-card-status-agendado { background: #ffffff; color: #063d28; }
+.sari-card-status-agendado .sari-card-status-rotulo { color: #0a7a44; }
+.sari-card-status-entregue { background: rgba(47, 191, 113, 0.25); color: #e6f5ec; }
+.sari-card-status-sem-reserva { background: rgba(255, 255, 255, 0.12); color: #e6f5ec; }
+.sari-card-status-erro { background: #fee2e2; color: #991b1b; font-weight: 700; font-size: 0.9rem; }
+@media (max-width: 650px) {
+  .sari-card { padding: 20px 18px; }
+  .sari-card-codigo { font-size: 1.45rem; }
+  .sari-card-nome { font-size: 1.12rem; }
+}
+/* Selos dentro da lista do admin: a cor do selo vence a cor padrão do item */
+.admin-list-item .selo-hoje-agendou { color: #92400e; }
+.admin-list-item .selo-hoje-entregue { color: #166534; }
+.admin-list-item .selo-hoje-nao { color: #4b5563; }
+.admin-list-item .selo-hoje-sem-dado { color: #991b1b; }
+.admin-list-item .selo-dia { color: #6b7280; }
+.admin-list-item .selo-dia-ativo { color: #ffffff; }
+body.dark .admin-list-item .selo-dia { color: #9db8a9; }
+body.dark .admin-list-item .selo-dia-ativo { color: #042a1b; }
+body.dark .admin-list-item .selo-hoje-nao { color: #c4d8cb; }
