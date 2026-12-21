@@ -1,9 +1,10 @@
-/* SARI 2 PRO — TESTE REVERSÍVEL de vidro estilo Apple.
-   Escopo fechado: somente avisos (toasts) e janelinhas (modais e
-   confirmações). Para tirar o teste, basta remover vidro.css/vidro.js
-   das páginas; nenhum outro arquivo visual depende dele.
-   Versão aprovada anterior preservada no commit
-   e3c284ab0e63066571a566c9b0b2ba6eaa2489b9. */
+/* SARI 2 PRO — vidro estilo Apple aprovado pelo Davi em 2026-12-21.
+   Escopo fechado: avisos (toasts), janelinhas (modais e confirmações)
+   e a pílula “Sistema funcionando” do login. Continua reversível:
+   basta remover vidro.css/vidro.js das páginas; nenhum outro arquivo
+   visual depende dele. Versão anterior ao vidro preservada no commit
+   e3c284ab0e63066571a566c9b0b2ba6eaa2489b9; teste aprovado no commit
+   d26dfa3545c2cf4ef5eb9af331e735194ee65648. */
 
 /* Fundo atrás da janelinha: escurece só um pouco, para o conteúdo
    continuar visível e refratar nas bordas do vidro. */
@@ -20,7 +21,8 @@ body:not(.theme-ink-clone) .sari-confirmar-overlay {
 body:not(.theme-ink-clone) .sari-toast,
 body:not(.theme-ink-clone) .modal-overlay > .checkin-card,
 body:not(.theme-ink-clone) .modal-overlay > .modal-card,
-body:not(.theme-ink-clone) .sari-confirmar-card {
+body:not(.theme-ink-clone) .sari-confirmar-card,
+body.login-body .system-status {
   position: relative;
   isolation: isolate;
   border: 1px solid rgba(255, 255, 255, 0.58);
@@ -39,7 +41,8 @@ body:not(.theme-ink-clone) .sari-confirmar-card {
 body:not(.theme-ink-clone) .sari-toast::before,
 body:not(.theme-ink-clone) .modal-overlay > .checkin-card::before,
 body:not(.theme-ink-clone) .modal-overlay > .modal-card::before,
-body:not(.theme-ink-clone) .sari-confirmar-card::before {
+body:not(.theme-ink-clone) .sari-confirmar-card::before,
+body.login-body .system-status::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -55,8 +58,32 @@ body:not(.theme-ink-clone) .sari-confirmar-card::before {
 body:not(.theme-ink-clone) .sari-toast > *,
 body:not(.theme-ink-clone) .modal-overlay > .checkin-card > *,
 body:not(.theme-ink-clone) .modal-overlay > .modal-card > *,
-body:not(.theme-ink-clone) .sari-confirmar-card > * {
+body:not(.theme-ink-clone) .sari-confirmar-card > *,
+body.login-body .system-status > * {
   position: relative;
+  z-index: 1;
+}
+
+/* Pílula “Sistema funcionando” do login: mesmo vidro, só nela.
+   Fundo verde translúcido sobre o fundo escuro do login; bolinha e
+   texto ficam acima do brilho, nítidos. O card de login não muda. */
+body.login-body .system-status {
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.24), rgba(185, 232, 204, 0.14) 48%, rgba(47, 191, 113, 0.16));
+  border-color: rgba(220, 248, 231, 0.58);
+  color: #d9f7e6;
+  text-shadow: 0 1px 8px rgba(4, 42, 27, 0.45);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    inset 1px 0 0 rgba(255, 255, 255, 0.30),
+    inset -1px 0 0 rgba(255, 255, 255, 0.18),
+    inset 0 -1px 0 rgba(6, 61, 40, 0.22),
+    0 12px 28px -14px rgba(2, 32, 20, 0.72),
+    0 4px 12px rgba(2, 32, 20, 0.24);
+  -webkit-backdrop-filter: blur(10px) saturate(165%) brightness(1.06);
+  backdrop-filter: blur(10px) saturate(165%) brightness(1.06);
+}
+body.login-body .system-status .status-dot {
   z-index: 1;
 }
 
@@ -123,5 +150,8 @@ body.dark:not(.theme-ink-clone) .modal-overlay textarea {
   }
   body:not(.theme-ink-clone) .sari-toast {
     background: rgba(6, 61, 40, 0.96);
+  }
+  body.login-body .system-status {
+    background: rgba(10, 92, 58, 0.88);
   }
 }

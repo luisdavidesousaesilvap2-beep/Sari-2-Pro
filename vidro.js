@@ -1,12 +1,13 @@
-/* SARI 2 PRO — TESTE REVERSÍVEL de vidro estilo Apple.
-   Só adiciona refração nas bordas de avisos e janelinhas.
-   Sem suporte, não faz nada e o vidro.css mantém o blur bonito.
-   Para reverter: remover vidro.css/vidro.js das páginas. */
+/* SARI 2 PRO — vidro estilo Apple aprovado pelo Davi em 2026-12-21.
+   Só adiciona refração nas bordas de avisos, janelinhas e da pílula
+   “Sistema funcionando” do login. Sem suporte, não faz nada e o
+   vidro.css mantém o blur bonito. Reversível removendo vidro.css/js. */
 (function () {
   'use strict';
 
   var SELETOR = '.sari-toast, .modal-overlay > .checkin-card, ' +
-    '.modal-overlay > .modal-card, .sari-confirmar-card';
+    '.modal-overlay > .modal-card, .sari-confirmar-card, ' +
+    'body.login-body .system-status';
   var filtros = {};
   var svg = null;
   var contador = 0;
@@ -68,8 +69,8 @@
     return canvas.toDataURL('image/png');
   }
 
-  function filtroPara(largura, altura) {
-    var chave = Math.round(largura / 16) * 16 + 'x' + Math.round(altura / 16) * 16;
+  function filtroPara(largura, altura, escala) {
+    var chave = Math.round(largura / 16) * 16 + 'x' + Math.round(altura / 16) * 16 + '-' + escala;
     if (filtros[chave]) return filtros[chave];
     var mapa = mapaRefracao(largura, altura);
     if (!mapa) return null;
@@ -85,7 +86,7 @@
     filtro.innerHTML =
       '<feImage href="' + mapa + '" x="0" y="0" width="100%" height="100%" ' +
       'preserveAspectRatio="none" result="mapa"/>' +
-      '<feDisplacementMap in="SourceGraphic" in2="mapa" scale="24" ' +
+      '<feDisplacementMap in="SourceGraphic" in2="mapa" scale="' + escala + '" ' +
       'xChannelSelector="R" yChannelSelector="G"/>';
     defs.appendChild(filtro);
     filtros[chave] = id;
@@ -96,9 +97,11 @@
     if (!el || el.closest('.theme-ink-clone')) return;
     var rect = el.getBoundingClientRect();
     if (rect.width < 24 || rect.height < 24) return;
-    var id = filtroPara(rect.width, rect.height);
+    var ehPilula = el.classList.contains('system-status');
+    var id = filtroPara(rect.width, rect.height, ehPilula ? 10 : 24);
     if (!id) return;
-    var valor = 'url("#' + id + '") blur(7px) saturate(165%) brightness(1.05)';
+    var valor = 'url("#' + id + '") blur(' + (ehPilula ? 5 : 7) +
+      'px) saturate(165%) brightness(1.05)';
     if (el.dataset.sariVidro === valor) return;
     el.dataset.sariVidro = valor;
     el.style.webkitBackdropFilter = valor;
@@ -135,7 +138,8 @@
             (m.target && m.target.classList &&
              (m.target.classList.contains('modal-overlay') ||
               m.target.classList.contains('sari-confirmar-overlay') ||
-              m.target.classList.contains('sari-toast')));
+              m.target.classList.contains('sari-toast') ||
+              m.target.classList.contains('system-status')));
         });
         if (precisa) {
           agendar();
