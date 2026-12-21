@@ -98,10 +98,10 @@
     var rect = el.getBoundingClientRect();
     if (rect.width < 24 || rect.height < 24) return;
     var ehPilula = el.classList.contains('system-status');
-    var id = filtroPara(rect.width, rect.height, ehPilula ? 10 : 24);
+    var id = filtroPara(rect.width, rect.height, ehPilula ? 14 : 34);
     if (!id) return;
-    var valor = 'url("#' + id + '") blur(' + (ehPilula ? 5 : 7) +
-      'px) saturate(165%) brightness(1.05)';
+    var valor = 'url("#' + id + '") blur(' + (ehPilula ? 3 : 4) +
+      'px) saturate(190%) brightness(1.02)';
     if (el.dataset.sariVidro === valor) return;
     el.dataset.sariVidro = valor;
     el.style.webkitBackdropFilter = valor;
