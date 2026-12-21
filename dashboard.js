@@ -354,7 +354,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const booked = bookings.includes(d.key);
       const travado = diaTravado(d.key, agora);
       btn.disabled = travado;
-      btn.className = 'btn-agendar ' + (travado ? 'disabled' : (booked ? 'agendado' : 'disponivel'));
+      btn.className = 'btn-agendar ' + (travado ? 'disabled' + (booked ? '' : ' encerrado') : (booked ? 'agendado' : 'disponivel'));
       const rotuloData = btn.closest('.day-card')?.querySelector('.day-date');
       if (rotuloData) rotuloData.textContent = formatarDataISO(dataDoDia(d.key, agora)).slice(0, 5);
       btn.title = travado
@@ -364,7 +364,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (travado) {
         btn.innerHTML = booked
           ? '<i class="fa-solid fa-lock"></i> Almoço Agendado · Encerrado às 10h'
-          : '<i class="fa-solid fa-lock"></i> Agendamento encerrado às 10h';
+          : '<i class="fa-solid fa-lock"></i> Agendamento encerrado';
       } else {
         btn.innerHTML = booked
           ? '<i class="fa-solid fa-check"></i> Almoço Agendado · toque para cancelar'
