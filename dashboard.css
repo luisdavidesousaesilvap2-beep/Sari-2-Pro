@@ -560,6 +560,16 @@ body.dashboard-body {
   font-size: 1.1rem;
   cursor: pointer;
   padding: 5px;
+  /* Caixa fixa: lua e sol têm larguras diferentes; sem isto o ícone
+     se mexia um pouquinho de lugar ao trocar. */
+  box-sizing: border-box;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
   transition: none !important;
   -webkit-tap-highlight-color: transparent !important;
   tap-highlight-color: transparent;
@@ -577,6 +587,9 @@ body.dashboard-body {
   opacity: 1 !important;
   transition: none !important;
   pointer-events: none !important;
+  width: 1em;
+  text-align: center;
+  line-height: 1;
 }
 .theme-btn:disabled { cursor: wait; }
 /* Foco de teclado só em aparelho com mouse/teclado de verdade; no toque
@@ -667,6 +680,29 @@ body.dark .clone-id-checkinMatricula {
 .theme-ink-button-overlay i {
   color: #b9cdc1 !important;
   opacity: 1 !important;
+  transition: none !important;
+}
+
+/* Durante a tinta, "Solicitar desbloqueio" e "Salvar" aparecem como
+   cópias exatas originais acima da camada clonada, e as transições
+   deles ficam desligadas até o tema final pintar: sem pisca-pisca
+   na cor branca/outra cor ao remover a camada. */
+.theme-ink-stable-overlay {
+  position: fixed;
+  z-index: 10000;
+  pointer-events: none;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  opacity: 1 !important;
+  transition: none !important;
+  animation: none !important;
+  -webkit-tap-highlight-color: transparent !important;
+  tap-highlight-color: transparent;
+}
+html.theme-ink-switching .btn-profile {
   transition: none !important;
 }
 

@@ -178,6 +178,58 @@ document.addEventListener('DOMContentLoaded', () => {
     // foco/hover/toque dele não vaza ao redor da cópia por cima.
     themeToggle.classList.add('theme-ink-original-hidden');
 
+    // "Solicitar desbloqueio" e o botão debaixo dele ("Salvar", nas
+    // Restrições) piscavam na outra cor: a tinta revelava os botões do
+    // clone já no tema novo e, ao remover a camada, o botão real ainda
+    // fazia a transição de background (0.2s) da cor antiga para a nova.
+    // Cópias exatas dos botões originais ficam acima da tinta durante
+    // toda a animação; elas só saem depois do tema final aplicado e
+    // com as transições desligadas, sem pisca-pisca.
+    document.documentElement.classList.add('theme-ink-switching');
+    const botoesEstaveis = ['requestUnblockBtn', 'saveRestrictionsBtn']
+      .map((id) => document.getElementById(id))
+      .filter((el) => el && el.offsetParent !== null);
+    const overlaysEstaveis = botoesEstaveis.map((botao) => {
+      const rect = botao.getBoundingClientRect();
+      const estilo = window.getComputedStyle(botao);
+      const copia = botao.cloneNode(true);
+      copia.removeAttribute('id');
+      copia.classList.add('theme-ink-stable-overlay');
+      copia.setAttribute('aria-hidden', 'true');
+      copia.tabIndex = -1;
+      copia.disabled = false;
+      Object.assign(copia.style, {
+        left: rect.left + 'px',
+        top: rect.top + 'px',
+        width: rect.width + 'px',
+        height: rect.height + 'px',
+        margin: '0',
+        padding: estilo.padding,
+        backgroundColor: estilo.backgroundColor,
+        color: estilo.color,
+        border: estilo.border,
+        borderRadius: estilo.borderRadius,
+        boxShadow: estilo.boxShadow,
+        fontFamily: estilo.fontFamily,
+        fontSize: estilo.fontSize,
+        fontWeight: estilo.fontWeight,
+        lineHeight: estilo.lineHeight,
+        opacity: '1',
+        transition: 'none',
+        animation: 'none',
+        WebkitTapHighlightColor: 'transparent'
+      });
+      document.documentElement.appendChild(copia);
+      return copia;
+    });
+    const sincronizarOverlaysEstaveis = () => {
+      botoesEstaveis.forEach((botao, i) => {
+        const rect = botao.getBoundingClientRect();
+        overlaysEstaveis[i].style.left = rect.left + 'px';
+        overlaysEstaveis[i].style.top = rect.top + 'px';
+      });
+    };
+
     const aplicarTema = () => {
       document.body.classList.toggle('dark', indoParaEscuro);
       localStorage.setItem('sari_tema', indoParaEscuro ? 'dark' : 'light');
@@ -203,8 +255,17 @@ document.addEventListener('DOMContentLoaded', () => {
       if (camada) camada.remove();
       if (canvas) canvas.remove();
       botaoOriginalOverlay.remove();
+      overlaysEstaveis.forEach((copia) => copia.remove());
       themeToggle.classList.remove('theme-ink-original-hidden');
       themeToggle.blur();
+      // Só religa as transições depois de dois quadros com o tema
+      // final já pintado: religar no mesmo quadro faria o botão real
+      // animar da cor antiga para a nova (o pisca-pisca).
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          document.documentElement.classList.remove('theme-ink-switching');
+        });
+      });
     };
     try {
       const clone = document.body.cloneNode(true);
@@ -253,6 +314,13 @@ document.addEventListener('DOMContentLoaded', () => {
         cloneThemeButton.style.visibility = 'hidden';
         cloneThemeButton.removeAttribute('aria-pressed');
       }
+      // Os equivalentes de "Solicitar desbloqueio"/"Salvar" no clone
+      // também somem: quem aparece durante a tinta são as cópias
+      // originais acima da camada, estáveis na cor antiga.
+      ['clone-id-requestUnblockBtn', 'clone-id-saveRestrictionsBtn'].forEach((cls) => {
+        const el = clone.querySelector('.' + cls);
+        if (el) el.style.visibility = 'hidden';
+      });
       if (window.getSelection) window.getSelection().removeAllRanges();
       clone.style.width = largura + 'px';
       clone.style.minHeight = document.documentElement.scrollHeight + 'px';
@@ -395,6 +463,7 @@ document.addEventListener('DOMContentLoaded', () => {
       camada.style.maskImage = urlMascara;
       camada.style.visibility = 'visible';
       sincronizarClone();
+      sincronizarOverlaysEstaveis();
     };
     // setInterval + performance.now(): funciona mesmo com as animações
     // do celular desligadas, sem depender de transição CSS.
@@ -408,7 +477,11 @@ document.addEventListener('DOMContentLoaded', () => {
       desenharTinta(progresso);
       if (progresso >= 1) {
         clearInterval(timer);
+        // Tema final com transições desligadas e pintura forçada
+        // antes de tirar as cópias: o botão real já nasce na cor
+        // final, sem voltar para a cor antiga nem piscar.
         aplicarTema();
+        void document.body.offsetHeight;
         limparCamadas();
       }
     }, 16);
