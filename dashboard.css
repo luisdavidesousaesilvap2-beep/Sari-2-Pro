@@ -2,7 +2,7 @@
   margin: 0;
   padding: 0;
   box-sizing: border-box;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: "Sora", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
 body.dashboard-body {
@@ -57,7 +57,7 @@ body.dashboard-body {
 .logo-area h1 {
   font-size: 1.4rem;
   font-weight: 700;
-  letter-spacing: 0.5px;
+  letter-spacing: 0;
   white-space: nowrap;
 }
 
@@ -1376,7 +1376,7 @@ body.dark #passwordModal .password-msg.erro { color: #fecaca !important; }
   }
   #passwordModal .password-seal { flex-basis: 52px; width: 52px; height: 52px; border-radius: 17px; }
   #passwordModal .password-heading { gap: 12px; }
-  #passwordModal .password-eyebrow { font-size: .62rem; }
+  #passwordModal .password-eyebrow { font-size: .56rem; letter-spacing: .08em; white-space: nowrap; }
   #passwordModal .password-desc { margin-bottom: 19px; }
 }
 @media (prefers-reduced-motion: reduce) {
