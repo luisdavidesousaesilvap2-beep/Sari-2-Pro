@@ -55,9 +55,59 @@
     .legal-card .btn-back:hover {
       background-color: #25a862;
     }
+    /* Celular: card com margem em volta, sem colar nas bordas/topo.
+       No PC nada muda. */
+    @media (max-width: 850px) {
+      body.legal-page {
+        align-items: center;
+        overflow-x: clip;
+        padding:
+          calc(20px + env(safe-area-inset-top))
+          calc(16px + env(safe-area-inset-right))
+          calc(20px + env(safe-area-inset-bottom))
+          calc(16px + env(safe-area-inset-left));
+      }
+      body.legal-page .shape-card-bg,
+      body.legal-page .shape-small {
+        display: none !important;
+      }
+      body.legal-page .main-container {
+        width: 100%;
+        max-width: 560px;
+        position: relative;
+        z-index: 2;
+      }
+      .legal-card {
+        max-width: none;
+        padding: 30px 24px 26px;
+        border-radius: 28px;
+      }
+      .legal-card h1 {
+        font-size: 1.65rem;
+        line-height: 1.2;
+        margin-bottom: 16px;
+        overflow-wrap: break-word;
+      }
+      .legal-card p {
+        font-size: 0.95rem;
+        line-height: 1.65;
+        margin-bottom: 14px;
+        overflow-wrap: break-word;
+      }
+      .legal-card .btn-back {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        min-height: 50px;
+        margin-top: 18px;
+        padding: 13px 20px;
+        text-align: center;
+      }
+    }
   </style>
 </head>
-<body class="login-body">
+<body class="login-body legal-page">
 
   <!-- Padrão Quadriculado do Topo -->
   <div class="top-pattern"></div>
