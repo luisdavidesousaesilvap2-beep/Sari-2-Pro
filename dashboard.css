@@ -1091,24 +1091,26 @@ body.dark .admin-list-item .selo-hoje-nao { color: #c4d8cb; }
    Só esta janelinha. O vidro transparente/desfoque/letras fortes
    continuam vindo do vidro.css; aqui entra o desenho do conteúdo. */
 #passwordModal {
-  padding: 14px;
+  align-items: flex-start;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: 22px 14px 14px;
   box-sizing: border-box;
 }
+#passwordModal::-webkit-scrollbar { display: none; }
 #passwordModal .password-card {
-  width: min(100%, 520px);
-  max-width: 520px;
-  max-height: calc(100dvh - 28px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  padding: clamp(22px, 5vw, 34px);
-  border-radius: 28px;
+  width: min(100%, 500px);
+  max-width: 500px;
+  max-height: none;
+  overflow: visible;
+  padding: 22px 26px;
+  border-radius: 26px;
   box-sizing: border-box;
 }
 #passwordModal .password-card-glow {
   position: absolute;
   inset: 0 0 auto 0;
-  height: 150px;
+  height: 112px;
   border-radius: 28px 28px 46% 46%;
   background:
     radial-gradient(circle at 18% 0%, rgba(47,191,113,.34), rgba(47,191,113,0) 58%),
@@ -1117,23 +1119,23 @@ body.dark .admin-list-item .selo-hoje-nao { color: #c4d8cb; }
 }
 #passwordModal .password-header {
   align-items: flex-start;
-  gap: 14px;
-  margin-bottom: 14px;
+  gap: 12px;
+  margin-bottom: 10px;
 }
 #passwordModal .password-heading {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   min-width: 0;
 }
 #passwordModal .password-seal {
   position: relative;
-  flex: 0 0 58px;
-  width: 58px;
-  height: 58px;
+  flex: 0 0 50px;
+  width: 50px;
+  height: 50px;
   display: grid;
   place-items: center;
-  border-radius: 19px;
+  border-radius: 17px;
   color: #fff;
   background: linear-gradient(145deg, #35c878, #0a7a44 58%, #063d28);
   border: 1px solid rgba(220,248,231,.55);
@@ -1144,8 +1146,8 @@ body.dark .admin-list-item .selo-hoje-nao { color: #c4d8cb; }
   position: absolute;
   right: -5px;
   bottom: -5px;
-  width: 25px;
-  height: 25px;
+  width: 23px;
+  height: 23px;
   display: grid;
   place-items: center;
   border-radius: 50%;
@@ -1167,14 +1169,14 @@ body.dark .admin-list-item .selo-hoje-nao { color: #c4d8cb; }
 }
 #passwordModal #passwordModalTitle {
   margin: 0;
-  font-size: clamp(1.55rem, 6vw, 2rem);
+  font-size: clamp(1.45rem, 6vw, 1.75rem);
   line-height: 1.05;
   letter-spacing: -.025em;
 }
 #passwordModal .password-close {
-  flex: 0 0 40px;
-  width: 40px;
-  height: 40px;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
   display: grid;
   place-items: center;
   border-radius: 50%;
@@ -1189,22 +1191,23 @@ body.dark .admin-list-item .selo-hoje-nao { color: #c4d8cb; }
   outline-offset: 2px;
 }
 #passwordModal .password-desc {
-  margin: 0 0 22px;
-  font-size: .96rem;
-  line-height: 1.55;
+  margin: 0 0 14px;
+  font-size: .92rem;
+  line-height: 1.45;
+  text-wrap: balance;
 }
-#passwordModal .password-form { display: grid; gap: 17px; }
+#passwordModal .password-form { display: grid; gap: 11px; }
 #passwordModal .password-group { margin: 0; }
 #passwordModal .password-group label {
-  margin-bottom: 8px;
-  font-size: .9rem;
+  margin-bottom: 5px;
+  font-size: .88rem;
   letter-spacing: .01em;
 }
 #passwordModal .password-field { position: relative; }
 #passwordModal .password-field-icon {
   position: absolute;
   z-index: 2;
-  left: 16px;
+  left: 15px;
   top: 50%;
   transform: translateY(-50%);
   color: #0a7a44;
@@ -1213,11 +1216,11 @@ body.dark .admin-list-item .selo-hoje-nao { color: #c4d8cb; }
 }
 #passwordModal .password-field input {
   width: 100%;
-  min-height: 56px;
+  min-height: 48px;
   box-sizing: border-box;
-  padding: 15px 54px 15px 46px !important;
+  padding: 11px 50px 11px 44px !important;
   border: 1.5px solid rgba(10,92,58,.42) !important;
-  border-radius: 17px !important;
+  border-radius: 15px !important;
   font-size: 1rem;
   outline: none;
   transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
@@ -1233,8 +1236,8 @@ body.dark .admin-list-item .selo-hoje-nao { color: #c4d8cb; }
   right: 7px;
   top: 50%;
   transform: translateY(-50%);
-  width: 42px;
-  height: 42px;
+  width: 40px;
+  height: 40px;
   display: grid;
   place-items: center;
   border: 0;
@@ -1256,10 +1259,10 @@ body.dark .admin-list-item .selo-hoje-nao { color: #c4d8cb; }
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 6px;
-  margin-top: 10px;
+  margin-top: 7px;
 }
 #passwordModal .password-strength span {
-  height: 6px;
+  height: 5px;
   border-radius: 999px;
   background: rgba(10,92,58,.16);
   transition: background-color .18s ease;
@@ -1270,11 +1273,11 @@ body.dark .admin-list-item .selo-hoje-nao { color: #c4d8cb; }
 #passwordModal .password-strength[data-level="4"] span:nth-child(-n+4) { background: #0a7a44; }
 #passwordModal .password-strength-text,
 #passwordModal .password-match {
-  min-height: 1.25em;
-  margin: 7px 2px 0;
-  font-size: .82rem;
+  min-height: 1.2em;
+  margin: 4px 2px 0;
+  font-size: .8rem;
   font-weight: 750;
-  line-height: 1.35;
+  line-height: 1.3;
 }
 #passwordModal .password-strength-text { color: #315c46; }
 #passwordModal .password-match { color: #315c46; }
@@ -1282,20 +1285,21 @@ body.dark .admin-list-item .selo-hoje-nao { color: #c4d8cb; }
 #passwordModal .password-match.erro { color: #b91c1c; }
 #passwordModal .password-rules {
   display: grid;
-  gap: 8px;
-  margin: 1px 0 0;
-  padding: 14px 16px;
+  gap: 5px;
+  margin: 0;
+  padding: 10px 13px;
   list-style: none;
-  border-radius: 17px;
+  border-radius: 15px;
   background: rgba(10,122,68,.08);
   border: 1px solid rgba(10,122,68,.16);
 }
 #passwordModal .password-rules li {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   color: #315c46;
-  font-size: .86rem;
+  font-size: .83rem;
+  line-height: 1.3;
   font-weight: 750;
 }
 #passwordModal .password-rules li i { font-size: .42rem; color: rgba(10,92,58,.42); }
@@ -1304,13 +1308,13 @@ body.dark .admin-list-item .selo-hoje-nao { color: #c4d8cb; }
 #passwordModal .password-rules li.erro { color: #991b1b; }
 #passwordModal .password-rules li.erro i { font-size: .82rem; color: #dc2626; }
 #passwordModal .password-submit {
-  min-height: 58px;
-  margin-top: 2px;
+  min-height: 50px;
+  margin-top: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  border-radius: 18px;
+  border-radius: 16px;
   background: linear-gradient(135deg, #35c878, #0a7a44 58%, #063d28);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 16px 30px -16px rgba(3,61,40,.80);
   font-size: 1.02rem;
@@ -1326,9 +1330,9 @@ body.dark .admin-list-item .selo-hoje-nao { color: #c4d8cb; }
 }
 #passwordModal .password-submit:disabled { opacity: .68; cursor: wait; transform: none; }
 #passwordModal .password-msg {
-  margin: 16px 0 0;
-  padding: 13px 15px;
-  border-radius: 15px;
+  margin: 11px 0 0;
+  padding: 10px 13px;
+  border-radius: 14px;
   font-weight: 800;
   line-height: 1.45;
 }
@@ -1367,17 +1371,17 @@ body.dark #passwordModal .password-rules {
 body.dark #passwordModal .password-msg.ok { color: #a7f3c5 !important; }
 body.dark #passwordModal .password-msg.erro { color: #fecaca !important; }
 @media (max-width: 520px) {
-  #passwordModal { padding: 10px; align-items: flex-start; }
+  #passwordModal { padding: 12px 10px 10px; align-items: flex-start; }
   #passwordModal .password-card {
-    max-height: calc(100dvh - 20px);
-    margin: auto 0;
-    padding: 22px 18px;
+    max-height: none;
+    margin: 0 auto;
+    padding: 19px 18px;
     border-radius: 24px;
   }
-  #passwordModal .password-seal { flex-basis: 52px; width: 52px; height: 52px; border-radius: 17px; }
-  #passwordModal .password-heading { gap: 12px; }
+  #passwordModal .password-seal { flex-basis: 48px; width: 48px; height: 48px; border-radius: 16px; }
+  #passwordModal .password-heading { gap: 11px; }
   #passwordModal .password-eyebrow { font-size: .56rem; letter-spacing: .08em; white-space: nowrap; }
-  #passwordModal .password-desc { margin-bottom: 19px; }
+  #passwordModal .password-desc { margin-bottom: 13px; }
 }
 @media (prefers-reduced-motion: reduce) {
   #passwordModal .password-field input,

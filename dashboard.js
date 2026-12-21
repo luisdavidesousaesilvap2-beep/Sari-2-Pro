@@ -1083,9 +1083,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (passwordModalDesc) {
       passwordModalDesc.textContent =
-        'Você entrou com o código temporário do e-mail, que funciona como ' +
-        'senha provisória. Para usar o site, crie agora uma senha só sua, ' +
-        'com pelo menos 6 caracteres. Sem isso, o SARI 2 PRO fica bloqueado.';
+        'Você entrou com o código temporário do e-mail. Crie agora uma ' +
+        'senha só sua, com pelo menos 6 caracteres, para liberar o SARI 2 PRO.';
     }
     // Quem esqueceu a senha não tem "senha atual" para informar.
     if (currentPasswordGroup) currentPasswordGroup.style.display = 'none';
@@ -1107,7 +1106,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (closePasswordBtn) closePasswordBtn.style.display = '';
     if (currentPasswordGroup) currentPasswordGroup.style.display = '';
     if (currentPasswordInput) currentPasswordInput.required = true;
-    document.body.style.overflow = '';
   };
 
   const abrirTrocaSenha = () => {
@@ -1118,8 +1116,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (passwordModalDesc) {
       passwordModalDesc.textContent =
-        'Informe sua senha atual e crie uma nova, com pelo menos 6 caracteres. ' +
-        'Ela passa a valer já no próximo login.';
+        'Informe a senha atual e crie uma nova com pelo menos 6 caracteres ' +
+        'para o próximo login.';
     }
     if (currentPasswordGroup) currentPasswordGroup.style.display = '';
     if (currentPasswordInput) currentPasswordInput.required = true;
@@ -1127,6 +1125,7 @@ document.addEventListener('DOMContentLoaded', () => {
     passwordMsg.style.display = 'none';
     document.getElementById('passwordForm').reset();
     reiniciarVisualSenha();
+    document.body.style.overflow = 'hidden';
     passwordModal.classList.add('active');
     if (currentPasswordInput) currentPasswordInput.focus();
   };
@@ -1137,6 +1136,7 @@ document.addEventListener('DOMContentLoaded', () => {
   closePasswordBtn.addEventListener('click', () => {
     if (trocaSenhaObrigatoria) return; // sem X na troca obrigatória
     passwordModal.classList.remove('active');
+    document.body.style.overflow = '';
   });
   document.addEventListener('keydown', (e) => {
     if (trocaSenhaObrigatoria && e.key === 'Escape') e.preventDefault();
@@ -1236,7 +1236,10 @@ document.addEventListener('DOMContentLoaded', () => {
     showMsg(eraObrigatoria
       ? 'Senha criada com sucesso! Agora você já pode usar o site.'
       : 'Senha alterada com sucesso! Ela já vale no próximo login.', true);
-    setTimeout(() => passwordModal.classList.remove('active'), eraObrigatoria ? 1200 : 2000);
+    setTimeout(() => {
+      passwordModal.classList.remove('active');
+      document.body.style.overflow = '';
+    }, eraObrigatoria ? 1200 : 2000);
   });
 
   // Fechar os novos modais clicando fora deles (menos na troca obrigatória)
@@ -1244,7 +1247,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!modal) return;
     modal.addEventListener('click', (e) => {
       if (modal === passwordModal && trocaSenhaObrigatoria) return;
-      if (e.target === modal) modal.classList.remove('active');
+      if (e.target === modal) {
+        modal.classList.remove('active');
+        if (modal === passwordModal) document.body.style.overflow = '';
+      }
     });
   });
 
