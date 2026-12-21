@@ -100,8 +100,8 @@
     var ehPilula = el.classList.contains('system-status');
     var id = filtroPara(rect.width, rect.height, ehPilula ? 14 : 34);
     if (!id) return;
-    var valor = 'url("#' + id + '") blur(' + (ehPilula ? 3 : 4) +
-      'px) saturate(190%) brightness(1.02)';
+    var valor = 'url("#' + id + '") blur(' + (ehPilula ? 2 : 3) +
+      'px) saturate(175%)';
     if (el.dataset.sariVidro === valor) return;
     el.dataset.sariVidro = valor;
     el.style.webkitBackdropFilter = valor;

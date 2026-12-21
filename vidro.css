@@ -1,21 +1,23 @@
 /* SARI 2 PRO — vidro estilo Apple aprovado pelo Davi em 2026-12-21.
-   Ajuste do mesmo dia: vidro transparente de verdade, sem aspecto
-   branco/leitoso, com reflexos visíveis. Escopo fechado: avisos
-   (toasts), janelinhas (modais e confirmações) e a pílula “Sistema
-   funcionando” do login. Continua reversível removendo vidro.css/js. */
+   Correção do mesmo dia: SEM efeito branco/leitoso. Vidro transparente
+   de verdade, quase sem cor própria: o fundo atrás aparece através.
+   Reflexo só localizado: linha fina de luz na borda e um brilho
+   especular pequeno. Escopo fechado: avisos (toasts), janelinhas
+   (modais e confirmações) e a pílula “Sistema funcionando”.
+   Reversível removendo vidro.css/js. */
 
-/* Fundo atrás da janelinha: escurece só um pouco para o conteúdo
-   continuar visível através do vidro e refratar nas bordas. */
+/* Fundo atrás da janelinha: escurece bem pouco, só para separar.
+   O conteúdo atrás continua visível e refrata nas bordas do vidro. */
 body:not(.theme-ink-clone) .modal-overlay,
 body:not(.theme-ink-clone) .sari-confirmar-overlay {
-  background: rgba(3, 32, 20, 0.30);
-  -webkit-backdrop-filter: blur(1px) saturate(125%);
-  backdrop-filter: blur(1px) saturate(125%);
+  background: rgba(3, 32, 20, 0.18);
+  -webkit-backdrop-filter: blur(1px) saturate(120%);
+  backdrop-filter: blur(1px) saturate(120%);
 }
 
-/* Superfície de vidro compartilhada: quase sem cor própria. Quem
-   aparece é o fundo atrás, com desfoque leve e saturação. O vidro.js
-   troca o blur simples por refração SVG nas bordas onde suportado. */
+/* Superfície de vidro: transparente, sem véu branco. Só uma tinta
+   verde/escura mínima para contraste, blur pequeno para o fundo
+   continuar reconhecível, borda fina e sombra suave. */
 body:not(.theme-ink-clone) .sari-toast,
 body:not(.theme-ink-clone) .modal-overlay > .checkin-card,
 body:not(.theme-ink-clone) .modal-overlay > .modal-card,
@@ -23,22 +25,19 @@ body:not(.theme-ink-clone) .sari-confirmar-card,
 body.login-body .system-status {
   position: relative;
   isolation: isolate;
-  border: 1px solid rgba(255, 255, 255, 0.46);
+  background: rgba(6, 61, 40, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.32);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.88),
-    inset 1px 0 0 rgba(255, 255, 255, 0.38),
-    inset -1px 0 0 rgba(255, 255, 255, 0.16),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.28),
-    inset 0 -18px 28px -22px rgba(255, 255, 255, 0.55),
-    0 24px 55px -18px rgba(3, 32, 20, 0.48),
-    0 8px 22px rgba(3, 32, 20, 0.18);
-  -webkit-backdrop-filter: blur(7px) saturate(185%) brightness(1.02);
-  backdrop-filter: blur(7px) saturate(185%) brightness(1.02);
+    inset 0 1px 0 rgba(255, 255, 255, 0.50),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.14),
+    0 22px 50px -18px rgba(3, 32, 20, 0.45),
+    0 8px 20px rgba(3, 32, 20, 0.16);
+  -webkit-backdrop-filter: blur(3px) saturate(165%);
+  backdrop-filter: blur(3px) saturate(165%);
 }
 
-/* Reflexos de vidro: faixa diagonal de luz, brilho curvo no canto,
-   linha clara no topo e reflexo leve embaixo. Localizados, sem
-   lavar a superfície inteira de branco. */
+/* Reflexo localizado: linha fina no topo e um brilho especular
+   pequeno no canto. Nada de faixa branca larga lavando a área. */
 body:not(.theme-ink-clone) .sari-toast::before,
 body:not(.theme-ink-clone) .modal-overlay > .checkin-card::before,
 body:not(.theme-ink-clone) .modal-overlay > .modal-card::before,
@@ -51,14 +50,11 @@ body.login-body .system-status::before {
   border-radius: inherit;
   pointer-events: none;
   background:
-    linear-gradient(180deg, rgba(255,255,255,0.42), rgba(255,255,255,0) 3px),
-    radial-gradient(ellipse 62% 34% at 14% -10%, rgba(255,255,255,0.46), rgba(255,255,255,0) 62%),
-    linear-gradient(112deg, rgba(255,255,255,0) 18%, rgba(255,255,255,0.34) 31%, rgba(255,255,255,0.06) 43%, rgba(255,255,255,0) 58%),
-    linear-gradient(104deg, rgba(255,255,255,0) 68%, rgba(255,255,255,0.20) 82%, rgba(255,255,255,0) 94%),
-    linear-gradient(0deg, rgba(255,255,255,0.20), rgba(255,255,255,0) 18%);
+    linear-gradient(180deg, rgba(255,255,255,0.28), rgba(255,255,255,0) 2px),
+    radial-gradient(ellipse 34% 20% at 10% 0%, rgba(255,255,255,0.20), rgba(255,255,255,0) 70%);
 }
 
-/* Segunda camada: ponto de luz no canto e borda inferior refletindo. */
+/* Ponto de luz pequeno no canto superior direito. */
 body:not(.theme-ink-clone) .sari-toast::after,
 body:not(.theme-ink-clone) .modal-overlay > .checkin-card::after,
 body:not(.theme-ink-clone) .modal-overlay > .modal-card::after,
@@ -71,8 +67,7 @@ body.login-body .system-status::after {
   border-radius: inherit;
   pointer-events: none;
   background:
-    radial-gradient(circle at 88% 8%, rgba(255,255,255,0.42), rgba(255,255,255,0) 22%),
-    linear-gradient(0deg, rgba(255,255,255,0.30), rgba(255,255,255,0) 2px);
+    radial-gradient(circle at 92% 4%, rgba(255,255,255,0.22), rgba(255,255,255,0) 14%);
 }
 
 /* Conteúdo sempre acima dos reflexos e nítido. */
@@ -85,97 +80,87 @@ body.login-body .system-status > * {
   z-index: 1;
 }
 
-/* Pílula “Sistema funcionando”: vidro transparente sobre o fundo
-   verde do login; o fundo aparece através dela. */
+/* Pílula “Sistema funcionando”: vidro transparente sobre o verde
+   do login; o fundo aparece através dela, sem clarear. */
 body.login-body .system-status {
-  background:
-    linear-gradient(135deg, rgba(255,255,255,0.13), rgba(185,232,204,0.05) 48%, rgba(47,191,113,0.08));
-  border-color: rgba(220, 248, 231, 0.52);
+  background: rgba(4, 42, 27, 0.14);
+  border-color: rgba(220, 248, 231, 0.38);
   color: #eafff2;
-  text-shadow: 0 1px 10px rgba(2, 32, 20, 0.65);
+  text-shadow: 0 1px 8px rgba(2, 32, 20, 0.70);
   box-shadow:
-    inset 0 1px 0 rgba(255,255,255,0.82),
-    inset 1px 0 0 rgba(255,255,255,0.34),
-    inset -1px 0 0 rgba(255,255,255,0.14),
-    inset 0 -1px 0 rgba(255,255,255,0.26),
-    0 12px 28px -14px rgba(2,32,20,0.66),
-    0 4px 12px rgba(2,32,20,0.20);
-  -webkit-backdrop-filter: blur(5px) saturate(185%) brightness(1.03);
-  backdrop-filter: blur(5px) saturate(185%) brightness(1.03);
+    inset 0 1px 0 rgba(255,255,255,0.55),
+    inset 0 -1px 0 rgba(255,255,255,0.16),
+    0 12px 26px -14px rgba(2,32,20,0.60);
+  -webkit-backdrop-filter: blur(3px) saturate(170%);
+  backdrop-filter: blur(3px) saturate(170%);
 }
 body.login-body .system-status .status-dot { z-index: 1; }
 
-/* Janelinhas claras: só um véu verde bem leve; o dashboard atrás
-   continua visível. Texto escuro com sombra clara discreta. */
+/* Janelinhas claras: tinta verde mínima, dashboard visível atrás.
+   Texto escuro forte, sem depender de fundo branco. */
 body:not(.theme-ink-clone) .modal-overlay > .checkin-card,
 body:not(.theme-ink-clone) .modal-overlay > .modal-card,
 body:not(.theme-ink-clone) .sari-confirmar-card {
-  background:
-    linear-gradient(145deg, rgba(255,255,255,0.20), rgba(220,245,230,0.10) 48%, rgba(160,220,190,0.12));
-  color: #0b2117;
-  text-shadow: 0 1px 10px rgba(255,255,255,0.45);
+  background: rgba(10, 92, 58, 0.07);
+  color: #082015;
+  text-shadow: 0 1px 6px rgba(255,255,255,0.35);
 }
 
-/* Janelinhas no escuro: véu verde profundo bem transparente. */
+/* Janelinhas no escuro: tinta verde profunda bem transparente. */
 body.dark:not(.theme-ink-clone) .modal-overlay > .checkin-card,
 body.dark:not(.theme-ink-clone) .sari-confirmar-card {
-  background:
-    linear-gradient(145deg, rgba(90,180,130,0.16), rgba(16,46,33,0.24) 52%, rgba(4,24,15,0.30));
-  border-color: rgba(185, 232, 204, 0.40);
+  background: rgba(4, 24, 15, 0.22);
+  border-color: rgba(185, 232, 204, 0.34);
   color: #f2fff7;
-  text-shadow: 0 1px 10px rgba(0,0,0,0.55);
+  text-shadow: 0 1px 8px rgba(0,0,0,0.60);
   box-shadow:
-    inset 0 1px 0 rgba(255,255,255,0.52),
-    inset 1px 0 0 rgba(255,255,255,0.22),
-    inset -1px 0 0 rgba(255,255,255,0.10),
-    inset 0 -1px 0 rgba(255,255,255,0.20),
-    inset 0 -18px 28px -22px rgba(255,255,255,0.34),
-    0 24px 55px -18px rgba(0,0,0,0.66),
-    0 8px 22px rgba(0,0,0,0.30);
+    inset 0 1px 0 rgba(255,255,255,0.42),
+    inset 0 -1px 0 rgba(255,255,255,0.14),
+    0 22px 50px -18px rgba(0,0,0,0.62),
+    0 8px 20px rgba(0,0,0,0.28);
 }
 
-/* Aviso: vidro verde transparente, sucesso/erro/aviso pelo ícone e borda. */
+/* Aviso: vidro verde transparente; tipo pelo ícone e pela borda. */
 body:not(.theme-ink-clone) .sari-toast {
-  background:
-    linear-gradient(135deg, rgba(47,191,113,0.20), rgba(10,92,58,0.24) 58%, rgba(4,42,27,0.32));
-  border-color: rgba(210, 245, 224, 0.50);
+  background: rgba(6, 61, 40, 0.30);
+  border-color: rgba(210, 245, 224, 0.42);
   color: #ffffff;
-  text-shadow: 0 1px 10px rgba(2,32,20,0.65);
+  text-shadow: 0 1px 8px rgba(2,32,20,0.70);
 }
-body:not(.theme-ink-clone) .sari-toast.erro { border-color: rgba(254, 202, 202, 0.72); }
-body:not(.theme-ink-clone) .sari-toast.aviso { border-color: rgba(253, 224, 71, 0.68); }
+body:not(.theme-ink-clone) .sari-toast.erro { border-color: rgba(254, 202, 202, 0.65); }
+body:not(.theme-ink-clone) .sari-toast.aviso { border-color: rgba(253, 224, 71, 0.62); }
 
-/* Campos dentro das janelinhas: vidro mais transparente, borda
-   visível e texto forte para digitar sem fundo branco. */
+/* Campos dentro das janelinhas: transparentes, borda de vidro e
+   texto forte. Sem fundo branco. */
 body:not(.theme-ink-clone) .modal-overlay input,
 body:not(.theme-ink-clone) .modal-overlay select,
 body:not(.theme-ink-clone) .modal-overlay textarea {
-  background-color: rgba(255,255,255,0.34) !important;
-  border-color: rgba(10, 92, 58, 0.38) !important;
-  color: #0b2117 !important;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.65);
+  background-color: rgba(6, 61, 40, 0.08) !important;
+  border-color: rgba(10, 92, 58, 0.42) !important;
+  color: #082015 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.35);
 }
 body.dark:not(.theme-ink-clone) .modal-overlay input,
 body.dark:not(.theme-ink-clone) .modal-overlay select,
 body.dark:not(.theme-ink-clone) .modal-overlay textarea {
-  background-color: rgba(4,24,15,0.36) !important;
-  border-color: rgba(185,232,204,0.42) !important;
+  background-color: rgba(4,24,15,0.30) !important;
+  border-color: rgba(185,232,204,0.40) !important;
   color: #f2fff7 !important;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.28);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.22);
 }
 
-/* Sem backdrop-filter: fundo translúcido mais fechado, ainda sem
-   virar branco sólido, para manter leitura. */
+/* Sem backdrop-filter: translúcido verde fechado para manter
+   leitura, ainda sem virar branco. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   body:not(.theme-ink-clone) .modal-overlay > .checkin-card,
   body:not(.theme-ink-clone) .modal-overlay > .modal-card,
   body:not(.theme-ink-clone) .sari-confirmar-card {
-    background: rgba(226, 244, 233, 0.88);
+    background: rgba(220, 242, 228, 0.82);
   }
   body.dark:not(.theme-ink-clone) .modal-overlay > .checkin-card,
   body.dark:not(.theme-ink-clone) .sari-confirmar-card {
-    background: rgba(16, 46, 33, 0.90);
+    background: rgba(16, 46, 33, 0.88);
   }
-  body:not(.theme-ink-clone) .sari-toast { background: rgba(6, 61, 40, 0.88); }
-  body.login-body .system-status { background: rgba(10, 92, 58, 0.62); }
+  body:not(.theme-ink-clone) .sari-toast { background: rgba(6, 61, 40, 0.86); }
+  body.login-body .system-status { background: rgba(10, 92, 58, 0.55); }
 }
