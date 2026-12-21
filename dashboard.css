@@ -544,6 +544,7 @@ body.dashboard-body {
 .theme-btn,
 .theme-btn:hover,
 .theme-btn:focus,
+.theme-btn:focus-visible,
 .theme-btn:active,
 .theme-btn:disabled {
   appearance: none;
@@ -562,15 +563,20 @@ body.dashboard-body {
   transition: none !important;
   -webkit-tap-highlight-color: transparent !important;
   tap-highlight-color: transparent;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+  touch-action: manipulation !important;
 }
 .theme-btn i,
 .theme-btn:hover i,
 .theme-btn:focus i,
+.theme-btn:focus-visible i,
 .theme-btn:active i,
 .theme-btn:disabled i {
   color: #b9cdc1 !important;
   opacity: 1 !important;
   transition: none !important;
+  pointer-events: none !important;
 }
 .theme-btn:disabled { cursor: wait; }
 /* Foco de teclado só em aparelho com mouse/teclado de verdade; no toque

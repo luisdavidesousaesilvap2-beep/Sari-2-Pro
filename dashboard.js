@@ -128,7 +128,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Tira o foco do toque na hora: sem retângulo azul/círculo pálido
     // grudado no botão durante ou depois da tinta.
     themeToggle.blur();
-    themeToggle.disabled = true;
+    themeToggle.setAttribute('aria-disabled', 'true');
 
     const indoParaEscuro = !document.body.classList.contains('dark');
 
@@ -145,7 +145,7 @@ document.addEventListener('DOMContentLoaded', () => {
     botaoOriginalOverlay.classList.add('theme-ink-button-overlay');
     botaoOriginalOverlay.setAttribute('aria-hidden', 'true');
     botaoOriginalOverlay.tabIndex = -1;
-    botaoOriginalOverlay.disabled = false;
+    botaoOriginalOverlay.removeAttribute('aria-disabled');
     Object.assign(botaoOriginalOverlay.style, {
       left: rectBotaoOriginal.left + 'px',
       top: rectBotaoOriginal.top + 'px',
@@ -183,7 +183,7 @@ document.addEventListener('DOMContentLoaded', () => {
       localStorage.setItem('sari_tema', indoParaEscuro ? 'dark' : 'light');
       updateThemeIcon(indoParaEscuro);
       temaAnimando = false;
-      themeToggle.disabled = false;
+      themeToggle.removeAttribute('aria-disabled');
       themeToggle.blur();
     };
 
@@ -415,7 +415,27 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   if (themeToggle) {
+    // O fantasma nascia no toque, antes do click: pointerdown de
+    // toque/caneta cancelado impede foco/destaque do Chrome Android
+    // sem impedir o clique que troca o tema.
+    themeToggle.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch' || e.pointerType === 'pen') {
+        e.preventDefault();
+        themeToggle.blur();
+      }
+    }, { passive: false });
+    themeToggle.addEventListener('touchstart', () => {
+      themeToggle.blur();
+      if (window.getSelection) window.getSelection().removeAllRanges();
+    }, { passive: true });
     themeToggle.addEventListener('click', trocarTemaComTinta);
+    // Div com role=button: Enter/Espaço pelo teclado também trocam.
+    themeToggle.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        trocarTemaComTinta();
+      }
+    });
   }
 
   // ===== STATUS DO SISTEMA (cada dia trava às 10h do próprio dia) =====

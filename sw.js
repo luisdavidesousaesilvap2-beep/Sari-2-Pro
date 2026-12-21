@@ -2,7 +2,7 @@
    Estratégia: rede primeiro para tudo do próprio site (nunca serve versão
    velha travada); o cache é só reserva para abrir sem internet.
    Chamadas ao Supabase/auth e qualquer outro domínio NUNCA são cacheadas. */
-const CACHE = 'sari-2-pro-v8';
+const CACHE = 'sari-2-pro-v9';
 const ARQUIVOS = [
   './',
   './index.html',
@@ -11,15 +11,15 @@ const ARQUIVOS = [
   './termos.html',
   './privacidade.html',
   './login.css',
-  './dashboard.css',
+  './dashboard.css?v=20261221-fantasma2',
   './toast.css',
   './confirmar.css',
   './supabase.js',
   './toast.js',
   './confirmar.js',
   './auth.js',
-  './dashboard.js',
-  './pwa.js',
+  './dashboard.js?v=20261221-fantasma2',
+  './pwa.js?v=20261221-fantasma2',
   './manifest.webmanifest',
   './logo%20(1).png'
 ];
@@ -50,7 +50,7 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   event.respondWith(
-    fetch(req)
+    fetch(req, { cache: 'no-cache' })
       .then((resposta) => {
         if (resposta && resposta.ok) {
           const copia = resposta.clone();

@@ -14,10 +14,31 @@
   <meta property="og:image" content="https://luisdavidesousaesilvap2-beep.github.io/Sari-2-Pro/logo%20(1).png">
   <meta name="twitter:card" content="summary">
   <title>SARI 2 PRO - Sistema de Agendamento</title>
-  <link rel="stylesheet" href="dashboard.css?v=18">
+  <link rel="stylesheet" href="dashboard.css?v=20261221-fantasma2">
   <link rel="stylesheet" href="toast.css?v=1">
   <link rel="stylesheet" href="confirmar.css?v=1">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Regra crítica do botão de tema inline: vale mesmo se um
+       dashboard.css antigo estiver em cache no celular. -->
+  <style id="themeToggleCritical">
+    #themeToggle, #themeToggle:hover, #themeToggle:focus,
+    #themeToggle:focus-visible, #themeToggle:active {
+      -webkit-appearance: none !important; appearance: none !important;
+      background: transparent !important; background-color: transparent !important;
+      border: none !important; outline: none !important; box-shadow: none !important;
+      color: #b9cdc1 !important; opacity: 1 !important; filter: none !important;
+      transition: none !important; animation: none !important;
+      -webkit-tap-highlight-color: transparent !important;
+      tap-highlight-color: transparent !important;
+      -webkit-user-select: none !important; user-select: none !important;
+      touch-action: manipulation !important; cursor: pointer;
+    }
+    #themeToggle i {
+      color: #b9cdc1 !important; opacity: 1 !important;
+      transition: none !important; animation: none !important;
+      pointer-events: none !important;
+    }
+  </style>
 </head>
 <body class="dashboard-body">
   <header class="top-header">
@@ -39,9 +60,30 @@
         <button class="header-password-btn" id="openPasswordBtnAdmin" title="Trocar Senha" style="display: none;">
           <i class="fa-solid fa-key"></i> <span>Trocar Senha</span>
         </button>
-        <button class="theme-btn" id="themeToggle" title="Mudar tema (claro/escuro)" aria-label="Mudar tema (claro/escuro)" aria-pressed="false">
-          <i class="fa-solid fa-moon"></i>
-        </button>
+        <!-- Div (não <button> nativo): o Chrome Android focava/destacava
+             o botão no toque, antes do clique, gerando o clique fantasma. -->
+        <div class="theme-btn" id="themeToggle" role="button" tabindex="0" title="Mudar tema (claro/escuro)" aria-label="Mudar tema (claro/escuro)" aria-pressed="false" style="-webkit-tap-highlight-color:transparent;outline:none;box-shadow:none;background:transparent;color:#b9cdc1;opacity:1;user-select:none;-webkit-user-select:none;touch-action:manipulation">
+          <i class="fa-solid fa-moon" style="color:#b9cdc1;opacity:1;pointer-events:none"></i>
+        </div>
+        <script>
+          // Antes do dashboard.js carregar: o toque não pode focar nem
+          // destacar o botão. pointerdown cancelado impede o foco do
+          // toque; o clique (troca de tema) continua acontecendo.
+          (function () {
+            var b = document.getElementById('themeToggle');
+            if (!b) return;
+            b.addEventListener('pointerdown', function (e) {
+              if (e.pointerType === 'touch' || e.pointerType === 'pen') {
+                e.preventDefault();
+                if (document.activeElement === b) b.blur();
+              }
+            }, { passive: false });
+            b.addEventListener('touchstart', function () {
+              if (document.activeElement === b) b.blur();
+              if (window.getSelection) window.getSelection().removeAllRanges();
+            }, { passive: true });
+          })();
+        </script>
         <button class="logout-btn" id="logoutBtn" title="Sair">
           <i class="fa-solid fa-right-from-bracket"></i>
         </button>
@@ -361,7 +403,7 @@
   <script src="supabase.js"></script>
   <script src="toast.js?v=1"></script>
   <script src="confirmar.js?v=1"></script>
-  <script src="dashboard.js?v=20"></script>
-  <script src="pwa.js?v=2"></script>
+  <script src="dashboard.js?v=20261221-fantasma2"></script>
+  <script src="pwa.js?v=20261221-fantasma2"></script>
 </body>
 </html>
