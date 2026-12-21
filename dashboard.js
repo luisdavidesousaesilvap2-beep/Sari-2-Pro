@@ -125,6 +125,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const trocarTemaComTinta = () => {
     if (!themeToggle || temaAnimando) return;
     temaAnimando = true;
+    // Tira o foco do toque na hora: sem retângulo azul/círculo pálido
+    // grudado no botão durante ou depois da tinta.
+    themeToggle.blur();
     themeToggle.disabled = true;
 
     const indoParaEscuro = !document.body.classList.contains('dark');
@@ -152,13 +155,28 @@ document.addEventListener('DOMContentLoaded', () => {
       padding: estiloBotaoOriginal.padding,
       color: '#b9cdc1',
       background: 'transparent',
+      backgroundColor: 'transparent',
       border: estiloBotaoOriginal.border,
       borderRadius: estiloBotaoOriginal.borderRadius,
+      outline: 'none',
+      boxShadow: 'none',
       fontSize: estiloBotaoOriginal.fontSize,
       lineHeight: estiloBotaoOriginal.lineHeight,
-      opacity: '1'
+      opacity: '1',
+      filter: 'none',
+      transition: 'none',
+      WebkitTapHighlightColor: 'transparent'
     });
+    const iconeOverlay = botaoOriginalOverlay.querySelector('i');
+    if (iconeOverlay) {
+      iconeOverlay.style.color = '#b9cdc1';
+      iconeOverlay.style.opacity = '1';
+      iconeOverlay.style.transition = 'none';
+    }
     document.documentElement.appendChild(botaoOriginalOverlay);
+    // O botão real some durante a tinta (mantendo o espaço): assim o
+    // foco/hover/toque dele não vaza ao redor da cópia por cima.
+    themeToggle.classList.add('theme-ink-original-hidden');
 
     const aplicarTema = () => {
       document.body.classList.toggle('dark', indoParaEscuro);
@@ -166,6 +184,7 @@ document.addEventListener('DOMContentLoaded', () => {
       updateThemeIcon(indoParaEscuro);
       temaAnimando = false;
       themeToggle.disabled = false;
+      themeToggle.blur();
     };
 
     const largura = window.innerWidth;
@@ -184,6 +203,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (camada) camada.remove();
       if (canvas) canvas.remove();
       botaoOriginalOverlay.remove();
+      themeToggle.classList.remove('theme-ink-original-hidden');
+      themeToggle.blur();
     };
     try {
       const clone = document.body.cloneNode(true);

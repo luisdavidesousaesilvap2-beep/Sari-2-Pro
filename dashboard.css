@@ -537,22 +537,56 @@ body.dashboard-body {
   .profile-grid { grid-template-columns: 1fr; }
 }
 
-/* ===== NOVO: BOTÃO DE TEMA NO HEADER ===== */
-.theme-btn {
-  background: transparent;
+/* ===== NOVO: BOTÃO DE TEMA NO HEADER =====
+   Sem "clique fantasma" no celular: toque, foco e hover grudado não
+   mudam cor, fundo, contorno nem opacidade do botão. O ícone fica
+   sempre na cor normal e só troca lua/sol no fim da tinta. */
+.theme-btn,
+.theme-btn:hover,
+.theme-btn:focus,
+.theme-btn:active,
+.theme-btn:disabled {
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent !important;
+  background-color: transparent !important;
   border: none;
-  color: #b9cdc1;
+  outline: none !important;
+  box-shadow: none !important;
+  color: #b9cdc1 !important;
+  opacity: 1 !important;
+  filter: none !important;
   font-size: 1.1rem;
   cursor: pointer;
   padding: 5px;
-  transition: color 0.2s;
+  transition: none !important;
+  -webkit-tap-highlight-color: transparent !important;
+  tap-highlight-color: transparent;
 }
-
-.theme-btn:hover { color: #fbbf24; }
-@media (hover: none) {
-  .theme-btn:hover { color: #b9cdc1; }
+.theme-btn i,
+.theme-btn:hover i,
+.theme-btn:focus i,
+.theme-btn:active i,
+.theme-btn:disabled i {
+  color: #b9cdc1 !important;
+  opacity: 1 !important;
+  transition: none !important;
 }
-.theme-btn:disabled { cursor: wait; opacity: 0.85; }
+.theme-btn:disabled { cursor: wait; }
+/* Foco de teclado só em aparelho com mouse/teclado de verdade; no toque
+   não aparece retângulo azul nem círculo pálido. */
+@media (hover: hover) and (pointer: fine) {
+  .theme-btn:focus-visible {
+    outline: 2px solid rgba(185, 205, 193, 0.85) !important;
+    outline-offset: 2px;
+  }
+}
+/* Durante a tinta o botão real fica invisível (mas ocupa o mesmo lugar):
+   quem aparece é a cópia exata por cima, sem foco/hover do botão real
+   vazando ao redor do ícone. */
+.theme-btn.theme-ink-original-hidden {
+  visibility: hidden !important;
+}
 
 /* Tinta ao trocar claro/escuro: a camada clonada já está no tema novo e
    só aparece dentro da forma da tinta (máscara gerada em canvas). Fora da
@@ -601,15 +635,33 @@ body.dark .clone-id-checkinMatricula {
 /* Cópia exata do botão de tema como estava antes do clique, acima da
    tinta até o último instante: o botão visível não muda durante a
    animação e só troca junto com o tema real, no fim. */
-.theme-ink-button-overlay {
+.theme-ink-button-overlay,
+.theme-ink-button-overlay:hover,
+.theme-ink-button-overlay:focus,
+.theme-ink-button-overlay:active,
+.theme-ink-button-overlay:disabled {
   position: fixed;
   z-index: 10000;
   pointer-events: none;
   display: flex;
   align-items: center;
   justify-content: center;
+  background: transparent !important;
+  background-color: transparent !important;
+  outline: none !important;
+  box-shadow: none !important;
+  color: #b9cdc1 !important;
+  opacity: 1 !important;
+  filter: none !important;
   transition: none !important;
   animation: none !important;
+  -webkit-tap-highlight-color: transparent !important;
+  tap-highlight-color: transparent;
+}
+.theme-ink-button-overlay i {
+  color: #b9cdc1 !important;
+  opacity: 1 !important;
+  transition: none !important;
 }
 
 /* ===== NOVO: MEU PERFIL (CONTA, RESTRIÇÕES, ACESSO RÁPIDO) ===== */
