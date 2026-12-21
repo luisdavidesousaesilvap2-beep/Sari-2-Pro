@@ -128,14 +128,37 @@ document.addEventListener('DOMContentLoaded', () => {
     themeToggle.disabled = true;
 
     const indoParaEscuro = !document.body.classList.contains('dark');
-    // O ícone acompanha a tinta: continua o do tema antigo durante a
-    // animação e só vira o do tema novo perto do fim (em aplicarTema).
-    const iconeTemaAntigo = indoParaEscuro
-      ? '<i class="fa-solid fa-moon"></i>'
-      : '<i class="fa-solid fa-sun"></i>';
-    const iconeTemaNovo = indoParaEscuro
-      ? '<i class="fa-solid fa-sun"></i>'
-      : '<i class="fa-solid fa-moon"></i>';
+
+    // Cópia exata do botão como ele estava antes do clique, acima da
+    // tinta durante toda a animação. A camada clonada nasce no botão;
+    // sem esta cópia por cima, o botão do clone (já no tema novo)
+    // aparece imediatamente, mesmo atrasando a troca do ícone.
+    // Ela só sai no último instante, junto com a aplicação do tema.
+    const rectBotaoOriginal = themeToggle.getBoundingClientRect();
+    const estiloBotaoOriginal = window.getComputedStyle(themeToggle);
+    const botaoOriginalOverlay = themeToggle.cloneNode(true);
+    botaoOriginalOverlay.removeAttribute('id');
+    botaoOriginalOverlay.removeAttribute('aria-pressed');
+    botaoOriginalOverlay.classList.add('theme-ink-button-overlay');
+    botaoOriginalOverlay.setAttribute('aria-hidden', 'true');
+    botaoOriginalOverlay.tabIndex = -1;
+    botaoOriginalOverlay.disabled = false;
+    Object.assign(botaoOriginalOverlay.style, {
+      left: rectBotaoOriginal.left + 'px',
+      top: rectBotaoOriginal.top + 'px',
+      width: rectBotaoOriginal.width + 'px',
+      height: rectBotaoOriginal.height + 'px',
+      margin: '0',
+      padding: estiloBotaoOriginal.padding,
+      color: '#b9cdc1',
+      background: 'transparent',
+      border: estiloBotaoOriginal.border,
+      borderRadius: estiloBotaoOriginal.borderRadius,
+      fontSize: estiloBotaoOriginal.fontSize,
+      lineHeight: estiloBotaoOriginal.lineHeight,
+      opacity: '1'
+    });
+    document.documentElement.appendChild(botaoOriginalOverlay);
 
     const aplicarTema = () => {
       document.body.classList.toggle('dark', indoParaEscuro);
@@ -156,12 +179,11 @@ document.addEventListener('DOMContentLoaded', () => {
     let mascara = null;
     let mascaraCtx = null;
     let ctx = null;
-    let cloneThemeButton = null;
-    let iconeCloneTrocado = false;
     let sincronizarClone = () => {};
     const limparCamadas = () => {
       if (camada) camada.remove();
       if (canvas) canvas.remove();
+      botaoOriginalOverlay.remove();
     };
     try {
       const clone = document.body.cloneNode(true);
@@ -203,12 +225,11 @@ document.addEventListener('DOMContentLoaded', () => {
         el.removeAttribute('autofocus');
         if (el.isContentEditable) el.contentEditable = 'false';
       });
-      // Ícone do clone também fica no tema antigo até perto do fim;
-      // sem o estado desabilitado, para não aparecer lavado.
-      cloneThemeButton = clone.querySelector('.clone-id-themeToggle');
+      // O botão do clone fica escondido durante toda a tinta: quem
+      // aparece é a cópia exata do botão original, acima das camadas.
+      const cloneThemeButton = clone.querySelector('.clone-id-themeToggle');
       if (cloneThemeButton) {
-        cloneThemeButton.innerHTML = iconeTemaAntigo;
-        cloneThemeButton.disabled = false;
+        cloneThemeButton.style.visibility = 'hidden';
         cloneThemeButton.removeAttribute('aria-pressed');
       }
       if (window.getSelection) window.getSelection().removeAllRanges();
@@ -279,12 +300,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }));
 
     const desenharTinta = (progresso) => {
-      // Só perto do fim, com a mancha já cobrindo o botão, o ícone
-      // vira o do tema novo — nunca logo no clique.
-      if (!iconeCloneTrocado && progresso >= 0.92 && cloneThemeButton) {
-        cloneThemeButton.innerHTML = iconeTemaNovo;
-        iconeCloneTrocado = true;
-      }
       mascaraCtx.clearRect(0, 0, largura, altura);
       ctx.clearRect(0, 0, largura, altura);
 

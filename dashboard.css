@@ -549,6 +549,9 @@ body.dashboard-body {
 }
 
 .theme-btn:hover { color: #fbbf24; }
+@media (hover: none) {
+  .theme-btn:hover { color: #b9cdc1; }
+}
 .theme-btn:disabled { cursor: wait; opacity: 0.85; }
 
 /* Tinta ao trocar claro/escuro: a camada clonada já está no tema novo e
@@ -594,6 +597,19 @@ body.dark .clone-id-checkinMatricula {
   inset: 0;
   z-index: 9999;
   pointer-events: none;
+}
+/* Cópia exata do botão de tema como estava antes do clique, acima da
+   tinta até o último instante: o botão visível não muda durante a
+   animação e só troca junto com o tema real, no fim. */
+.theme-ink-button-overlay {
+  position: fixed;
+  z-index: 10000;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: none !important;
+  animation: none !important;
 }
 
 /* ===== NOVO: MEU PERFIL (CONTA, RESTRIÇÕES, ACESSO RÁPIDO) ===== */
