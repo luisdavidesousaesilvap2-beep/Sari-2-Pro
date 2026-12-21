@@ -964,6 +964,105 @@ document.addEventListener('DOMContentLoaded', () => {
   const passwordModalDesc = document.getElementById('passwordModalDesc');
   const currentPasswordGroup = document.getElementById('currentPasswordGroup');
   const passwordSubmitBtn = document.getElementById('passwordSubmitBtn');
+  const newPasswordInput = document.getElementById('newPassword');
+  const confirmPasswordInput = document.getElementById('confirmPassword');
+  const passwordStrength = document.querySelector('#passwordModal .password-strength');
+  const passwordStrengthText = document.getElementById('passwordStrengthText');
+  const passwordMatchText = document.getElementById('passwordMatchText');
+  const passwordRuleLength = document.getElementById('passwordRuleLength');
+  const passwordRuleDifferent = document.getElementById('passwordRuleDifferent');
+  const passwordRuleMatch = document.getElementById('passwordRuleMatch');
+
+  const definirTextoBotaoSenha = (texto) => {
+    if (!passwordSubmitBtn) return;
+    const rotulo = passwordSubmitBtn.querySelector('span');
+    if (rotulo) rotulo.textContent = texto;
+    else passwordSubmitBtn.textContent = texto;
+  };
+
+  const marcarRegraSenha = (item, estado) => {
+    if (!item) return;
+    item.classList.toggle('ok', estado === 'ok');
+    item.classList.toggle('erro', estado === 'erro');
+    const icone = item.querySelector('.password-rule-icon');
+    if (icone) icone.textContent = estado === 'ok' ? '✓' : estado === 'erro' ? '×' : '•';
+  };
+
+  const atualizarVisualSenha = () => {
+    const atual = currentPasswordInput ? currentPasswordInput.value : '';
+    const nova = newPasswordInput ? newPasswordInput.value : '';
+    const confirmacao = confirmPasswordInput ? confirmPasswordInput.value : '';
+    let nivel = 0;
+    if (nova.length >= 6) nivel = 1;
+    if (nova.length >= 8 && /[A-Za-z]/.test(nova) && /\d/.test(nova)) nivel = 2;
+    if (nova.length >= 10 && /[a-z]/.test(nova) && /[A-Z]/.test(nova) && /\d/.test(nova)) nivel = 3;
+    if (nova.length >= 12 && /[a-z]/.test(nova) && /[A-Z]/.test(nova) && /\d/.test(nova) && /[^A-Za-z0-9]/.test(nova)) nivel = 4;
+    if (passwordStrength) passwordStrength.dataset.level = String(nivel);
+    if (passwordStrengthText) {
+      passwordStrengthText.textContent = !nova
+        ? 'Use pelo menos 6 caracteres.'
+        : nivel === 0
+          ? 'Senha curta: use pelo menos 6 caracteres.'
+          : nivel === 1
+            ? 'Força da senha: fraca. Misturar letras e números ajuda.'
+            : nivel === 2
+              ? 'Força da senha: boa.'
+              : nivel === 3
+                ? 'Força da senha: forte.'
+                : 'Força da senha: muito forte.';
+    }
+    marcarRegraSenha(passwordRuleLength, !nova ? '' : nova.length >= 6 ? 'ok' : 'erro');
+    if (passwordRuleDifferent) {
+      passwordRuleDifferent.style.display = trocaSenhaObrigatoria ? 'none' : '';
+      marcarRegraSenha(
+        passwordRuleDifferent,
+        trocaSenhaObrigatoria || !nova || !atual ? '' : nova !== atual ? 'ok' : 'erro'
+      );
+    }
+    const iguais = !!nova && !!confirmacao && nova === confirmacao;
+    marcarRegraSenha(passwordRuleMatch, !confirmacao ? '' : iguais ? 'ok' : 'erro');
+    if (passwordMatchText) {
+      passwordMatchText.className = 'password-match' + (!confirmacao ? '' : iguais ? ' ok' : ' erro');
+      passwordMatchText.textContent = !confirmacao
+        ? ''
+        : iguais
+          ? '✓ As senhas são iguais.'
+          : 'As senhas ainda não são iguais.';
+    }
+  };
+
+  const reiniciarVisualSenha = () => {
+    document.querySelectorAll('#passwordModal [data-password-eye]').forEach((botao) => {
+      const campo = document.getElementById(botao.dataset.passwordEye);
+      if (campo) campo.type = 'password';
+      botao.setAttribute('aria-pressed', 'false');
+      const rotulo = botao.getAttribute('aria-label') || '';
+      botao.setAttribute('aria-label', rotulo.replace(/^Ocultar/, 'Mostrar'));
+      botao.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.8 12S6 5.8 12 5.8 21.2 12 21.2 12 18 18.2 12 18.2 2.8 12 2.8 12Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+    });
+    atualizarVisualSenha();
+  };
+
+  document.querySelectorAll('#passwordModal [data-password-eye]').forEach((botao) => {
+    botao.addEventListener('click', () => {
+      const campo = document.getElementById(botao.dataset.passwordEye);
+      if (!campo) return;
+      const mostrar = campo.type === 'password';
+      campo.type = mostrar ? 'text' : 'password';
+      botao.setAttribute('aria-pressed', mostrar ? 'true' : 'false');
+      const rotulo = botao.getAttribute('aria-label') || '';
+      botao.setAttribute('aria-label', mostrar
+        ? rotulo.replace(/^Mostrar/, 'Ocultar')
+        : rotulo.replace(/^Ocultar/, 'Mostrar'));
+      botao.innerHTML = mostrar
+        ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M10.6 6.1A9.8 9.8 0 0 1 12 6c6 0 9.2 6 9.2 6a17.6 17.6 0 0 1-3.1 3.7M6.6 8A16.9 16.9 0 0 0 2.8 12S6 18 12 18c1.5 0 2.9-.4 4.1-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
+        : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.8 12S6 5.8 12 5.8 21.2 12 21.2 12 18 18.2 12 18.2 2.8 12 2.8 12Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+      campo.focus({ preventScroll: true });
+    });
+  });
+  [currentPasswordInput, newPasswordInput, confirmPasswordInput].forEach((campo) => {
+    if (campo) campo.addEventListener('input', atualizarVisualSenha);
+  });
   // Troca obrigatória: entrou com o código temporário (ou link) do e-mail.
   // A marca NÃO é apagada ao abrir: só sai quando a nova senha é salva,
   // então recarregar a página mantém o bloqueio.
@@ -971,7 +1070,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const abrirTrocaSenhaObrigatoria = () => {
     if (passwordModalTitle) {
-      passwordModalTitle.innerHTML = '<i class="fa-solid fa-key"></i> Crie sua nova senha';
+      passwordModalTitle.textContent = 'Crie sua nova senha';
     }
     if (passwordModalDesc) {
       passwordModalDesc.textContent =
@@ -986,6 +1085,8 @@ document.addEventListener('DOMContentLoaded', () => {
     passwordModal.setAttribute('role', 'alertdialog');
     passwordModal.setAttribute('aria-modal', 'true');
     document.body.style.overflow = 'hidden';
+    if (passwordMsg) passwordMsg.style.display = 'none';
+    reiniciarVisualSenha();
     passwordModal.classList.add('active');
     const nova = document.getElementById('newPassword');
     if (nova) nova.focus();
@@ -1004,7 +1105,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (trocaSenhaObrigatoria) { abrirTrocaSenhaObrigatoria(); return; }
     // Troca voluntária: senha atual visível e obrigatória.
     if (passwordModalTitle) {
-      passwordModalTitle.innerHTML = '<i class="fa-solid fa-key"></i> Trocar Senha';
+      passwordModalTitle.textContent = 'Trocar Senha';
     }
     if (passwordModalDesc) {
       passwordModalDesc.textContent =
@@ -1016,6 +1117,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (closePasswordBtn) closePasswordBtn.style.display = '';
     passwordMsg.style.display = 'none';
     document.getElementById('passwordForm').reset();
+    reiniciarVisualSenha();
     passwordModal.classList.add('active');
     if (currentPasswordInput) currentPasswordInput.focus();
   };
@@ -1043,8 +1145,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const showMsg = (text, ok) => {
       passwordMsg.textContent = text;
       passwordMsg.style.display = 'block';
-      passwordMsg.style.color = ok ? '#047857' : '#b91c1c';
-      passwordMsg.style.fontWeight = '700';
+      passwordMsg.classList.toggle('ok', !!ok);
+      passwordMsg.classList.toggle('erro', !ok);
     };
 
     if (!trocaSenhaObrigatoria && !current) {
@@ -1054,14 +1156,17 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (next.length < 6) {
       showMsg('A nova senha precisa ter pelo menos 6 caracteres.', false);
+      if (newPasswordInput) newPasswordInput.focus();
       return;
     }
     if (next !== confirm) {
       showMsg('A confirmação não bate com a nova senha.', false);
+      if (confirmPasswordInput) confirmPasswordInput.focus();
       return;
     }
     if (!trocaSenhaObrigatoria && next === current) {
       showMsg('A nova senha precisa ser diferente da senha atual.', false);
+      if (newPasswordInput) newPasswordInput.focus();
       return;
     }
     if (!window.sariDB) {
@@ -1070,7 +1175,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (passwordSubmitBtn) {
       passwordSubmitBtn.disabled = true;
-      passwordSubmitBtn.textContent = trocaSenhaObrigatoria ? 'Salvando...' : 'Conferindo senha atual...';
+      definirTextoBotaoSenha(trocaSenhaObrigatoria ? 'Salvando...' : 'Conferindo senha atual...');
     }
     try {
       if (!trocaSenhaObrigatoria) {
@@ -1093,7 +1198,7 @@ document.addEventListener('DOMContentLoaded', () => {
           }
           return;
         }
-        if (passwordSubmitBtn) passwordSubmitBtn.textContent = 'Salvando...';
+        definirTextoBotaoSenha('Salvando...');
       }
       const { error } = await window.sariDB.auth.updateUser({ password: next });
       if (error) {
@@ -1114,7 +1219,7 @@ document.addEventListener('DOMContentLoaded', () => {
     } finally {
       if (passwordSubmitBtn) {
         passwordSubmitBtn.disabled = false;
-        passwordSubmitBtn.textContent = 'Salvar Nova Senha';
+        definirTextoBotaoSenha('Salvar nova senha');
       }
     }
     const eraObrigatoria = trocaSenhaObrigatoria;

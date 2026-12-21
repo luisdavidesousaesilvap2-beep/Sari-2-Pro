@@ -1086,3 +1086,357 @@ body.dark .selo-hoje-nao { background: #274637; color: #c4d8cb; }
 body.dark .admin-list-item .selo-dia { color: #9db8a9; }
 body.dark .admin-list-item .selo-dia-ativo { color: #042a1b; }
 body.dark .admin-list-item .selo-hoje-nao { color: #c4d8cb; }
+
+/* ===== TROCAR SENHA: identidade própria do SARI 2 PRO =====
+   Só esta janelinha. O vidro transparente/desfoque/letras fortes
+   continuam vindo do vidro.css; aqui entra o desenho do conteúdo. */
+#passwordModal {
+  padding: 14px;
+  box-sizing: border-box;
+}
+#passwordModal .password-card {
+  width: min(100%, 520px);
+  max-width: 520px;
+  max-height: calc(100dvh - 28px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: clamp(22px, 5vw, 34px);
+  border-radius: 28px;
+  box-sizing: border-box;
+}
+#passwordModal .password-card-glow {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 150px;
+  border-radius: 28px 28px 46% 46%;
+  background:
+    radial-gradient(circle at 18% 0%, rgba(47,191,113,.34), rgba(47,191,113,0) 58%),
+    linear-gradient(135deg, rgba(10,122,68,.20), rgba(10,122,68,0) 68%);
+  pointer-events: none;
+}
+#passwordModal .password-header {
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+#passwordModal .password-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+#passwordModal .password-seal {
+  position: relative;
+  flex: 0 0 58px;
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  border-radius: 19px;
+  color: #fff;
+  background: linear-gradient(145deg, #35c878, #0a7a44 58%, #063d28);
+  border: 1px solid rgba(220,248,231,.55);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 14px 28px -14px rgba(3,61,40,.75);
+}
+#passwordModal .password-seal > i { font-size: 1.55rem; filter: drop-shadow(0 2px 4px rgba(0,0,0,.25)); }
+#passwordModal .password-seal span {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  width: 25px;
+  height: 25px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #063d28;
+  background: #b9f4d2;
+  border: 2px solid rgba(255,255,255,.75);
+  font-size: .68rem;
+  box-shadow: 0 6px 14px rgba(3,61,40,.35);
+}
+#passwordModal .password-heading-text { min-width: 0; }
+#passwordModal .password-eyebrow {
+  display: block;
+  margin-bottom: 3px;
+  color: #0a7a44;
+  font-size: .68rem;
+  font-weight: 900;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+#passwordModal #passwordModalTitle {
+  margin: 0;
+  font-size: clamp(1.55rem, 6vw, 2rem);
+  line-height: 1.05;
+  letter-spacing: -.025em;
+}
+#passwordModal .password-close {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(10,122,68,.10);
+  border: 1px solid rgba(10,122,68,.22);
+  line-height: 1;
+}
+#passwordModal .password-close:hover,
+#passwordModal .password-close:focus-visible {
+  background: rgba(10,122,68,.18);
+  outline: 3px solid rgba(47,191,113,.28);
+  outline-offset: 2px;
+}
+#passwordModal .password-desc {
+  margin: 0 0 22px;
+  font-size: .96rem;
+  line-height: 1.55;
+}
+#passwordModal .password-form { display: grid; gap: 17px; }
+#passwordModal .password-group { margin: 0; }
+#passwordModal .password-group label {
+  margin-bottom: 8px;
+  font-size: .9rem;
+  letter-spacing: .01em;
+}
+#passwordModal .password-field { position: relative; }
+#passwordModal .password-field-icon {
+  position: absolute;
+  z-index: 2;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #0a7a44;
+  font-size: .95rem;
+  pointer-events: none;
+}
+#passwordModal .password-field input {
+  width: 100%;
+  min-height: 56px;
+  box-sizing: border-box;
+  padding: 15px 54px 15px 46px !important;
+  border: 1.5px solid rgba(10,92,58,.42) !important;
+  border-radius: 17px !important;
+  font-size: 1rem;
+  outline: none;
+  transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
+}
+#passwordModal .password-field input:focus {
+  border-color: #0a7a44 !important;
+  box-shadow: 0 0 0 4px rgba(47,191,113,.24), inset 0 1px 0 rgba(255,255,255,.35) !important;
+}
+#passwordModal .password-field:focus-within .password-field-icon { color: #063d28; }
+#passwordModal .password-eye {
+  position: absolute;
+  z-index: 2;
+  right: 7px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 13px;
+  background: transparent;
+  color: #315c46;
+  cursor: pointer;
+  font-size: 1rem;
+  -webkit-tap-highlight-color: transparent;
+}
+#passwordModal .password-eye:hover,
+#passwordModal .password-eye:focus-visible {
+  background: rgba(10,122,68,.12);
+  color: #063d28;
+  outline: 3px solid rgba(47,191,113,.25);
+  outline-offset: 1px;
+}
+#passwordModal .password-strength {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-top: 10px;
+}
+#passwordModal .password-strength span {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(10,92,58,.16);
+  transition: background-color .18s ease;
+}
+#passwordModal .password-strength[data-level="1"] span:nth-child(-n+1) { background: #dc2626; }
+#passwordModal .password-strength[data-level="2"] span:nth-child(-n+2) { background: #f59e0b; }
+#passwordModal .password-strength[data-level="3"] span:nth-child(-n+3) { background: #35c878; }
+#passwordModal .password-strength[data-level="4"] span:nth-child(-n+4) { background: #0a7a44; }
+#passwordModal .password-strength-text,
+#passwordModal .password-match {
+  min-height: 1.25em;
+  margin: 7px 2px 0;
+  font-size: .82rem;
+  font-weight: 750;
+  line-height: 1.35;
+}
+#passwordModal .password-strength-text { color: #315c46; }
+#passwordModal .password-match { color: #315c46; }
+#passwordModal .password-match.ok { color: #047857; }
+#passwordModal .password-match.erro { color: #b91c1c; }
+#passwordModal .password-rules {
+  display: grid;
+  gap: 8px;
+  margin: 1px 0 0;
+  padding: 14px 16px;
+  list-style: none;
+  border-radius: 17px;
+  background: rgba(10,122,68,.08);
+  border: 1px solid rgba(10,122,68,.16);
+}
+#passwordModal .password-rules li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #315c46;
+  font-size: .86rem;
+  font-weight: 750;
+}
+#passwordModal .password-rules li i { font-size: .42rem; color: rgba(10,92,58,.42); }
+#passwordModal .password-rules li.ok { color: #065f2e; }
+#passwordModal .password-rules li.ok i { font-size: .82rem; color: #0a7a44; }
+#passwordModal .password-rules li.erro { color: #991b1b; }
+#passwordModal .password-rules li.erro i { font-size: .82rem; color: #dc2626; }
+#passwordModal .password-submit {
+  min-height: 58px;
+  margin-top: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #35c878, #0a7a44 58%, #063d28);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 16px 30px -16px rgba(3,61,40,.80);
+  font-size: 1.02rem;
+  letter-spacing: .01em;
+}
+#passwordModal .password-submit:hover:not(:disabled) {
+  background: linear-gradient(135deg, #2fbf71, #08703e 58%, #05331f);
+  transform: translateY(-1px);
+}
+#passwordModal .password-submit:focus-visible {
+  outline: 4px solid rgba(47,191,113,.32);
+  outline-offset: 3px;
+}
+#passwordModal .password-submit:disabled { opacity: .68; cursor: wait; transform: none; }
+#passwordModal .password-msg {
+  margin: 16px 0 0;
+  padding: 13px 15px;
+  border-radius: 15px;
+  font-weight: 800;
+  line-height: 1.45;
+}
+#passwordModal .password-msg.ok {
+  color: #065f2e !important;
+  background: rgba(47,191,113,.16);
+  border: 1px solid rgba(10,122,68,.28);
+}
+#passwordModal .password-msg.erro {
+  color: #991b1b !important;
+  background: rgba(220,38,38,.10);
+  border: 1px solid rgba(220,38,38,.28);
+}
+body.dark #passwordModal .password-eyebrow { color: #7ee2ae; }
+body.dark #passwordModal .password-close {
+  background: rgba(185,232,204,.10);
+  border-color: rgba(185,232,204,.24);
+}
+body.dark #passwordModal .password-field-icon { color: #7ee2ae; }
+body.dark #passwordModal .password-field:focus-within .password-field-icon { color: #dcffea; }
+body.dark #passwordModal .password-eye { color: #c4d8cb; }
+body.dark #passwordModal .password-eye:hover,
+body.dark #passwordModal .password-eye:focus-visible { background: rgba(185,232,204,.13); color: #fff; }
+body.dark #passwordModal .password-strength span { background: rgba(185,232,204,.18); }
+body.dark #passwordModal .password-strength-text,
+body.dark #passwordModal .password-match,
+body.dark #passwordModal .password-rules li { color: #c4d8cb; }
+body.dark #passwordModal .password-match.ok,
+body.dark #passwordModal .password-rules li.ok { color: #7ee2ae; }
+body.dark #passwordModal .password-match.erro,
+body.dark #passwordModal .password-rules li.erro { color: #fca5a5; }
+body.dark #passwordModal .password-rules {
+  background: rgba(185,232,204,.07);
+  border-color: rgba(185,232,204,.16);
+}
+body.dark #passwordModal .password-msg.ok { color: #a7f3c5 !important; }
+body.dark #passwordModal .password-msg.erro { color: #fecaca !important; }
+@media (max-width: 520px) {
+  #passwordModal { padding: 10px; align-items: flex-start; }
+  #passwordModal .password-card {
+    max-height: calc(100dvh - 20px);
+    margin: auto 0;
+    padding: 22px 18px;
+    border-radius: 24px;
+  }
+  #passwordModal .password-seal { flex-basis: 52px; width: 52px; height: 52px; border-radius: 17px; }
+  #passwordModal .password-heading { gap: 12px; }
+  #passwordModal .password-eyebrow { font-size: .62rem; }
+  #passwordModal .password-desc { margin-bottom: 19px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #passwordModal .password-field input,
+  #passwordModal .password-strength span,
+  #passwordModal .password-submit { transition: none; }
+}
+
+/* Trocar Senha fácil de achar para o aluno: destaque no Acesso
+   Rápido e, no celular, esse card sobe para o começo do perfil.
+   O admin continua com o botão próprio no header. */
+#openPasswordBtn.btn-trocar-senha-aluno {
+  min-height: 50px;
+  background: linear-gradient(135deg, #35c878, #0a7a44 62%, #063d28);
+  color: #ffffff;
+  font-weight: 900;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 12px 24px -14px rgba(3,61,40,.75);
+}
+#openPasswordBtn.btn-trocar-senha-aluno svg {
+  width: 19px;
+  height: 19px;
+  flex: 0 0 19px;
+}
+#openPasswordBtn.btn-trocar-senha-aluno:hover { background: linear-gradient(135deg, #2fbf71, #08703e 62%, #05331f); }
+#openPasswordBtn.btn-trocar-senha-aluno:focus-visible {
+  outline: 4px solid rgba(47,191,113,.32);
+  outline-offset: 3px;
+}
+@media (max-width: 650px) {
+  #cardAcessoRapido { order: -1; }
+}
+/* Ícones próprios do modal (SVG inline, sem depender de fonte externa). */
+#passwordModal .password-seal > svg { width: 30px; height: 30px; }
+#passwordModal .password-seal span svg { width: 14px; height: 14px; }
+#passwordModal .password-field-icon { display: grid; place-items: center; width: 20px; height: 20px; }
+#passwordModal .password-field-icon svg { width: 19px; height: 19px; }
+#passwordModal .password-eye svg { width: 22px; height: 22px; }
+#passwordModal .password-submit svg { width: 21px; height: 21px; }
+#passwordModal .password-rules li .password-rule-icon {
+  flex: 0 0 18px;
+  width: 18px;
+  text-align: center;
+  font-size: .95rem;
+  font-weight: 900;
+  line-height: 1;
+  color: rgba(10,92,58,.45);
+}
+#passwordModal .password-rules li.ok .password-rule-icon { color: #0a7a44; }
+#passwordModal .password-rules li.erro .password-rule-icon { color: #dc2626; }
+body.dark #passwordModal .password-rules li .password-rule-icon { color: rgba(185,232,204,.55); }
+body.dark #passwordModal .password-rules li.ok .password-rule-icon { color: #7ee2ae; }
+body.dark #passwordModal .password-rules li.erro .password-rule-icon { color: #fca5a5; }
+#passwordModal .password-eyebrow {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(10,122,68,.11);
+  border: 1px solid rgba(10,122,68,.16);
+}
+body.dark #passwordModal .password-eyebrow {
+  background: rgba(185,232,204,.10);
+  border-color: rgba(185,232,204,.18);
+}

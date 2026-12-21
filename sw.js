@@ -2,7 +2,7 @@
    Estratégia: rede primeiro para tudo do próprio site (nunca serve versão
    velha travada); o cache é só reserva para abrir sem internet.
    Chamadas ao Supabase/auth e qualquer outro domínio NUNCA são cacheadas. */
-const CACHE = 'sari-2-pro-v16';
+const CACHE = 'sari-2-pro-v17-trocar-senha';
 const ARQUIVOS = [
   './',
   './index.html',
@@ -11,7 +11,7 @@ const ARQUIVOS = [
   './termos.html',
   './privacidade.html',
   './login.css',
-  './dashboard.css?v=20261221-botoes',
+  './dashboard.css?v=20261221-trocar-senha',
   './toast.css',
   './confirmar.css',
   './vidro.css?v=20261221-vidro6-letras-fortes',
@@ -20,7 +20,7 @@ const ARQUIVOS = [
   './confirmar.js',
   './vidro.js?v=20261221-vidro6-letras-fortes',
   './auth.js',
-  './dashboard.js?v=20261221-botoes',
+  './dashboard.js?v=20261221-trocar-senha',
   './pwa.js?v=20261221-botoes',
   './manifest.webmanifest',
   './logo%20(1).png'
