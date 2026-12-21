@@ -139,6 +139,7 @@ body:not(.theme-ink-clone) .sari-toast.aviso { border-color: rgba(253, 224, 71, 
 body:not(.theme-ink-clone) .modal-overlay input,
 body:not(.theme-ink-clone) .modal-overlay select,
 body:not(.theme-ink-clone) .modal-overlay textarea {
+  background: rgba(6, 61, 40, 0.08) !important;
   background-color: rgba(6, 61, 40, 0.08) !important;
   border-color: rgba(10, 92, 58, 0.42) !important;
   color: #082015 !important;
@@ -147,10 +148,188 @@ body:not(.theme-ink-clone) .modal-overlay textarea {
 body.dark:not(.theme-ink-clone) .modal-overlay input,
 body.dark:not(.theme-ink-clone) .modal-overlay select,
 body.dark:not(.theme-ink-clone) .modal-overlay textarea {
+  background: rgba(4,24,15,0.30) !important;
   background-color: rgba(4,24,15,0.30) !important;
   border-color: rgba(185,232,204,0.40) !important;
   color: #f2fff7 !important;
   box-shadow: inset 0 1px 0 rgba(255,255,255,0.22);
+}
+
+/* Letras mais fortes dentro do vidro interno (pedido do Davi):
+   contraste maior sem clarear a superfície e sem mexer no desfoque.
+   A pílula “Sistema funcionando” não entra nestas regras. */
+body:not(.theme-ink-clone) .modal-overlay > .checkin-card,
+body:not(.theme-ink-clone) .modal-overlay > .modal-card,
+body:not(.theme-ink-clone) .sari-confirmar-card {
+  color: #03170e;
+  font-weight: 600;
+  text-shadow: 0 1px 5px rgba(255,255,255,0.42);
+}
+body:not(.theme-ink-clone) .modal-overlay .modal-header h3,
+body:not(.theme-ink-clone) .sari-confirmar-titulo {
+  color: #02120a;
+  font-weight: 900;
+}
+body:not(.theme-ink-clone) .modal-overlay .modal-desc,
+body:not(.theme-ink-clone) .modal-overlay .profile-note,
+body:not(.theme-ink-clone) .sari-confirmar-texto {
+  color: #0b2d1d;
+  font-weight: 650;
+}
+body:not(.theme-ink-clone) .modal-overlay .input-group label,
+body:not(.theme-ink-clone) .modal-overlay .receipt-meta,
+body:not(.theme-ink-clone) .modal-overlay .receipt-row,
+body:not(.theme-ink-clone) .modal-overlay .receipt-row span {
+  color: #062417;
+  font-weight: 700;
+}
+body:not(.theme-ink-clone) .modal-overlay .receipt-row strong,
+body:not(.theme-ink-clone) .modal-overlay .receipt-meta strong {
+  color: #02120a;
+  font-weight: 900;
+}
+body:not(.theme-ink-clone) .modal-overlay .modal-close {
+  color: #062417;
+  font-weight: 900;
+  opacity: 1;
+}
+body:not(.theme-ink-clone) .modal-overlay input,
+body:not(.theme-ink-clone) .modal-overlay select,
+body:not(.theme-ink-clone) .modal-overlay textarea {
+  color: #02120a !important;
+  font-weight: 750;
+  caret-color: #02120a;
+}
+body:not(.theme-ink-clone) .modal-overlay input::placeholder,
+body:not(.theme-ink-clone) .modal-overlay textarea::placeholder {
+  color: rgba(6, 36, 23, 0.78);
+  font-weight: 650;
+  opacity: 1;
+}
+body:not(.theme-ink-clone) .modal-overlay .btn-primary-checkin,
+body:not(.theme-ink-clone) .sari-confirmar-sim {
+  color: #ffffff;
+  font-weight: 900;
+  text-shadow: 0 1px 5px rgba(2,32,20,0.55);
+}
+body:not(.theme-ink-clone) .sari-confirmar-voltar {
+  color: #032315;
+  font-weight: 900;
+}
+body:not(.theme-ink-clone) .modal-overlay .status-box.approved { color: #065f2e; font-weight: 700; }
+body:not(.theme-ink-clone) .modal-overlay .status-box.denied { color: #991b1b; font-weight: 700; }
+body:not(.theme-ink-clone) .modal-overlay .sari-card-marca span { color: #dcffea; font-weight: 700; }
+body:not(.theme-ink-clone) .modal-overlay .sari-card-rotulo { color: #a7f3c5; font-weight: 900; }
+body:not(.theme-ink-clone) .modal-overlay .sari-card-status-agendado { color: #032315; }
+body:not(.theme-ink-clone) .modal-overlay .sari-card-status-agendado .sari-card-status-rotulo { color: #065f2e; }
+body:not(.theme-ink-clone) .modal-overlay .sari-card-codigo { font-weight: 900; }
+
+/* Recuperação no login: o fundo atrás é verde escuro, então a letra
+   forte aqui é branca. A pílula do login continua intocada. */
+body.login-body:not(.theme-ink-clone) .modal-overlay > .modal-card {
+  color: #ffffff;
+  text-shadow: 0 1px 7px rgba(0,0,0,0.62);
+}
+body.login-body:not(.theme-ink-clone) .modal-overlay .modal-header h3,
+body.login-body:not(.theme-ink-clone) .modal-overlay .modal-close {
+  color: #ffffff;
+}
+body.login-body:not(.theme-ink-clone) .modal-overlay .modal-desc,
+body.login-body:not(.theme-ink-clone) .modal-overlay .input-group label {
+  color: #f2fff7;
+}
+body.login-body:not(.theme-ink-clone) .modal-overlay input {
+  background: rgba(4,24,15,0.34) !important;
+  background-color: rgba(4,24,15,0.34) !important;
+  border-color: rgba(185,232,204,0.46) !important;
+  color: #ffffff !important;
+  caret-color: #ffffff;
+}
+body.login-body:not(.theme-ink-clone) .modal-overlay input::placeholder {
+  color: rgba(255,255,255,0.82);
+}
+body.login-body:not(.theme-ink-clone) .modal-overlay .btn-primary {
+  color: #021c10;
+  font-weight: 900;
+}
+body.login-body:not(.theme-ink-clone) .modal-overlay .btn-google {
+  color: #0b2d1d;
+  font-weight: 800;
+}
+body.login-body:not(.theme-ink-clone) .modal-overlay .form-message {
+  font-weight: 800;
+}
+body.login-body:not(.theme-ink-clone) .modal-overlay .form-message.sucesso { color: #03543f; }
+body.login-body:not(.theme-ink-clone) .modal-overlay .form-message.erro { color: #991b1b; }
+
+/* Tema escuro: letra bem clara e forte sobre o vidro. */
+body.dark:not(.theme-ink-clone) .modal-overlay > .checkin-card,
+body.dark:not(.theme-ink-clone) .sari-confirmar-card {
+  color: #ffffff;
+  font-weight: 600;
+  text-shadow: 0 1px 7px rgba(0,0,0,0.68);
+}
+body.dark:not(.theme-ink-clone) .modal-overlay .modal-header h3,
+body.dark:not(.theme-ink-clone) .sari-confirmar-titulo {
+  color: #ffffff;
+}
+body.dark:not(.theme-ink-clone) .modal-overlay .modal-desc,
+body.dark:not(.theme-ink-clone) .modal-overlay .profile-note,
+body.dark:not(.theme-ink-clone) .sari-confirmar-texto {
+  color: #eafff2;
+  font-weight: 650;
+}
+body.dark:not(.theme-ink-clone) .modal-overlay .input-group label,
+body.dark:not(.theme-ink-clone) .modal-overlay .receipt-meta,
+body.dark:not(.theme-ink-clone) .modal-overlay .receipt-row,
+body.dark:not(.theme-ink-clone) .modal-overlay .receipt-row span {
+  color: #f2fff7;
+}
+body.dark:not(.theme-ink-clone) .modal-overlay .receipt-row strong,
+body.dark:not(.theme-ink-clone) .modal-overlay .receipt-meta strong,
+body.dark:not(.theme-ink-clone) .modal-overlay .modal-close {
+  color: #ffffff;
+}
+body.dark:not(.theme-ink-clone) .modal-overlay input,
+body.dark:not(.theme-ink-clone) .modal-overlay select,
+body.dark:not(.theme-ink-clone) .modal-overlay textarea {
+  color: #ffffff !important;
+  caret-color: #ffffff;
+}
+body.dark:not(.theme-ink-clone) .modal-overlay input::placeholder,
+body.dark:not(.theme-ink-clone) .modal-overlay textarea::placeholder {
+  color: rgba(255,255,255,0.82);
+}
+body.dark:not(.theme-ink-clone) .sari-confirmar-voltar {
+  color: #ffffff;
+}
+
+/* Aviso: texto branco forte; sucesso/erro/aviso seguem pelo ícone. */
+body:not(.theme-ink-clone) .sari-toast {
+  color: #ffffff;
+  font-weight: 750;
+  text-shadow: 0 1px 7px rgba(0,0,0,0.68);
+}
+body:not(.theme-ink-clone) .sari-toast .sari-toast-texto {
+  color: #ffffff;
+  font-weight: 750;
+}
+body:not(.theme-ink-clone) .sari-toast .sari-toast-fechar {
+  color: #ffffff;
+  font-weight: 900;
+  opacity: 1;
+}
+body:not(.theme-ink-clone) .sari-toast.sucesso .sari-toast-icone {
+  background: #22c55e;
+  color: #021c10;
+}
+body:not(.theme-ink-clone) .sari-toast.erro .sari-toast-icone {
+  background: #dc2626;
+  color: #ffffff;
+}
+body:not(.theme-ink-clone) .sari-toast.aviso .sari-toast-icone {
+  background: #facc15;
+  color: #422006;
 }
 
 /* Sem backdrop-filter: translúcido verde fechado para manter
