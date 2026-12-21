@@ -287,6 +287,13 @@ document.addEventListener('DOMContentLoaded', () => {
         if ('value' in el && 'value' in copia) copia.value = el.value;
         if ('checked' in el && 'checked' in copia) copia.checked = el.checked;
         if ('selectedIndex' in el && 'selectedIndex' in copia) copia.selectedIndex = el.selectedIndex;
+        // Ordem dos cards do perfil travada no clone: no celular o
+        // Acesso Rápido sobe com order:-1; sem copiar a ordem, o
+        // clone (que perde os IDs) mostrava os cards em outra ordem
+        // dentro da tinta e o Acesso Rápido parecia sumir e voltar.
+        if (el.parentElement && el.parentElement.id === 'profileGrid') {
+          copia.style.order = window.getComputedStyle(el).order;
+        }
         if (el !== document.body && window.getComputedStyle(el).position === 'fixed') {
           copia.style.translate = window.scrollX + 'px ' + window.scrollY + 'px';
         }
@@ -322,7 +329,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (el) el.style.visibility = 'hidden';
       });
       if (window.getSelection) window.getSelection().removeAllRanges();
-      clone.style.width = largura + 'px';
+      // Largura útil (sem a barra de rolagem): com innerWidth o clone
+      // deslocava ~10px no desktop e os cards não alinhavam com o real.
+      clone.style.width = document.documentElement.clientWidth + 'px';
       clone.style.minHeight = document.documentElement.scrollHeight + 'px';
       clone.style.backgroundAttachment = 'fixed';
       sincronizarClone = () => {

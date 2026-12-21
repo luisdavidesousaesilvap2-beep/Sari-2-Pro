@@ -1387,26 +1387,29 @@ body.dark #passwordModal .password-msg.erro { color: #fecaca !important; }
 
 /* Trocar Senha fácil de achar para o aluno: destaque no Acesso
    Rápido e, no celular, esse card sobe para o começo do perfil.
-   O admin continua com o botão próprio no header. */
-#openPasswordBtn.btn-trocar-senha-aluno {
+   O admin continua com o botão próprio no header. Seletores por
+   classe (não por ID): o clone da tinta perde os IDs e, com ID,
+   o Acesso Rápido voltava para o terceiro lugar dentro da mancha
+   e parecia sumir/trocar de lugar durante a troca de tema. */
+.btn-profile.btn-trocar-senha-aluno {
   min-height: 50px;
   background: linear-gradient(135deg, #35c878, #0a7a44 62%, #063d28);
   color: #ffffff;
   font-weight: 900;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 12px 24px -14px rgba(3,61,40,.75);
 }
-#openPasswordBtn.btn-trocar-senha-aluno svg {
+.btn-profile.btn-trocar-senha-aluno svg {
   width: 19px;
   height: 19px;
   flex: 0 0 19px;
 }
-#openPasswordBtn.btn-trocar-senha-aluno:hover { background: linear-gradient(135deg, #2fbf71, #08703e 62%, #05331f); }
-#openPasswordBtn.btn-trocar-senha-aluno:focus-visible {
+.btn-profile.btn-trocar-senha-aluno:hover { background: linear-gradient(135deg, #2fbf71, #08703e 62%, #05331f); }
+.btn-profile.btn-trocar-senha-aluno:focus-visible {
   outline: 4px solid rgba(47,191,113,.32);
   outline-offset: 3px;
 }
 @media (max-width: 650px) {
-  #cardAcessoRapido { order: -1; }
+  .card-acesso-rapido { order: -1; }
 }
 /* Ícones próprios do modal (SVG inline, sem depender de fonte externa). */
 #passwordModal .password-seal > svg { width: 30px; height: 30px; }
