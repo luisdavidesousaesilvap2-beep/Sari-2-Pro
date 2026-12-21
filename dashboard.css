@@ -549,6 +549,15 @@ body.dashboard-body {
 }
 
 .theme-btn:hover { color: #fbbf24; }
+.theme-btn:disabled { cursor: wait; opacity: 0.85; }
+
+/* Canvas da tinta ao trocar claro/escuro: cobre a tela, mas não bloqueia toques. */
+.theme-ink-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+}
 
 /* ===== NOVO: MEU PERFIL (CONTA, RESTRIÇÕES, ACESSO RÁPIDO) ===== */
 .profile-grid {

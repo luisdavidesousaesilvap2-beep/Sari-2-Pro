@@ -109,23 +109,154 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // ===== TEMA CLARO / ESCURO =====
+  // ===== TEMA CLARO / ESCURO (tinta que se espalha) =====
   const themeToggle = document.getElementById('themeToggle');
   if (localStorage.getItem('sari_tema') === 'dark') {
     document.body.classList.add('dark');
   }
-  const updateThemeIcon = () => {
+  const updateThemeIcon = (isDark = document.body.classList.contains('dark')) => {
     if (!themeToggle) return;
-    const isDark = document.body.classList.contains('dark');
     themeToggle.innerHTML = isDark ? '<i class="fa-solid fa-sun"></i>' : '<i class="fa-solid fa-moon"></i>';
+    themeToggle.setAttribute('aria-pressed', isDark ? 'true' : 'false');
   };
   updateThemeIcon();
+
+  let temaAnimando = false;
+  const trocarTemaComTinta = () => {
+    if (!themeToggle || temaAnimando) return;
+    temaAnimando = true;
+    themeToggle.disabled = true;
+
+    const indoParaEscuro = !document.body.classList.contains('dark');
+    // Primeiro só o ícone muda; o fundo continua no tema antigo por ~200ms.
+    updateThemeIcon(indoParaEscuro);
+
+    const aplicarTema = () => {
+      document.body.classList.toggle('dark', indoParaEscuro);
+      localStorage.setItem('sari_tema', indoParaEscuro ? 'dark' : 'light');
+      updateThemeIcon(indoParaEscuro);
+      temaAnimando = false;
+      themeToggle.disabled = false;
+    };
+
+    const canvas = document.createElement('canvas');
+    canvas.className = 'theme-ink-canvas';
+    canvas.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(canvas);
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      canvas.remove();
+      aplicarTema();
+      return;
+    }
+
+    const largura = window.innerWidth;
+    const altura = window.innerHeight;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(largura * dpr);
+    canvas.height = Math.round(altura * dpr);
+    canvas.style.width = largura + 'px';
+    canvas.style.height = altura + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const rect = themeToggle.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const corTinta = indoParaEscuro ? '#0b1f16' : '#e8f6ec';
+    const corPontinhos = indoParaEscuro ? '#063d28' : '#dff3e6';
+    const distanciaMaxima = Math.max(
+      Math.hypot(cx, cy),
+      Math.hypot(largura - cx, cy),
+      Math.hypot(cx, altura - cy),
+      Math.hypot(largura - cx, altura - cy)
+    );
+
+    // Pontinhos espalhados, com posições estáveis durante esta troca.
+    let semente = indoParaEscuro ? 123456789 : 987654321;
+    const aleatorio = () => {
+      semente = (semente * 1664525 + 1013904223) >>> 0;
+      return semente / 4294967296;
+    };
+    const pontinhos = Array.from({ length: 42 }, () => ({
+      x: aleatorio() * largura,
+      y: aleatorio() * altura,
+      r: 1.5 + aleatorio() * 3.8,
+      nasce: aleatorio() * 0.34
+    }));
+
+    const desenharTinta = (progresso) => {
+      ctx.clearRect(0, 0, largura, altura);
+
+      // 1) Pontinhos aparecem antes da mancha.
+      ctx.fillStyle = corPontinhos;
+      pontinhos.forEach((ponto) => {
+        if (progresso < ponto.nasce) return;
+        const crescimento = Math.min(1, (progresso - ponto.nasce) / 0.12);
+        ctx.beginPath();
+        ctx.arc(ponto.x, ponto.y, ponto.r * crescimento, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 2) A manchinha nasce no botão e derrama com borda ondulada.
+      if (progresso <= 0.16) return;
+      const p = Math.min(1, (progresso - 0.16) / 0.84);
+      const suave = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+      const raio = Math.max(2, distanciaMaxima * 1.18 * suave);
+      const fase = progresso * 7;
+
+      ctx.fillStyle = corTinta;
+      ctx.beginPath();
+      for (let i = 0; i <= 96; i++) {
+        const angulo = (i / 96) * Math.PI * 2;
+        const ondulacao = 1
+          + 0.15 * Math.sin(angulo * 5 + fase)
+          + 0.10 * Math.sin(angulo * 9 - fase * 1.35)
+          + 0.055 * Math.sin(angulo * 14 + fase * 0.7);
+        const x = cx + Math.cos(angulo) * raio * ondulacao;
+        const y = cy + Math.sin(angulo) * raio * ondulacao;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.fill();
+
+      // Lóbulos na borda, para parecer tinta e não um círculo certinho.
+      for (let i = 0; i < 14; i++) {
+        const angulo = (i / 14) * Math.PI * 2 + Math.sin(fase + i) * 0.08;
+        const distancia = raio * (0.88 + 0.08 * Math.sin(fase * 1.2 + i * 1.7));
+        const raioLobulo = Math.max(3, raio * (0.13 + 0.035 * Math.sin(i * 2.3 + fase)));
+        ctx.beginPath();
+        ctx.arc(
+          cx + Math.cos(angulo) * distancia,
+          cy + Math.sin(angulo) * distancia,
+          raioLobulo,
+          0,
+          Math.PI * 2
+        );
+        ctx.fill();
+      }
+    };
+
+    // setInterval + performance.now(): funciona mesmo com as animações
+    // do celular desligadas, sem depender de transição CSS.
+    const esperaIcone = 200;
+    const duracaoTinta = 1100;
+    const inicio = performance.now();
+    const timer = setInterval(() => {
+      const decorrido = performance.now() - inicio;
+      if (decorrido < esperaIcone) return;
+      const progresso = Math.min(1, (decorrido - esperaIcone) / duracaoTinta);
+      desenharTinta(progresso);
+      if (progresso >= 1) {
+        clearInterval(timer);
+        aplicarTema();
+        canvas.remove();
+      }
+    }, 16);
+  };
+
   if (themeToggle) {
-    themeToggle.addEventListener('click', () => {
-      document.body.classList.toggle('dark');
-      localStorage.setItem('sari_tema', document.body.classList.contains('dark') ? 'dark' : 'light');
-      updateThemeIcon();
-    });
+    themeToggle.addEventListener('click', trocarTemaComTinta);
   }
 
   // ===== STATUS DO SISTEMA (cada dia trava às 10h do próprio dia) =====
