@@ -540,13 +540,12 @@ body.dashboard-body {
 /* ===== NOVO: BOTÃO DE TEMA NO HEADER =====
    Sem "clique fantasma" no celular: toque, foco e hover grudado não
    mudam cor, fundo, contorno nem opacidade do botão. O ícone fica
-   sempre na cor normal e só troca lua/sol no fim da tinta. */
+   sempre na cor normal; lua/sol troca junto com o tema. */
 .theme-btn,
 .theme-btn:hover,
 .theme-btn:focus,
 .theme-btn:focus-visible,
-.theme-btn:active,
-.theme-btn:disabled {
+.theme-btn:active {
   appearance: none;
   -webkit-appearance: none;
   background: transparent !important;
@@ -581,8 +580,7 @@ body.dashboard-body {
 .theme-btn:hover i,
 .theme-btn:focus i,
 .theme-btn:focus-visible i,
-.theme-btn:active i,
-.theme-btn:disabled i {
+.theme-btn:active i {
   color: #b9cdc1 !important;
   opacity: 1 !important;
   transition: none !important;
@@ -591,7 +589,6 @@ body.dashboard-body {
   text-align: center;
   line-height: 1;
 }
-.theme-btn:disabled { cursor: wait; }
 /* Foco de teclado só em aparelho com mouse/teclado de verdade; no toque
    não aparece retângulo azul nem círculo pálido. */
 @media (hover: hover) and (pointer: fine) {
@@ -600,109 +597,12 @@ body.dashboard-body {
     outline-offset: 2px;
   }
 }
-/* Durante a tinta o botão real fica invisível (mas ocupa o mesmo lugar):
-   quem aparece é a cópia exata por cima, sem foco/hover do botão real
-   vazando ao redor do ícone. */
-.theme-btn.theme-ink-original-hidden {
-  visibility: hidden !important;
-}
-
-/* Tinta ao trocar claro/escuro: a camada clonada já está no tema novo e
-   só aparece dentro da forma da tinta (máscara gerada em canvas). Fora da
-   mancha continua o tema antigo; nada de tela vazia no meio. */
-.theme-ink-layer {
-  position: fixed;
-  inset: 0;
-  z-index: 9998;
-  overflow: hidden;
-  pointer-events: none;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-size: 100% 100%;
-  mask-size: 100% 100%;
-}
-.theme-ink-clone {
-  position: absolute;
-  top: 0;
-  left: 0;
-  margin: 0;
-  pointer-events: none;
-}
-.theme-ink-clone *, .theme-ink-clone *::before, .theme-ink-clone *::after {
-  transition: none !important;
-  animation: none !important;
-  user-select: none !important;
-  -webkit-user-select: none !important;
-  -webkit-tap-highlight-color: transparent !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-/* O clone perde os IDs (para não duplicar); esta regra repõe o estilo
-   escuro do único campo que era estilizado por ID. */
-body.dark .clone-id-checkinMatricula {
-  background-color: #0b1f16;
-  border-color: #274637;
-  color: #e3f0e8;
-}
-/* Canvas só da borda/pontinhos da tinta, por cima da camada clonada. */
-.theme-ink-canvas {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  pointer-events: none;
-}
-/* Cópia exata do botão de tema como estava antes do clique, acima da
-   tinta até o último instante: o botão visível não muda durante a
-   animação e só troca junto com o tema real, no fim. */
-.theme-ink-button-overlay,
-.theme-ink-button-overlay:hover,
-.theme-ink-button-overlay:focus,
-.theme-ink-button-overlay:active,
-.theme-ink-button-overlay:disabled {
-  position: fixed;
-  z-index: 10000;
-  pointer-events: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: transparent !important;
-  background-color: transparent !important;
-  outline: none !important;
-  box-shadow: none !important;
-  color: #b9cdc1 !important;
-  opacity: 1 !important;
-  filter: none !important;
-  transition: none !important;
-  animation: none !important;
-  -webkit-tap-highlight-color: transparent !important;
-  tap-highlight-color: transparent;
-}
-.theme-ink-button-overlay i {
-  color: #b9cdc1 !important;
-  opacity: 1 !important;
-  transition: none !important;
-}
-
-/* Durante a tinta, "Solicitar desbloqueio" e "Salvar" aparecem como
-   cópias exatas originais acima da camada clonada, e as transições
-   deles ficam desligadas até o tema final pintar: sem pisca-pisca
-   na cor branca/outra cor ao remover a camada. */
-.theme-ink-stable-overlay {
-  position: fixed;
-  z-index: 10000;
-  pointer-events: none;
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  opacity: 1 !important;
-  transition: none !important;
-  animation: none !important;
-  -webkit-tap-highlight-color: transparent !important;
-  tap-highlight-color: transparent;
-}
-html.theme-ink-switching .btn-profile {
+/* Troca de tema normal, sem tinta: no instante da troca as
+   transições ficam desligadas para nenhum botão piscar de cor;
+   o JS religa depois de dois quadros já no tema novo. */
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
   transition: none !important;
 }
 
@@ -1392,9 +1292,8 @@ body.dark #passwordModal .password-msg.erro { color: #fecaca !important; }
 /* Trocar Senha fácil de achar para o aluno: destaque no Acesso
    Rápido e, no celular, esse card sobe para o começo do perfil.
    O admin continua com o botão próprio no header. Seletores por
-   classe (não por ID): o clone da tinta perde os IDs e, com ID,
-   o Acesso Rápido voltava para o terceiro lugar dentro da mancha
-   e parecia sumir/trocar de lugar durante a troca de tema. */
+   classe (não por ID), para o Acesso Rápido ficar estável no
+   lugar dele, inclusive durante a troca de tema. */
 .btn-profile.btn-trocar-senha-aluno {
   min-height: 50px;
   background: linear-gradient(135deg, #35c878, #0a7a44 62%, #063d28);

@@ -109,7 +109,11 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // ===== TEMA CLARO / ESCURO (tinta que se espalha) =====
+  // ===== TEMA CLARO / ESCURO (troca normal) =====
+  // Davi mandou tirar a tinta em 2026-12-21: sem mancha, pontinhos,
+  // canvas ou clone da página. A troca é imediata e limpa; as
+  // transições ficam desligadas só no instante da troca para nenhum
+  // botão (Solicitar desbloqueio, Salvar) piscar de cor.
   const themeToggle = document.getElementById('themeToggle');
   if (localStorage.getItem('sari_tema') === 'dark') {
     document.body.classList.add('dark');
@@ -121,379 +125,26 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   updateThemeIcon();
 
-  let temaAnimando = false;
-  const trocarTemaComTinta = () => {
-    if (!themeToggle || temaAnimando) return;
-    temaAnimando = true;
+  const trocarTema = () => {
+    if (!themeToggle) return;
     // Tira o foco do toque na hora: sem retângulo azul/círculo pálido
-    // grudado no botão durante ou depois da tinta.
+    // grudado no botão depois da troca.
     themeToggle.blur();
-    themeToggle.setAttribute('aria-disabled', 'true');
-
     const indoParaEscuro = !document.body.classList.contains('dark');
-
-    // Cópia exata do botão como ele estava antes do clique, acima da
-    // tinta durante toda a animação. A camada clonada nasce no botão;
-    // sem esta cópia por cima, o botão do clone (já no tema novo)
-    // aparece imediatamente, mesmo atrasando a troca do ícone.
-    // Ela só sai no último instante, junto com a aplicação do tema.
-    const rectBotaoOriginal = themeToggle.getBoundingClientRect();
-    const estiloBotaoOriginal = window.getComputedStyle(themeToggle);
-    const botaoOriginalOverlay = themeToggle.cloneNode(true);
-    botaoOriginalOverlay.removeAttribute('id');
-    botaoOriginalOverlay.removeAttribute('aria-pressed');
-    botaoOriginalOverlay.classList.add('theme-ink-button-overlay');
-    botaoOriginalOverlay.setAttribute('aria-hidden', 'true');
-    botaoOriginalOverlay.tabIndex = -1;
-    botaoOriginalOverlay.removeAttribute('aria-disabled');
-    Object.assign(botaoOriginalOverlay.style, {
-      left: rectBotaoOriginal.left + 'px',
-      top: rectBotaoOriginal.top + 'px',
-      width: rectBotaoOriginal.width + 'px',
-      height: rectBotaoOriginal.height + 'px',
-      margin: '0',
-      padding: estiloBotaoOriginal.padding,
-      color: '#b9cdc1',
-      background: 'transparent',
-      backgroundColor: 'transparent',
-      border: estiloBotaoOriginal.border,
-      borderRadius: estiloBotaoOriginal.borderRadius,
-      outline: 'none',
-      boxShadow: 'none',
-      fontSize: estiloBotaoOriginal.fontSize,
-      lineHeight: estiloBotaoOriginal.lineHeight,
-      opacity: '1',
-      filter: 'none',
-      transition: 'none',
-      WebkitTapHighlightColor: 'transparent'
-    });
-    const iconeOverlay = botaoOriginalOverlay.querySelector('i');
-    if (iconeOverlay) {
-      iconeOverlay.style.color = '#b9cdc1';
-      iconeOverlay.style.opacity = '1';
-      iconeOverlay.style.transition = 'none';
-    }
-    document.documentElement.appendChild(botaoOriginalOverlay);
-    // O botão real some durante a tinta (mantendo o espaço): assim o
-    // foco/hover/toque dele não vaza ao redor da cópia por cima.
-    themeToggle.classList.add('theme-ink-original-hidden');
-
-    // "Solicitar desbloqueio" e o botão debaixo dele ("Salvar", nas
-    // Restrições) piscavam na outra cor: a tinta revelava os botões do
-    // clone já no tema novo e, ao remover a camada, o botão real ainda
-    // fazia a transição de background (0.2s) da cor antiga para a nova.
-    // Cópias exatas dos botões originais ficam acima da tinta durante
-    // toda a animação; elas só saem depois do tema final aplicado e
-    // com as transições desligadas, sem pisca-pisca.
-    document.documentElement.classList.add('theme-ink-switching');
-    const botoesEstaveis = ['requestUnblockBtn', 'saveRestrictionsBtn']
-      .map((id) => document.getElementById(id))
-      .filter((el) => el && el.offsetParent !== null);
-    const overlaysEstaveis = botoesEstaveis.map((botao) => {
-      const rect = botao.getBoundingClientRect();
-      const estilo = window.getComputedStyle(botao);
-      const copia = botao.cloneNode(true);
-      copia.removeAttribute('id');
-      copia.classList.add('theme-ink-stable-overlay');
-      copia.setAttribute('aria-hidden', 'true');
-      copia.tabIndex = -1;
-      copia.disabled = false;
-      Object.assign(copia.style, {
-        left: rect.left + 'px',
-        top: rect.top + 'px',
-        width: rect.width + 'px',
-        height: rect.height + 'px',
-        margin: '0',
-        padding: estilo.padding,
-        backgroundColor: estilo.backgroundColor,
-        color: estilo.color,
-        border: estilo.border,
-        borderRadius: estilo.borderRadius,
-        boxShadow: estilo.boxShadow,
-        fontFamily: estilo.fontFamily,
-        fontSize: estilo.fontSize,
-        fontWeight: estilo.fontWeight,
-        lineHeight: estilo.lineHeight,
-        opacity: '1',
-        transition: 'none',
-        animation: 'none',
-        WebkitTapHighlightColor: 'transparent'
-      });
-      document.documentElement.appendChild(copia);
-      return copia;
-    });
-    const sincronizarOverlaysEstaveis = () => {
-      botoesEstaveis.forEach((botao, i) => {
-        const rect = botao.getBoundingClientRect();
-        overlaysEstaveis[i].style.left = rect.left + 'px';
-        overlaysEstaveis[i].style.top = rect.top + 'px';
-      });
-    };
-
-    const aplicarTema = () => {
-      document.body.classList.toggle('dark', indoParaEscuro);
-      localStorage.setItem('sari_tema', indoParaEscuro ? 'dark' : 'light');
-      updateThemeIcon(indoParaEscuro);
-      temaAnimando = false;
-      themeToggle.removeAttribute('aria-disabled');
-      themeToggle.blur();
-    };
-
-    const largura = window.innerWidth;
-    const altura = window.innerHeight;
-
-    // Camada clonada já no tema novo, mascarada pela forma da tinta:
-    // dentro da mancha aparecem as informações no tema novo e fora dela
-    // continua o tema antigo, sem tela vazia no meio da troca.
-    let camada = null;
-    let canvas = null;
-    let mascara = null;
-    let mascaraCtx = null;
-    let ctx = null;
-    let sincronizarClone = () => {};
-    const limparCamadas = () => {
-      if (camada) camada.remove();
-      if (canvas) canvas.remove();
-      botaoOriginalOverlay.remove();
-      overlaysEstaveis.forEach((copia) => copia.remove());
-      themeToggle.classList.remove('theme-ink-original-hidden');
-      themeToggle.blur();
-      // Só religa as transições depois de dois quadros com o tema
-      // final já pintado: religar no mesmo quadro faria o botão real
-      // animar da cor antiga para a nova (o pisca-pisca).
+    document.documentElement.classList.add('theme-switching');
+    document.body.classList.toggle('dark', indoParaEscuro);
+    localStorage.setItem('sari_tema', indoParaEscuro ? 'dark' : 'light');
+    updateThemeIcon(indoParaEscuro);
+    // Força a pintura no tema novo antes de religar as transições:
+    // religar no mesmo quadro faria os botões animarem da cor antiga
+    // para a nova (o pisca-pisca).
+    void document.body.offsetHeight;
+    requestAnimationFrame(() => {
       requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          document.documentElement.classList.remove('theme-ink-switching');
-        });
+        document.documentElement.classList.remove('theme-switching');
       });
-    };
-    try {
-      const clone = document.body.cloneNode(true);
-      clone.classList.add('theme-ink-clone');
-      clone.classList.toggle('dark', indoParaEscuro);
-      clone.removeAttribute('id');
-      clone.setAttribute('aria-hidden', 'true');
-      clone.inert = true;
-
-      // Copia valores/rolagens atuais e alinha elementos fixos
-      // (modais/toasts) com a posição da tela.
-      const originais = [document.body, ...document.body.querySelectorAll('*')];
-      const clonados = [clone, ...clone.querySelectorAll('*')];
-      originais.forEach((el, i) => {
-        const copia = clonados[i];
-        if (!copia) return;
-        if (el.scrollTop) copia.scrollTop = el.scrollTop;
-        if (el.scrollLeft) copia.scrollLeft = el.scrollLeft;
-        if ('value' in el && 'value' in copia) copia.value = el.value;
-        if ('checked' in el && 'checked' in copia) copia.checked = el.checked;
-        if ('selectedIndex' in el && 'selectedIndex' in copia) copia.selectedIndex = el.selectedIndex;
-        // Ordem dos cards do perfil travada no clone: no celular o
-        // Acesso Rápido sobe com order:-1; sem copiar a ordem, o
-        // clone (que perde os IDs) mostrava os cards em outra ordem
-        // dentro da tinta e o Acesso Rápido parecia sumir e voltar.
-        if (el.parentElement && el.parentElement.id === 'profileGrid') {
-          copia.style.order = window.getComputedStyle(el).order;
-        }
-        if (el !== document.body && window.getComputedStyle(el).position === 'fixed') {
-          copia.style.translate = window.scrollX + 'px ' + window.scrollY + 'px';
-        }
-      });
-      clone.querySelectorAll('script').forEach((el) => el.remove());
-      // Toasts, modais e confirmações não entram no clone: são camadas
-      // interativas e duplicadas elas viram fantasma/sobreposição.
-      clone.querySelectorAll(
-        '.sari-toast-box, .modal-overlay, .sari-confirmar-overlay'
-      ).forEach((el) => el.remove());
-      clone.querySelectorAll('*').forEach((el) => {
-        if (el.id) {
-          el.classList.add('clone-id-' + el.id);
-          el.removeAttribute('id');
-        }
-        el.removeAttribute('for');
-        el.removeAttribute('tabindex');
-        el.removeAttribute('autofocus');
-        if (el.isContentEditable) el.contentEditable = 'false';
-      });
-      // O botão do clone fica escondido durante toda a tinta: quem
-      // aparece é a cópia exata do botão original, acima das camadas.
-      const cloneThemeButton = clone.querySelector('.clone-id-themeToggle');
-      if (cloneThemeButton) {
-        cloneThemeButton.style.visibility = 'hidden';
-        cloneThemeButton.removeAttribute('aria-pressed');
-      }
-      // Os equivalentes de "Solicitar desbloqueio"/"Salvar" no clone
-      // também somem: quem aparece durante a tinta são as cópias
-      // originais acima da camada, estáveis na cor antiga.
-      ['clone-id-requestUnblockBtn', 'clone-id-saveRestrictionsBtn'].forEach((cls) => {
-        const el = clone.querySelector('.' + cls);
-        if (el) el.style.visibility = 'hidden';
-      });
-      if (window.getSelection) window.getSelection().removeAllRanges();
-      // Largura útil (sem a barra de rolagem): com innerWidth o clone
-      // deslocava ~10px no desktop e os cards não alinhavam com o real.
-      clone.style.width = document.documentElement.clientWidth + 'px';
-      clone.style.minHeight = document.documentElement.scrollHeight + 'px';
-      clone.style.backgroundAttachment = 'fixed';
-      sincronizarClone = () => {
-        clone.style.transform = 'translate(' + (-window.scrollX) + 'px, ' + (-window.scrollY) + 'px)';
-      };
-      sincronizarClone();
-
-      camada = document.createElement('div');
-      camada.className = 'theme-ink-layer';
-      camada.setAttribute('aria-hidden', 'true');
-      camada.style.visibility = 'hidden';
-      camada.appendChild(clone);
-      // Fora do body real: assim o clone claro não herda as regras
-      // body.dark do tema antigo ao voltar para o claro.
-      document.documentElement.appendChild(camada);
-
-      mascara = document.createElement('canvas');
-      mascara.width = largura;
-      mascara.height = altura;
-      mascaraCtx = mascara.getContext('2d');
-
-      canvas = document.createElement('canvas');
-      canvas.className = 'theme-ink-canvas';
-      canvas.setAttribute('aria-hidden', 'true');
-      document.documentElement.appendChild(canvas);
-      ctx = canvas.getContext('2d');
-      if (!mascaraCtx || !ctx) throw new Error('canvas indisponível');
-
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(largura * dpr);
-      canvas.height = Math.round(altura * dpr);
-      canvas.style.width = largura + 'px';
-      canvas.style.height = altura + 'px';
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    } catch (erro) {
-      limparCamadas();
-      aplicarTema();
-      return;
-    }
-
-    const rect = themeToggle.getBoundingClientRect();
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
-    const corBorda = indoParaEscuro ? 'rgba(6, 61, 40, 0.55)' : 'rgba(255, 255, 255, 0.75)';
-    const corPontinhos = indoParaEscuro ? '#063d28' : '#dff3e6';
-    const distanciaMaxima = Math.max(
-      Math.hypot(cx, cy),
-      Math.hypot(largura - cx, cy),
-      Math.hypot(cx, altura - cy),
-      Math.hypot(largura - cx, altura - cy)
-    );
-
-    // Pontinhos espalhados, com posições estáveis durante esta troca.
-    let semente = indoParaEscuro ? 123456789 : 987654321;
-    const aleatorio = () => {
-      semente = (semente * 1664525 + 1013904223) >>> 0;
-      return semente / 4294967296;
-    };
-    const pontinhos = Array.from({ length: 42 }, () => ({
-      x: aleatorio() * largura,
-      y: aleatorio() * altura,
-      r: 1.5 + aleatorio() * 3.8,
-      nasce: aleatorio() * 0.34
-    }));
-
-    const desenharTinta = (progresso) => {
-      mascaraCtx.clearRect(0, 0, largura, altura);
-      ctx.clearRect(0, 0, largura, altura);
-
-      // 1) Pontinhos aparecem antes da mancha: na máscara eles já
-      // revelam pedacinhos do tema novo; por cima, o pontinho da tinta.
-      mascaraCtx.fillStyle = '#ffffff';
-      ctx.fillStyle = corPontinhos;
-      pontinhos.forEach((ponto) => {
-        if (progresso < ponto.nasce) return;
-        const crescimento = Math.min(1, (progresso - ponto.nasce) / 0.12);
-        const r = ponto.r * crescimento;
-        mascaraCtx.beginPath();
-        mascaraCtx.arc(ponto.x, ponto.y, r, 0, Math.PI * 2);
-        mascaraCtx.fill();
-        ctx.beginPath();
-        ctx.arc(ponto.x, ponto.y, r, 0, Math.PI * 2);
-        ctx.fill();
-      });
-
-      // 2) A manchinha nasce no botão e derrama com borda ondulada.
-      // A máscara recorta o clone no tema novo nessa forma; o canvas
-      // por cima desenha só a borda, sem esconder as informações.
-      if (progresso > 0.16) {
-        const p = Math.min(1, (progresso - 0.16) / 0.84);
-        const suave = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-        const raio = Math.max(2, distanciaMaxima * 1.18 * suave);
-        const fase = progresso * 7;
-        const caminho = (contexto) => {
-          contexto.beginPath();
-          for (let i = 0; i <= 96; i++) {
-            const angulo = (i / 96) * Math.PI * 2;
-            const ondulacao = 1
-              + 0.15 * Math.sin(angulo * 5 + fase)
-              + 0.10 * Math.sin(angulo * 9 - fase * 1.35)
-              + 0.055 * Math.sin(angulo * 14 + fase * 0.7);
-            const x = cx + Math.cos(angulo) * raio * ondulacao;
-            const y = cy + Math.sin(angulo) * raio * ondulacao;
-            if (i === 0) contexto.moveTo(x, y);
-            else contexto.lineTo(x, y);
-          }
-          contexto.closePath();
-        };
-
-        mascaraCtx.fillStyle = '#ffffff';
-        caminho(mascaraCtx);
-        mascaraCtx.fill();
-
-        // Lóbulos na borda, para parecer tinta e não um círculo certinho.
-        for (let i = 0; i < 14; i++) {
-          const angulo = (i / 14) * Math.PI * 2 + Math.sin(fase + i) * 0.08;
-          const distancia = raio * (0.88 + 0.08 * Math.sin(fase * 1.2 + i * 1.7));
-          const raioLobulo = Math.max(3, raio * (0.13 + 0.035 * Math.sin(i * 2.3 + fase)));
-          mascaraCtx.beginPath();
-          mascaraCtx.arc(
-            cx + Math.cos(angulo) * distancia,
-            cy + Math.sin(angulo) * distancia,
-            raioLobulo,
-            0,
-            Math.PI * 2
-          );
-          mascaraCtx.fill();
-        }
-
-        ctx.strokeStyle = corBorda;
-        ctx.lineWidth = 2.5;
-        caminho(ctx);
-        ctx.stroke();
-      }
-
-      const urlMascara = 'url(' + mascara.toDataURL('image/png') + ')';
-      camada.style.webkitMaskImage = urlMascara;
-      camada.style.maskImage = urlMascara;
-      camada.style.visibility = 'visible';
-      sincronizarClone();
-      sincronizarOverlaysEstaveis();
-    };
-    // setInterval + performance.now(): funciona mesmo com as animações
-    // do celular desligadas, sem depender de transição CSS.
-    const esperaInicial = 200;
-    const duracaoTinta = 1100;
-    const inicio = performance.now();
-    const timer = setInterval(() => {
-      const decorrido = performance.now() - inicio;
-      if (decorrido < esperaInicial) return;
-      const progresso = Math.min(1, (decorrido - esperaInicial) / duracaoTinta);
-      desenharTinta(progresso);
-      if (progresso >= 1) {
-        clearInterval(timer);
-        // Tema final com transições desligadas e pintura forçada
-        // antes de tirar as cópias: o botão real já nasce na cor
-        // final, sem voltar para a cor antiga nem piscar.
-        aplicarTema();
-        void document.body.offsetHeight;
-        limparCamadas();
-      }
-    }, 16);
+    });
+    themeToggle.blur();
   };
 
   if (themeToggle) {
@@ -510,12 +161,12 @@ document.addEventListener('DOMContentLoaded', () => {
       themeToggle.blur();
       if (window.getSelection) window.getSelection().removeAllRanges();
     }, { passive: true });
-    themeToggle.addEventListener('click', trocarTemaComTinta);
+    themeToggle.addEventListener('click', trocarTema);
     // Div com role=button: Enter/Espaço pelo teclado também trocam.
     themeToggle.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        trocarTemaComTinta();
+        trocarTema();
       }
     });
   }
