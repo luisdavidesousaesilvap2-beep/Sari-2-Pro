@@ -139,30 +139,101 @@ document.addEventListener('DOMContentLoaded', () => {
       themeToggle.disabled = false;
     };
 
-    const canvas = document.createElement('canvas');
-    canvas.className = 'theme-ink-canvas';
-    canvas.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(canvas);
-    const ctx = canvas.getContext('2d');
-    if (!ctx) {
-      canvas.remove();
+    const largura = window.innerWidth;
+    const altura = window.innerHeight;
+
+    // Camada clonada já no tema novo, mascarada pela forma da tinta:
+    // dentro da mancha aparecem as informações no tema novo e fora dela
+    // continua o tema antigo, sem tela vazia no meio da troca.
+    let camada = null;
+    let canvas = null;
+    let mascara = null;
+    let mascaraCtx = null;
+    let ctx = null;
+    let sincronizarClone = () => {};
+    const limparCamadas = () => {
+      if (camada) camada.remove();
+      if (canvas) canvas.remove();
+    };
+    try {
+      const clone = document.body.cloneNode(true);
+      clone.classList.add('theme-ink-clone');
+      clone.classList.toggle('dark', indoParaEscuro);
+      clone.removeAttribute('id');
+      clone.setAttribute('aria-hidden', 'true');
+      clone.inert = true;
+
+      // Copia valores/rolagens atuais e alinha elementos fixos
+      // (modais/toasts) com a posição da tela.
+      const originais = [document.body, ...document.body.querySelectorAll('*')];
+      const clonados = [clone, ...clone.querySelectorAll('*')];
+      originais.forEach((el, i) => {
+        const copia = clonados[i];
+        if (!copia) return;
+        if (el.scrollTop) copia.scrollTop = el.scrollTop;
+        if (el.scrollLeft) copia.scrollLeft = el.scrollLeft;
+        if ('value' in el && 'value' in copia) copia.value = el.value;
+        if ('checked' in el && 'checked' in copia) copia.checked = el.checked;
+        if ('selectedIndex' in el && 'selectedIndex' in copia) copia.selectedIndex = el.selectedIndex;
+        if (el !== document.body && window.getComputedStyle(el).position === 'fixed') {
+          copia.style.translate = window.scrollX + 'px ' + window.scrollY + 'px';
+        }
+      });
+      clone.querySelectorAll('script').forEach((el) => el.remove());
+      clone.querySelectorAll('*').forEach((el) => {
+        if (el.id) {
+          el.classList.add('clone-id-' + el.id);
+          el.removeAttribute('id');
+        }
+        el.removeAttribute('for');
+        el.removeAttribute('tabindex');
+        if (el.isContentEditable) el.contentEditable = 'false';
+      });
+      clone.style.width = document.body.getBoundingClientRect().width + 'px';
+      clone.style.minHeight = document.documentElement.scrollHeight + 'px';
+      clone.style.backgroundAttachment = 'fixed';
+      sincronizarClone = () => {
+        clone.style.transform = 'translate(' + (-window.scrollX) + 'px, ' + (-window.scrollY) + 'px)';
+      };
+      sincronizarClone();
+
+      camada = document.createElement('div');
+      camada.className = 'theme-ink-layer';
+      camada.setAttribute('aria-hidden', 'true');
+      camada.style.visibility = 'hidden';
+      camada.appendChild(clone);
+      // Fora do body real: assim o clone claro não herda as regras
+      // body.dark do tema antigo ao voltar para o claro.
+      document.documentElement.appendChild(camada);
+
+      mascara = document.createElement('canvas');
+      mascara.width = largura;
+      mascara.height = altura;
+      mascaraCtx = mascara.getContext('2d');
+
+      canvas = document.createElement('canvas');
+      canvas.className = 'theme-ink-canvas';
+      canvas.setAttribute('aria-hidden', 'true');
+      document.documentElement.appendChild(canvas);
+      ctx = canvas.getContext('2d');
+      if (!mascaraCtx || !ctx) throw new Error('canvas indisponível');
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(largura * dpr);
+      canvas.height = Math.round(altura * dpr);
+      canvas.style.width = largura + 'px';
+      canvas.style.height = altura + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    } catch (erro) {
+      limparCamadas();
       aplicarTema();
       return;
     }
 
-    const largura = window.innerWidth;
-    const altura = window.innerHeight;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(largura * dpr);
-    canvas.height = Math.round(altura * dpr);
-    canvas.style.width = largura + 'px';
-    canvas.style.height = altura + 'px';
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
     const rect = themeToggle.getBoundingClientRect();
     const cx = rect.left + rect.width / 2;
     const cy = rect.top + rect.height / 2;
-    const corTinta = indoParaEscuro ? '#0b1f16' : '#e8f6ec';
+    const corBorda = indoParaEscuro ? 'rgba(6, 61, 40, 0.55)' : 'rgba(255, 255, 255, 0.75)';
     const corPontinhos = indoParaEscuro ? '#063d28' : '#dff3e6';
     const distanciaMaxima = Math.max(
       Math.hypot(cx, cy),
@@ -185,58 +256,81 @@ document.addEventListener('DOMContentLoaded', () => {
     }));
 
     const desenharTinta = (progresso) => {
+      mascaraCtx.clearRect(0, 0, largura, altura);
       ctx.clearRect(0, 0, largura, altura);
 
-      // 1) Pontinhos aparecem antes da mancha.
+      // 1) Pontinhos aparecem antes da mancha: na máscara eles já
+      // revelam pedacinhos do tema novo; por cima, o pontinho da tinta.
+      mascaraCtx.fillStyle = '#ffffff';
       ctx.fillStyle = corPontinhos;
       pontinhos.forEach((ponto) => {
         if (progresso < ponto.nasce) return;
         const crescimento = Math.min(1, (progresso - ponto.nasce) / 0.12);
+        const r = ponto.r * crescimento;
+        mascaraCtx.beginPath();
+        mascaraCtx.arc(ponto.x, ponto.y, r, 0, Math.PI * 2);
+        mascaraCtx.fill();
         ctx.beginPath();
-        ctx.arc(ponto.x, ponto.y, ponto.r * crescimento, 0, Math.PI * 2);
+        ctx.arc(ponto.x, ponto.y, r, 0, Math.PI * 2);
         ctx.fill();
       });
 
       // 2) A manchinha nasce no botão e derrama com borda ondulada.
-      if (progresso <= 0.16) return;
-      const p = Math.min(1, (progresso - 0.16) / 0.84);
-      const suave = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-      const raio = Math.max(2, distanciaMaxima * 1.18 * suave);
-      const fase = progresso * 7;
+      // A máscara recorta o clone no tema novo nessa forma; o canvas
+      // por cima desenha só a borda, sem esconder as informações.
+      if (progresso > 0.16) {
+        const p = Math.min(1, (progresso - 0.16) / 0.84);
+        const suave = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+        const raio = Math.max(2, distanciaMaxima * 1.18 * suave);
+        const fase = progresso * 7;
+        const caminho = (contexto) => {
+          contexto.beginPath();
+          for (let i = 0; i <= 96; i++) {
+            const angulo = (i / 96) * Math.PI * 2;
+            const ondulacao = 1
+              + 0.15 * Math.sin(angulo * 5 + fase)
+              + 0.10 * Math.sin(angulo * 9 - fase * 1.35)
+              + 0.055 * Math.sin(angulo * 14 + fase * 0.7);
+            const x = cx + Math.cos(angulo) * raio * ondulacao;
+            const y = cy + Math.sin(angulo) * raio * ondulacao;
+            if (i === 0) contexto.moveTo(x, y);
+            else contexto.lineTo(x, y);
+          }
+          contexto.closePath();
+        };
 
-      ctx.fillStyle = corTinta;
-      ctx.beginPath();
-      for (let i = 0; i <= 96; i++) {
-        const angulo = (i / 96) * Math.PI * 2;
-        const ondulacao = 1
-          + 0.15 * Math.sin(angulo * 5 + fase)
-          + 0.10 * Math.sin(angulo * 9 - fase * 1.35)
-          + 0.055 * Math.sin(angulo * 14 + fase * 0.7);
-        const x = cx + Math.cos(angulo) * raio * ondulacao;
-        const y = cy + Math.sin(angulo) * raio * ondulacao;
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.closePath();
-      ctx.fill();
+        mascaraCtx.fillStyle = '#ffffff';
+        caminho(mascaraCtx);
+        mascaraCtx.fill();
 
-      // Lóbulos na borda, para parecer tinta e não um círculo certinho.
-      for (let i = 0; i < 14; i++) {
-        const angulo = (i / 14) * Math.PI * 2 + Math.sin(fase + i) * 0.08;
-        const distancia = raio * (0.88 + 0.08 * Math.sin(fase * 1.2 + i * 1.7));
-        const raioLobulo = Math.max(3, raio * (0.13 + 0.035 * Math.sin(i * 2.3 + fase)));
-        ctx.beginPath();
-        ctx.arc(
-          cx + Math.cos(angulo) * distancia,
-          cy + Math.sin(angulo) * distancia,
-          raioLobulo,
-          0,
-          Math.PI * 2
-        );
-        ctx.fill();
+        // Lóbulos na borda, para parecer tinta e não um círculo certinho.
+        for (let i = 0; i < 14; i++) {
+          const angulo = (i / 14) * Math.PI * 2 + Math.sin(fase + i) * 0.08;
+          const distancia = raio * (0.88 + 0.08 * Math.sin(fase * 1.2 + i * 1.7));
+          const raioLobulo = Math.max(3, raio * (0.13 + 0.035 * Math.sin(i * 2.3 + fase)));
+          mascaraCtx.beginPath();
+          mascaraCtx.arc(
+            cx + Math.cos(angulo) * distancia,
+            cy + Math.sin(angulo) * distancia,
+            raioLobulo,
+            0,
+            Math.PI * 2
+          );
+          mascaraCtx.fill();
+        }
+
+        ctx.strokeStyle = corBorda;
+        ctx.lineWidth = 2.5;
+        caminho(ctx);
+        ctx.stroke();
       }
+
+      const urlMascara = 'url(' + mascara.toDataURL('image/png') + ')';
+      camada.style.webkitMaskImage = urlMascara;
+      camada.style.maskImage = urlMascara;
+      camada.style.visibility = 'visible';
+      sincronizarClone();
     };
-
     // setInterval + performance.now(): funciona mesmo com as animações
     // do celular desligadas, sem depender de transição CSS.
     const esperaIcone = 200;
@@ -250,7 +344,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (progresso >= 1) {
         clearInterval(timer);
         aplicarTema();
-        canvas.remove();
+        limparCamadas();
       }
     }, 16);
   };

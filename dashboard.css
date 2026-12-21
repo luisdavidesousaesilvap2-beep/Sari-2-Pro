@@ -551,7 +551,38 @@ body.dashboard-body {
 .theme-btn:hover { color: #fbbf24; }
 .theme-btn:disabled { cursor: wait; opacity: 0.85; }
 
-/* Canvas da tinta ao trocar claro/escuro: cobre a tela, mas não bloqueia toques. */
+/* Tinta ao trocar claro/escuro: a camada clonada já está no tema novo e
+   só aparece dentro da forma da tinta (máscara gerada em canvas). Fora da
+   mancha continua o tema antigo; nada de tela vazia no meio. */
+.theme-ink-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+}
+.theme-ink-clone {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 0;
+  pointer-events: none;
+}
+.theme-ink-clone *, .theme-ink-clone *::before, .theme-ink-clone *::after {
+  transition: none !important;
+}
+/* O clone perde os IDs (para não duplicar); esta regra repõe o estilo
+   escuro do único campo que era estilizado por ID. */
+body.dark .clone-id-checkinMatricula {
+  background-color: #0b1f16;
+  border-color: #274637;
+  color: #e3f0e8;
+}
+/* Canvas só da borda/pontinhos da tinta, por cima da camada clonada. */
 .theme-ink-canvas {
   position: fixed;
   inset: 0;
