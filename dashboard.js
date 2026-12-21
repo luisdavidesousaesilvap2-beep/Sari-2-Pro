@@ -128,8 +128,14 @@ document.addEventListener('DOMContentLoaded', () => {
     themeToggle.disabled = true;
 
     const indoParaEscuro = !document.body.classList.contains('dark');
-    // Primeiro só o ícone muda; o fundo continua no tema antigo por ~200ms.
-    updateThemeIcon(indoParaEscuro);
+    // O ícone acompanha a tinta: continua o do tema antigo durante a
+    // animação e só vira o do tema novo perto do fim (em aplicarTema).
+    const iconeTemaAntigo = indoParaEscuro
+      ? '<i class="fa-solid fa-moon"></i>'
+      : '<i class="fa-solid fa-sun"></i>';
+    const iconeTemaNovo = indoParaEscuro
+      ? '<i class="fa-solid fa-sun"></i>'
+      : '<i class="fa-solid fa-moon"></i>';
 
     const aplicarTema = () => {
       document.body.classList.toggle('dark', indoParaEscuro);
@@ -150,6 +156,8 @@ document.addEventListener('DOMContentLoaded', () => {
     let mascara = null;
     let mascaraCtx = null;
     let ctx = null;
+    let cloneThemeButton = null;
+    let iconeCloneTrocado = false;
     let sincronizarClone = () => {};
     const limparCamadas = () => {
       if (camada) camada.remove();
@@ -180,6 +188,11 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       });
       clone.querySelectorAll('script').forEach((el) => el.remove());
+      // Toasts, modais e confirmações não entram no clone: são camadas
+      // interativas e duplicadas elas viram fantasma/sobreposição.
+      clone.querySelectorAll(
+        '.sari-toast-box, .modal-overlay, .sari-confirmar-overlay'
+      ).forEach((el) => el.remove());
       clone.querySelectorAll('*').forEach((el) => {
         if (el.id) {
           el.classList.add('clone-id-' + el.id);
@@ -187,9 +200,19 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         el.removeAttribute('for');
         el.removeAttribute('tabindex');
+        el.removeAttribute('autofocus');
         if (el.isContentEditable) el.contentEditable = 'false';
       });
-      clone.style.width = document.body.getBoundingClientRect().width + 'px';
+      // Ícone do clone também fica no tema antigo até perto do fim;
+      // sem o estado desabilitado, para não aparecer lavado.
+      cloneThemeButton = clone.querySelector('.clone-id-themeToggle');
+      if (cloneThemeButton) {
+        cloneThemeButton.innerHTML = iconeTemaAntigo;
+        cloneThemeButton.disabled = false;
+        cloneThemeButton.removeAttribute('aria-pressed');
+      }
+      if (window.getSelection) window.getSelection().removeAllRanges();
+      clone.style.width = largura + 'px';
       clone.style.minHeight = document.documentElement.scrollHeight + 'px';
       clone.style.backgroundAttachment = 'fixed';
       sincronizarClone = () => {
@@ -256,6 +279,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }));
 
     const desenharTinta = (progresso) => {
+      // Só perto do fim, com a mancha já cobrindo o botão, o ícone
+      // vira o do tema novo — nunca logo no clique.
+      if (!iconeCloneTrocado && progresso >= 0.92 && cloneThemeButton) {
+        cloneThemeButton.innerHTML = iconeTemaNovo;
+        iconeCloneTrocado = true;
+      }
       mascaraCtx.clearRect(0, 0, largura, altura);
       ctx.clearRect(0, 0, largura, altura);
 
@@ -333,13 +362,13 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     // setInterval + performance.now(): funciona mesmo com as animações
     // do celular desligadas, sem depender de transição CSS.
-    const esperaIcone = 200;
+    const esperaInicial = 200;
     const duracaoTinta = 1100;
     const inicio = performance.now();
     const timer = setInterval(() => {
       const decorrido = performance.now() - inicio;
-      if (decorrido < esperaIcone) return;
-      const progresso = Math.min(1, (decorrido - esperaIcone) / duracaoTinta);
+      if (decorrido < esperaInicial) return;
+      const progresso = Math.min(1, (decorrido - esperaInicial) / duracaoTinta);
       desenharTinta(progresso);
       if (progresso >= 1) {
         clearInterval(timer);

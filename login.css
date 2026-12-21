@@ -475,6 +475,14 @@ body.login-body {
   body.login-body {
     align-items: flex-start;
     overflow-x: clip;
+    /* Brilhos também na direita e embaixo, para essas bordas não
+       ficarem vazias/escuras demais no celular. */
+    background-image:
+      radial-gradient(ellipse 430px 360px at 8% 6%, rgba(47, 191, 113, 0.28), transparent 65%),
+      radial-gradient(ellipse 380px 520px at 108% 42%, rgba(47, 191, 113, 0.20), transparent 68%),
+      radial-gradient(ellipse 520px 340px at 82% 104%, rgba(10, 122, 68, 0.42), transparent 68%),
+      radial-gradient(ellipse 360px 260px at 12% 98%, rgba(185, 232, 204, 0.10), transparent 70%),
+      linear-gradient(160deg, #07452e 0%, #063d28 45%, #042a1b 100%);
   }
   .login-wrapper {
     flex-direction: column;
@@ -504,19 +512,21 @@ body.login-body {
      No PC nada muda. */
   /* body.login-body + !important: o CSS do Font Awesome carrega depois
      e vencia a regra antiga, deixando os ícones de fundo no celular. */
-  body.login-body .shape-large, body.login-body .ring-medium,
-  body.login-body .ring-small, body.login-body .shape-diamond,
-  body.login-body .dot-2, body.login-body .dot-4,
+  body.login-body .shape-large, body.login-body .ring-small,
+  body.login-body .shape-diamond,
   body.login-body .bg-icon-bowl, body.login-body .bg-icon-mug { display: none !important; }
   body.login-body .top-pattern {
     display: block !important;
-    width: 190px; height: 190px;
-    opacity: 0.55;
+    width: 230px; height: 230px;
+    opacity: 0.6;
   }
   body.login-body .bottom-pattern {
+    position: fixed;
     display: block !important;
-    width: 180px; height: 180px;
-    opacity: 0.45;
+    width: 100%; height: 240px;
+    opacity: 0.5;
+    -webkit-mask-image: radial-gradient(ellipse at 78% 108%, #000 25%, transparent 72%);
+    mask-image: radial-gradient(ellipse at 78% 108%, #000 25%, transparent 72%);
   }
   body.login-body .ring-large {
     display: block !important;
@@ -524,19 +534,37 @@ body.login-body {
     top: -125px; left: -115px;
     opacity: 0.7;
   }
-  body.login-body .shape-small {
+  /* Anel inteiro dentro da tela, no canto inferior direito. */
+  body.login-body .ring-medium {
+    position: fixed;
     display: block !important;
-    width: 86px; height: 86px;
-    bottom: 5%; right: -26px;
-    opacity: 0.6;
+    width: 148px; height: 148px;
+    bottom: 18px; right: 14px; left: auto;
+    opacity: 0.55;
+    animation: none;
+  }
+  /* Forma inteira dentro da tela, sem corte na lateral direita. */
+  body.login-body .shape-small {
+    position: fixed;
+    display: block !important;
+    width: 64px; height: 64px;
+    top: 62%; bottom: auto; right: 10px;
+    opacity: 0.5;
+    animation: none;
   }
   body.login-body .dot-1 { display: block !important; top: 15%; left: 8%; }
+  body.login-body .dot-2 { position: fixed; display: block !important; top: 39%; right: 7%; }
   body.login-body .dot-3 { display: block !important; bottom: 12%; left: 7%; }
+  body.login-body .dot-4 { position: fixed; display: block !important; bottom: 6%; right: 24%; }
+  /* Talheres inteiros e discretos no canto inferior direito,
+     sem vazar/cortar na borda. */
   body.login-body .bg-icon-utensils {
+    position: fixed;
     display: block !important;
-    font-size: 104px;
-    bottom: -22px; right: -16px;
-    opacity: 0.65;
+    font-size: 72px;
+    bottom: 26px; right: 30px;
+    opacity: 0.55;
+    animation: none;
   }
   .login-panel::before { inset: -20px -12px; filter: blur(16px); }
   .login-panel::after { bottom: -20px; height: 30px; }
