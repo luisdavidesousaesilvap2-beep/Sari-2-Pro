@@ -1,0 +1,127 @@
+/* SARI 2 PRO — TESTE REVERSÍVEL de vidro estilo Apple.
+   Escopo fechado: somente avisos (toasts) e janelinhas (modais e
+   confirmações). Para tirar o teste, basta remover vidro.css/vidro.js
+   das páginas; nenhum outro arquivo visual depende dele.
+   Versão aprovada anterior preservada no commit
+   e3c284ab0e63066571a566c9b0b2ba6eaa2489b9. */
+
+/* Fundo atrás da janelinha: escurece só um pouco, para o conteúdo
+   continuar visível e refratar nas bordas do vidro. */
+body:not(.theme-ink-clone) .modal-overlay,
+body:not(.theme-ink-clone) .sari-confirmar-overlay {
+  background: rgba(4, 42, 27, 0.42);
+  -webkit-backdrop-filter: blur(2px) saturate(125%);
+  backdrop-filter: blur(2px) saturate(125%);
+}
+
+/* Superfície de vidro compartilhada. O vidro.js troca o blur simples
+   por refração SVG nas bordas onde o navegador suporta; sem suporte,
+   este blur + saturação é o fallback. */
+body:not(.theme-ink-clone) .sari-toast,
+body:not(.theme-ink-clone) .modal-overlay > .checkin-card,
+body:not(.theme-ink-clone) .modal-overlay > .modal-card,
+body:not(.theme-ink-clone) .sari-confirmar-card {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid rgba(255, 255, 255, 0.58);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.82),
+    inset 1px 0 0 rgba(255, 255, 255, 0.34),
+    inset -1px 0 0 rgba(255, 255, 255, 0.20),
+    inset 0 -1px 0 rgba(6, 61, 40, 0.16),
+    0 24px 55px -18px rgba(4, 42, 27, 0.55),
+    0 8px 22px rgba(4, 42, 27, 0.22);
+  -webkit-backdrop-filter: blur(14px) saturate(165%) brightness(1.05);
+  backdrop-filter: blur(14px) saturate(165%) brightness(1.05);
+}
+
+/* Brilho especular no topo, sem cobrir texto nem bloquear toque. */
+body:not(.theme-ink-clone) .sari-toast::before,
+body:not(.theme-ink-clone) .modal-overlay > .checkin-card::before,
+body:not(.theme-ink-clone) .modal-overlay > .modal-card::before,
+body:not(.theme-ink-clone) .sari-confirmar-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 90% 42% at 18% -8%, rgba(255, 255, 255, 0.52), transparent 58%),
+    linear-gradient(115deg, rgba(255, 255, 255, 0.28), transparent 34%, transparent 72%, rgba(255, 255, 255, 0.14));
+}
+
+/* Conteúdo sempre acima do brilho e nítido. */
+body:not(.theme-ink-clone) .sari-toast > *,
+body:not(.theme-ink-clone) .modal-overlay > .checkin-card > *,
+body:not(.theme-ink-clone) .modal-overlay > .modal-card > *,
+body:not(.theme-ink-clone) .sari-confirmar-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Janelinhas claras: vidro branco-esverdeado translúcido. */
+body:not(.theme-ink-clone) .modal-overlay > .checkin-card,
+body:not(.theme-ink-clone) .modal-overlay > .modal-card,
+body:not(.theme-ink-clone) .sari-confirmar-card {
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.80), rgba(238, 249, 242, 0.66) 48%, rgba(214, 240, 224, 0.58));
+  color: #10231a;
+}
+
+/* Janelinhas no tema escuro: vidro verde profundo, texto claro. */
+body.dark:not(.theme-ink-clone) .modal-overlay > .checkin-card,
+body.dark:not(.theme-ink-clone) .sari-confirmar-card {
+  background:
+    linear-gradient(145deg, rgba(31, 74, 54, 0.78), rgba(16, 46, 33, 0.70) 52%, rgba(8, 32, 22, 0.76));
+  border-color: rgba(185, 232, 204, 0.42);
+  color: #eef9f2;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    inset 1px 0 0 rgba(255, 255, 255, 0.18),
+    inset -1px 0 0 rgba(255, 255, 255, 0.10),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.28),
+    0 24px 55px -18px rgba(0, 0, 0, 0.72),
+    0 8px 22px rgba(0, 0, 0, 0.34);
+}
+
+/* Aviso: vidro verde translúcido, mantendo sucesso/erro/aviso pelo ícone. */
+body:not(.theme-ink-clone) .sari-toast {
+  background:
+    linear-gradient(135deg, rgba(10, 92, 58, 0.68), rgba(6, 61, 40, 0.62) 58%, rgba(4, 42, 27, 0.72));
+  border-color: rgba(210, 245, 224, 0.52);
+  color: #ffffff;
+  text-shadow: 0 1px 8px rgba(4, 42, 27, 0.35);
+}
+body:not(.theme-ink-clone) .sari-toast.erro { border-color: rgba(254, 202, 202, 0.72); }
+body:not(.theme-ink-clone) .sari-toast.aviso { border-color: rgba(253, 224, 71, 0.68); }
+
+/* Campos dentro das janelinhas ficam quase opacos para digitar sem
+   o fundo atrapalhar; botões e cartão interno não mudam. */
+body:not(.theme-ink-clone) .modal-overlay input,
+body:not(.theme-ink-clone) .modal-overlay select,
+body:not(.theme-ink-clone) .modal-overlay textarea {
+  background-color: rgba(255, 255, 255, 0.90) !important;
+}
+body.dark:not(.theme-ink-clone) .modal-overlay input,
+body.dark:not(.theme-ink-clone) .modal-overlay select,
+body.dark:not(.theme-ink-clone) .modal-overlay textarea {
+  background-color: rgba(8, 32, 22, 0.88) !important;
+  color: #eef9f2 !important;
+}
+
+/* Sem suporte a backdrop-filter: volta para fundo bem legível. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  body:not(.theme-ink-clone) .modal-overlay > .checkin-card,
+  body:not(.theme-ink-clone) .modal-overlay > .modal-card,
+  body:not(.theme-ink-clone) .sari-confirmar-card {
+    background: rgba(248, 253, 250, 0.97);
+  }
+  body.dark:not(.theme-ink-clone) .modal-overlay > .checkin-card,
+  body.dark:not(.theme-ink-clone) .sari-confirmar-card {
+    background: rgba(16, 46, 33, 0.97);
+  }
+  body:not(.theme-ink-clone) .sari-toast {
+    background: rgba(6, 61, 40, 0.96);
+  }
+}
