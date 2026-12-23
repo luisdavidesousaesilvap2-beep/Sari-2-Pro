@@ -706,3 +706,222 @@ body.login-body {
   cursor: pointer;
 }
 .btn-instalar:hover { background: rgba(10, 122, 68, 0.08); }
+
+/* Recuperar Senha: vidro verde bem mais fechado só nesta caixa.
+   O fundo do login e as outras janelinhas não mudam. O cartão branco
+   atrás não pode atravessar nem apagar as letras. */
+#recoveryModal {
+  padding: 16px;
+}
+
+#recoveryModal .modal-card {
+  width: min(100%, 440px);
+  max-width: 440px;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  padding: 28px 28px 26px;
+  color: #ffffff;
+  background:
+    linear-gradient(160deg, rgba(7, 69, 46, 0.96) 0%, rgba(4, 42, 27, 0.97) 58%, rgba(3, 32, 20, 0.98) 100%);
+  border: 1px solid rgba(185, 232, 204, 0.42);
+  border-radius: 22px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgba(185, 232, 204, 0.10),
+    0 24px 54px -18px rgba(0, 0, 0, 0.62),
+    0 10px 24px rgba(2, 32, 20, 0.34);
+  -webkit-backdrop-filter: blur(18px) saturate(130%);
+  backdrop-filter: blur(18px) saturate(130%);
+  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.38);
+}
+
+/* Reflexo discreto de vidro, sem faixa branca lavando o texto. */
+#recoveryModal .modal-card::before {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.20), rgba(255, 255, 255, 0) 2px),
+    radial-gradient(ellipse 36% 18% at 8% 0%, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0) 72%);
+}
+
+#recoveryModal .modal-card::after {
+  background:
+    radial-gradient(circle at 94% 3%, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0) 13%);
+}
+
+#recoveryModal .modal-header {
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+#recoveryModal .modal-header h3 {
+  color: #ffffff;
+  font-size: 1.45rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+#recoveryModal .modal-close {
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(220, 248, 231, 0.30);
+  border-radius: 50%;
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+#recoveryModal .modal-close:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+#recoveryModal .modal-close:focus-visible,
+#recoveryModal .btn-primary:focus-visible,
+#recoveryModal .btn-google:focus-visible {
+  outline: 3px solid rgba(83, 224, 138, 0.75);
+  outline-offset: 3px;
+}
+
+#recoveryModal .modal-desc {
+  margin-bottom: 20px;
+  color: #f2fff7;
+  font-size: 0.90rem;
+  font-weight: 600;
+  line-height: 1.55;
+  text-wrap: balance;
+}
+
+#recoveryModal .modal-desc span {
+  display: block;
+}
+
+#recoveryModal .modal-desc span + span {
+  margin-top: 7px;
+}
+
+#recoveryModal .modal-desc strong {
+  color: #ffffff;
+  font-weight: 800;
+}
+
+#recoveryModal .input-group {
+  margin-bottom: 14px;
+}
+
+#recoveryModal .input-group label {
+  margin-bottom: 8px;
+  color: #f2fff7;
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+#recoveryModal .input-group input {
+  min-height: 48px;
+  padding: 13px 15px;
+  color: #ffffff !important;
+  background: rgba(2, 24, 15, 0.58) !important;
+  background-color: rgba(2, 24, 15, 0.58) !important;
+  border: 1px solid rgba(185, 232, 204, 0.46) !important;
+  border-radius: 12px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.10),
+    inset 0 2px 6px rgba(0, 0, 0, 0.24);
+  caret-color: #ffffff;
+  font-weight: 650;
+}
+
+#recoveryModal .input-group input::placeholder {
+  color: rgba(255, 255, 255, 0.76);
+  font-weight: 600;
+  opacity: 1;
+}
+
+#recoveryModal .input-group input:focus {
+  background: rgba(2, 24, 15, 0.72) !important;
+  background-color: rgba(2, 24, 15, 0.72) !important;
+  border-color: #53e08a !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 0 0 4px rgba(83, 224, 138, 0.20);
+}
+
+/* Preenchimento automático do navegador sem virar faixa branca. */
+#recoveryModal .input-group input:-webkit-autofill,
+#recoveryModal .input-group input:-webkit-autofill:hover,
+#recoveryModal .input-group input:-webkit-autofill:focus,
+#recoveryModal .input-group input:-webkit-autofill:active {
+  -webkit-text-fill-color: #ffffff;
+  caret-color: #ffffff;
+  -webkit-box-shadow: inset 0 0 0 1000px #062d1e;
+  box-shadow: inset 0 0 0 1000px #062d1e;
+  transition: background-color 9999s ease-in-out 0s;
+}
+
+#recoveryModal .btn-primary {
+  min-height: 48px;
+  margin-top: 2px;
+}
+
+#recoveryModal #recoveryCodeForm .input-group {
+  margin-top: 16px !important;
+}
+
+#recoveryModal #recoveryMessage {
+  margin-top: 14px !important;
+  margin-bottom: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 0.88rem;
+  font-weight: 750;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+#recoveryModal #recoveryMessage.info {
+  color: #063d28;
+  background: rgba(238, 249, 242, 0.97);
+  border-color: rgba(167, 243, 208, 0.90);
+}
+
+#recoveryModal #recoveryMessage.sucesso {
+  color: #03543f;
+  background: rgba(209, 250, 229, 0.97);
+  border-color: rgba(110, 231, 183, 0.90);
+}
+
+#recoveryModal #recoveryMessage.erro {
+  color: #991b1b;
+  background: rgba(254, 242, 242, 0.97);
+  border-color: rgba(254, 202, 202, 0.95);
+}
+
+#recoveryModal #recoveryNoAccountActions {
+  margin-top: 14px !important;
+}
+
+@media (max-width: 520px) {
+  #recoveryModal {
+    padding: 14px;
+  }
+
+  #recoveryModal .modal-card {
+    padding: 24px 22px 22px;
+    border-radius: 20px;
+  }
+
+  #recoveryModal .modal-header h3 {
+    font-size: 1.32rem;
+  }
+
+  #recoveryModal .modal-desc {
+    font-size: 0.88rem;
+    line-height: 1.52;
+  }
+}

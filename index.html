@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="login.css?v=20261221-fonte-sora">
+  <link rel="stylesheet" href="login.css?v=20261222-recuperar-fechada">
   <style>
     /* Pulso da bolinha embutido na página: anima mesmo se o login.css
        vier de cache antigo ou o aparelho estiver com animações reduzidas. */
@@ -149,9 +149,13 @@
     <div class="modal-card">
       <div class="modal-header">
         <h3>Recuperar Senha</h3>
-        <button type="button" class="modal-close" id="closeModalBtn">&times;</button>
+        <button type="button" class="modal-close" id="closeModalBtn" aria-label="Fechar recuperação de senha">&times;</button>
       </div>
-      <p class="modal-desc">Informe seu e-mail institucional do IFPI. Enviamos um <strong>código temporário</strong> para esse e-mail: ele funciona como uma senha provisória. Ao entrar com ele, você será <strong>obrigado a criar uma senha nova</strong> antes de usar o site. Se preferir, também pode abrir o link recebido no e-mail — vale a mesma regra.</p>
+      <p class="modal-desc">
+        <span>Informe seu e-mail institucional do IFPI.</span>
+        <span>Enviamos um <strong>código temporário</strong> para esse e-mail: ele funciona como uma senha provisória.</span>
+        <span>Ao entrar com ele, você será <strong>obrigado a criar uma senha nova</strong> antes de usar o site. Se preferir, também pode abrir o link recebido no e-mail — vale a mesma regra.</span>
+      </p>
       <form id="recoveryForm">
         <div class="input-group">
           <label for="recoveryEmail">E-mail institucional:</label>
