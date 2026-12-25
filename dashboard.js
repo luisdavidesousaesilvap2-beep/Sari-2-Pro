@@ -905,75 +905,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // ===== PAINEL ADM: EXPORTAR CSV E DESFAZER VALIDAÇÃO =====
-  const celulaCSV = (valor) => '"' + String(valor ?? '').replace(/"/g, '""') + '"';
-  const baixarCSVHoje = (linhas, dataISO) => {
-    const cabecalho = ['Nome', 'Matrícula', 'Matrícula curta', 'Código', 'Status', 'Hora da entrada'];
-    const conteudo = [cabecalho, ...linhas]
-      .map((linha) => linha.map(celulaCSV).join(';')).join('\r\n');
-    // BOM UTF-8: o Excel abre os acentos certos.
-    const blob = new Blob(['\uFEFF' + conteudo], { type: 'text/csv;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'sari-2-pro-agendamentos-' + dataISO + '.csv';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  };
-
-  const exportCsvBtn = document.getElementById('exportCsvBtn');
-  if (exportCsvBtn) {
-    exportCsvBtn.addEventListener('click', async () => {
-      if (!user.isAdmin) return;
-      if (!window.sariDB) {
-        mostrarToast('Sem conexão com o banco de dados. Tente de novo.', 'erro');
-        return;
-      }
-      exportCsvBtn.disabled = true;
-      const rotulo = exportCsvBtn.innerHTML;
-      exportCsvBtn.textContent = 'Gerando CSV...';
-      try {
-        const hojeISO = agoraFortaleza().dataISO;
-        const { data, error } = await window.sariDB.from('agendamentos')
-          .select('id, matricula, quitado, hora_entrada')
-          .eq('data', hojeISO)
-          .order('matricula');
-        if (error) throw error;
-        const matriculas = [...new Set((data || []).map((a) => a.matricula))];
-        const perfisPorMatricula = {};
-        if (matriculas.length) {
-          const { data: perfis } = await window.sariDB.from('perfis')
-            .select('matricula, nome, login').in('matricula', matriculas);
-          (perfis || []).forEach((p) => { perfisPorMatricula[p.matricula] = p; });
-        }
-        const linhas = (data || []).map((a) => {
-          const perfil = perfisPorMatricula[a.matricula] || {};
-          return [
-            perfil.nome || 'Aluno IFPI',
-            a.matricula || '',
-            String(perfil.login || '').toUpperCase(),
-            codigoDaReserva(a.id),
-            a.quitado ? 'Entregue' : 'Pendente',
-            a.hora_entrada
-              ? new Date(a.hora_entrada).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
-              : ''
-          ];
-        });
-        baixarCSVHoje(linhas, hojeISO);
-        mostrarToast(linhas.length
-          ? 'CSV de hoje baixado com ' + linhas.length + ' agendamento(s).'
-          : 'CSV baixado. Ainda não há agendamento para hoje.', 'sucesso');
-      } catch (e) {
-        mostrarToast('Não foi possível gerar o CSV agora. Tente de novo.', 'erro');
-      } finally {
-        exportCsvBtn.disabled = false;
-        exportCsvBtn.innerHTML = rotulo;
-      }
-    });
-  }
-
+  // ===== PAINEL ADM: DESFAZER VALIDAÇÃO =====
   // Desfaz uma validação feita por engano. Só no fluxo admin/portaria:
   // volta quitado=false e limpa a hora, somente se ainda estiver quitado.
   const desfazerValidacao = async (reservaId, rotulo) => {
