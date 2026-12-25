@@ -1290,28 +1290,22 @@ document.addEventListener('DOMContentLoaded', () => {
         checkinMatricula.value = '';
         checkinMatricula.focus();
       };
-      const mostrarNegado = (titulo, texto) => {
+      // Resultado da portaria: só o aviso (NEGADO / JÁ VALIDADO /
+      // NÃO VALIDADO), sem texto explicativo embaixo (pedido do Davi).
+      const mostrarNegado = (titulo) => {
         const tituloEl = boxDenied.querySelector('h2');
-        const textoEl = boxDenied.querySelector('p');
         if (tituloEl) tituloEl.textContent = titulo;
-        if (textoEl) {
-          textoEl.textContent = texto;
-          textoEl.style.display = texto ? '' : 'none';
-        }
         boxDenied.style.display = 'block';
         limparCampo();
       };
-      const mostrarNaoValidado = () => mostrarNegado(
-        'NÃO VALIDADO',
-        'Sem conexão, não validado. Confira a internet e tente de novo.'
-      );
+      const mostrarNaoValidado = () => mostrarNegado('NÃO VALIDADO');
 
       // Na portaria só passa matrícula curta ou código da reserva.
       // A matrícula completa continua valendo no login, mas não valida aqui.
       const ehMatriculaCurta = /^\d{4}(INF|ADM|AMB)\d{2}$/.test(val);
       const ehCodigoReserva = /^SARI-[0-9A-F]{8}$/.test(val);
       if (!ehMatriculaCurta && !ehCodigoReserva) {
-        mostrarNegado('NEGADO', 'Use a matrícula curta ou o código da reserva.');
+        mostrarNegado('NEGADO');
         return;
       }
 
@@ -1351,11 +1345,11 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       if (!reserva) {
-        mostrarNegado('NEGADO', 'Sem agendamento prévio no SARI 2 PRO. Dirija-se ao final da fila.');
+        mostrarNegado('NEGADO');
         return;
       }
       if (reserva.quitado) {
-        mostrarNegado('JÁ VALIDADO', '');
+        mostrarNegado('JÁ VALIDADO');
         mostrarBotaoDesfazer(reserva.id, codigoDaReserva(reserva.id));
         return;
       }
@@ -1373,14 +1367,12 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
       if (!baixada) {
-        mostrarNegado('JÁ VALIDADO', 'Esta reserva já foi validada. Não é possível validar de novo.');
+        mostrarNegado('JÁ VALIDADO');
         return;
       }
 
       const tituloAprovado = boxApproved.querySelector('h2');
-      const textoAprovado = boxApproved.querySelector('p');
       if (tituloAprovado) tituloAprovado.textContent = 'APROVADO';
-      if (textoAprovado) textoAprovado.textContent = 'Agendamento confirmado! Acesso liberado para a refeição.';
       boxApproved.style.display = 'block';
       mostrarBotaoDesfazer(reserva.id, codigoDaReserva(reserva.id));
 

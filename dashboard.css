@@ -1360,3 +1360,60 @@ body.dark #passwordModal .password-eyebrow {
   background: rgba(185,232,204,.10);
   border-color: rgba(185,232,204,.18);
 }
+
+/* ===== PORTARIA: fundo sólido (pedido do Davi, 2026-12-24) =====
+   Só o modal da portaria sai do vidro transparente: fundo fechado e
+   bem legível no claro e no escuro. Os outros modais/toasts aprovados
+   continuam com o vidro de vidro.css, sem mudança. */
+body:not(.theme-ink-clone) #checkinModal {
+  background: rgba(3, 32, 20, 0.55);
+}
+body:not(.theme-ink-clone) #checkinModal > .portaria-card {
+  background: #f4faf6;
+  background-color: #f4faf6;
+  border: 1px solid #c9d8cf;
+  box-shadow: 0 18px 44px -14px rgba(3, 32, 20, 0.45);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  color: #0b2d1d;
+  font-weight: 400;
+  text-shadow: none;
+}
+body:not(.theme-ink-clone) #checkinModal > .portaria-card::before,
+body:not(.theme-ink-clone) #checkinModal > .portaria-card::after {
+  content: none;
+  background: none;
+}
+body:not(.theme-ink-clone) #checkinModal .modal-header h3 { color: #063d28; }
+body:not(.theme-ink-clone) #checkinModal .modal-close { color: #5f7267; }
+body:not(.theme-ink-clone) #checkinModal .modal-desc { color: #41584b; font-weight: 400; }
+body:not(.theme-ink-clone) #checkinModal .input-group label { color: #2f463a; }
+body:not(.theme-ink-clone) #checkinModal #checkinMatricula {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  border-color: #9db8a9 !important;
+  color: #0b2d1d !important;
+  caret-color: #0b2d1d;
+  box-shadow: none;
+}
+body.dark:not(.theme-ink-clone) #checkinModal > .portaria-card {
+  background: #10281c;
+  background-color: #10281c;
+  border-color: #274637;
+  box-shadow: 0 18px 44px -14px rgba(0, 0, 0, 0.65);
+  color: #e3f0e8;
+  text-shadow: none;
+}
+body.dark:not(.theme-ink-clone) #checkinModal .modal-header h3 { color: #f2f8f4; }
+body.dark:not(.theme-ink-clone) #checkinModal .modal-close { color: #9db8a9; }
+body.dark:not(.theme-ink-clone) #checkinModal .modal-desc { color: #b9d2c2; }
+body.dark:not(.theme-ink-clone) #checkinModal .input-group label { color: #c4d8cb; }
+body.dark:not(.theme-ink-clone) #checkinModal #checkinMatricula {
+  background: #0b1f16 !important;
+  background-color: #0b1f16 !important;
+  border-color: #3c6650 !important;
+  color: #f2fff7 !important;
+  caret-color: #f2fff7;
+}
+/* Resultado da portaria: só o aviso, sem texto embaixo. */
+#checkinModal .status-box h2 { margin-bottom: 0; }

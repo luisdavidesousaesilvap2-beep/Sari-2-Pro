@@ -337,7 +337,7 @@
   </main>
   <!-- MODAL DA PORTARIA / CHECAGEM DE MATRÍCULA -->
   <div class="modal-overlay" id="checkinModal">
-    <div class="modal-card checkin-card">
+    <div class="modal-card checkin-card portaria-card">
       <div class="modal-header">
         <h3><i class="fa-solid fa-desktop"></i> Validação na Portaria do SARI 2 PRO</h3>
         <button type="button" class="modal-close" id="closeCheckinBtn">&times;</button>
@@ -346,7 +346,7 @@
       <form id="checkinForm">
         <div class="input-group">
           <label for="checkinMatricula">Matrícula curta ou código da reserva:</label>
-          <input type="text" id="checkinMatricula" placeholder="Matrícula curta ou código da reserva (ex.: 2024ADM10 ou SARI-A992BCB1)" required autocomplete="off" autofocus>
+          <input type="text" id="checkinMatricula" required autocomplete="off" autofocus>
         </div>
         <button type="submit" class="btn-primary-checkin">Validar Entrada</button>
       </form>
@@ -354,12 +354,10 @@
       <div class="status-box approved" id="boxApproved" style="display: none;">
         <i class="fa-solid fa-circle-check"></i>
         <h2>APROVADO</h2>
-        <p>Agendamento confirmado! Acesso liberado para a refeição.</p>
       </div>
       <div class="status-box denied" id="boxDenied" style="display: none;">
         <i class="fa-solid fa-circle-xmark"></i>
         <h2>NEGADO</h2>
-        <p>Sem agendamento prévio no SARI 2 PRO. Dirija-se ao final da fila.</p>
       </div>
       <button type="button" class="btn-desfazer-validacao" id="undoCheckinBtn" style="display: none;">
         <i class="fa-solid fa-rotate-left"></i> Desfazer esta validação
