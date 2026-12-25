@@ -1294,7 +1294,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const tituloEl = boxDenied.querySelector('h2');
         const textoEl = boxDenied.querySelector('p');
         if (tituloEl) tituloEl.textContent = titulo;
-        if (textoEl) textoEl.textContent = texto;
+        if (textoEl) {
+          textoEl.textContent = texto;
+          textoEl.style.display = texto ? '' : 'none';
+        }
         boxDenied.style.display = 'block';
         limparCampo();
       };
@@ -1352,7 +1355,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
       if (reserva.quitado) {
-        mostrarNegado('JÁ VALIDADO', 'Esta reserva já foi validada. Se foi por engano, use o botão abaixo para desfazer.');
+        mostrarNegado('JÁ VALIDADO', '');
         mostrarBotaoDesfazer(reserva.id, codigoDaReserva(reserva.id));
         return;
       }
