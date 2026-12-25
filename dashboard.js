@@ -653,16 +653,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const nova = newPasswordInput ? newPasswordInput.value : '';
     const confirmacao = confirmPasswordInput ? confirmPasswordInput.value : '';
     let nivel = 0;
-    if (nova.length >= 6) nivel = 1;
-    if (nova.length >= 8 && /[A-Za-z]/.test(nova) && /\d/.test(nova)) nivel = 2;
-    if (nova.length >= 10 && /[a-z]/.test(nova) && /[A-Z]/.test(nova) && /\d/.test(nova)) nivel = 3;
-    if (nova.length >= 12 && /[a-z]/.test(nova) && /[A-Z]/.test(nova) && /\d/.test(nova) && /[^A-Za-z0-9]/.test(nova)) nivel = 4;
+    if (nova.length >= 8) nivel = 1;
+    if (nova.length >= 10 && /[A-Za-z]/.test(nova) && /\d/.test(nova)) nivel = 2;
+    if (nova.length >= 12 && /[a-z]/.test(nova) && /[A-Z]/.test(nova) && /\d/.test(nova)) nivel = 3;
+    if (nova.length >= 14 && /[a-z]/.test(nova) && /[A-Z]/.test(nova) && /\d/.test(nova) && /[^A-Za-z0-9]/.test(nova)) nivel = 4;
     if (passwordStrength) passwordStrength.dataset.level = String(nivel);
     if (passwordStrengthText) {
       passwordStrengthText.textContent = !nova
-        ? 'Use pelo menos 6 caracteres.'
+        ? 'Use pelo menos 8 caracteres.'
         : nivel === 0
-          ? 'Senha curta: use pelo menos 6 caracteres.'
+          ? 'Senha curta: use pelo menos 8 caracteres.'
           : nivel === 1
             ? 'Força da senha: fraca. Misturar letras e números ajuda.'
             : nivel === 2
@@ -671,7 +671,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 ? 'Força da senha: forte.'
                 : 'Força da senha: muito forte.';
     }
-    marcarRegraSenha(passwordRuleLength, !nova ? '' : nova.length >= 6 ? 'ok' : 'erro');
+    marcarRegraSenha(passwordRuleLength, !nova ? '' : nova.length >= 8 ? 'ok' : 'erro');
     if (passwordRuleDifferent) {
       passwordRuleDifferent.style.display = trocaSenhaObrigatoria ? 'none' : '';
       marcarRegraSenha(
@@ -735,7 +735,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (passwordModalDesc) {
       passwordModalDesc.textContent =
         'Você entrou com o código temporário do e-mail. Crie agora uma ' +
-        'senha só sua, com pelo menos 6 caracteres, para liberar o SARI 2 PRO.';
+        'senha só sua, com pelo menos 8 caracteres, para liberar o SARI 2 PRO.';
     }
     // Quem esqueceu a senha não tem "senha atual" para informar.
     if (currentPasswordGroup) currentPasswordGroup.style.display = 'none';
@@ -767,7 +767,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (passwordModalDesc) {
       passwordModalDesc.textContent =
-        'Informe a senha atual e crie uma nova com pelo menos 6 caracteres ' +
+        'Informe a senha atual e crie uma nova com pelo menos 8 caracteres ' +
         'para o próximo login.';
     }
     if (currentPasswordGroup) currentPasswordGroup.style.display = '';
@@ -814,8 +814,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (currentPasswordInput) currentPasswordInput.focus();
       return;
     }
-    if (next.length < 6) {
-      showMsg('A nova senha precisa ter pelo menos 6 caracteres.', false);
+    if (next.length < 8) {
+      showMsg('A nova senha precisa ter pelo menos 8 caracteres.', false);
       if (newPasswordInput) newPasswordInput.focus();
       return;
     }
@@ -866,7 +866,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (detalhe.includes('same') || detalhe.includes('different')) {
           showMsg('A nova senha precisa ser diferente da senha atual.', false);
         } else if (detalhe.includes('weak') || detalhe.includes('short') || detalhe.includes('least')) {
-          showMsg('A nova senha é muito fraca. Use pelo menos 6 caracteres.', false);
+          showMsg('A nova senha é muito fraca. Use pelo menos 8 caracteres.', false);
         } else {
           showMsg('Não foi possível trocar a senha agora. Tente de novo.', false);
         }
@@ -904,6 +904,110 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   });
+
+  // ===== PAINEL ADM: EXPORTAR CSV E DESFAZER VALIDAÇÃO =====
+  const celulaCSV = (valor) => '"' + String(valor ?? '').replace(/"/g, '""') + '"';
+  const baixarCSVHoje = (linhas, dataISO) => {
+    const cabecalho = ['Nome', 'Matrícula', 'Matrícula curta', 'Código', 'Status', 'Hora da entrada'];
+    const conteudo = [cabecalho, ...linhas]
+      .map((linha) => linha.map(celulaCSV).join(';')).join('\r\n');
+    // BOM UTF-8: o Excel abre os acentos certos.
+    const blob = new Blob(['\uFEFF' + conteudo], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'sari-2-pro-agendamentos-' + dataISO + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  const exportCsvBtn = document.getElementById('exportCsvBtn');
+  if (exportCsvBtn) {
+    exportCsvBtn.addEventListener('click', async () => {
+      if (!user.isAdmin) return;
+      if (!window.sariDB) {
+        mostrarToast('Sem conexão com o banco de dados. Tente de novo.', 'erro');
+        return;
+      }
+      exportCsvBtn.disabled = true;
+      const rotulo = exportCsvBtn.innerHTML;
+      exportCsvBtn.textContent = 'Gerando CSV...';
+      try {
+        const hojeISO = agoraFortaleza().dataISO;
+        const { data, error } = await window.sariDB.from('agendamentos')
+          .select('id, matricula, quitado, hora_entrada')
+          .eq('data', hojeISO)
+          .order('matricula');
+        if (error) throw error;
+        const matriculas = [...new Set((data || []).map((a) => a.matricula))];
+        const perfisPorMatricula = {};
+        if (matriculas.length) {
+          const { data: perfis } = await window.sariDB.from('perfis')
+            .select('matricula, nome, login').in('matricula', matriculas);
+          (perfis || []).forEach((p) => { perfisPorMatricula[p.matricula] = p; });
+        }
+        const linhas = (data || []).map((a) => {
+          const perfil = perfisPorMatricula[a.matricula] || {};
+          return [
+            perfil.nome || 'Aluno IFPI',
+            a.matricula || '',
+            String(perfil.login || '').toUpperCase(),
+            codigoDaReserva(a.id),
+            a.quitado ? 'Entregue' : 'Pendente',
+            a.hora_entrada
+              ? new Date(a.hora_entrada).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+              : ''
+          ];
+        });
+        baixarCSVHoje(linhas, hojeISO);
+        mostrarToast(linhas.length
+          ? 'CSV de hoje baixado com ' + linhas.length + ' agendamento(s).'
+          : 'CSV baixado. Ainda não há agendamento para hoje.', 'sucesso');
+      } catch (e) {
+        mostrarToast('Não foi possível gerar o CSV agora. Tente de novo.', 'erro');
+      } finally {
+        exportCsvBtn.disabled = false;
+        exportCsvBtn.innerHTML = rotulo;
+      }
+    });
+  }
+
+  // Desfaz uma validação feita por engano. Só no fluxo admin/portaria:
+  // volta quitado=false e limpa a hora, somente se ainda estiver quitado.
+  const desfazerValidacao = async (reservaId, rotulo) => {
+    if (!user.isAdmin || !reservaId) return false;
+    if (!window.sariDB) {
+      mostrarToast('NÃO DESFEITO — Sem conexão, nada foi alterado.', 'erro');
+      return false;
+    }
+    const ok = await confirmarAcao({
+      titulo: 'Desfazer validação?',
+      texto: 'A reserva ' + (rotulo || '') + ' volta para Pendente e a hora da entrada é apagada. Use só se a validação foi feita por engano.',
+      confirmar: 'Sim, desfazer',
+      voltar: 'Voltar'
+    });
+    if (!ok) return false;
+    const { data: desfeita, error } = await window.sariDB.from('agendamentos')
+      .update({ quitado: false, hora_entrada: null })
+      .eq('id', reservaId)
+      .eq('quitado', true)
+      .select('id')
+      .maybeSingle();
+    if (error) {
+      mostrarToast('Não foi possível desfazer agora. Nada foi alterado; tente de novo.', 'erro');
+      return false;
+    }
+    if (!desfeita) {
+      mostrarToast('Essa reserva já estava pendente. Nada foi alterado.', 'aviso');
+      return false;
+    }
+    mostrarToast('Validação desfeita. A reserva voltou para Pendente.', 'sucesso');
+    carregarMetricasAdmin();
+    carregarRestricoesAdmin();
+    return true;
+  };
 
   // ===== PAINEL ADM: MÉTRICAS, BUSCA E LISTAS =====
   const carregarMetricasAdmin = () => {
@@ -1005,9 +1109,23 @@ document.addEventListener('DOMContentLoaded', () => {
         <span>Matrícula: ${escapeHtml(r.matricula)}</span>
         <span>${escapeHtml(rotuloDia(r.dia))} — ${escapeHtml(formatarDataISO(r.data))}</span>
         <span>Código: <strong>${escapeHtml(codigoDaReserva(r.id))}</strong> · Status: ${r.quitado ? 'Entregue' : 'Pendente'}</span>
+        ${r.quitado ? `<button type="button" class="btn-desfazer-validacao" data-desfazer-validacao="${escapeHtml(r.id)}" data-rotulo="${escapeHtml(codigoDaReserva(r.id))}">Desfazer validação</button>` : ''}
       </div>`).join('');
   };
 
+  const adminSearchResultBox = document.getElementById('adminSearchResult');
+  if (adminSearchResultBox) {
+    adminSearchResultBox.addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-desfazer-validacao]');
+      if (!btn || btn.disabled) return;
+      btn.disabled = true;
+      const desfez = await desfazerValidacao(
+        btn.getAttribute('data-desfazer-validacao'),
+        btn.getAttribute('data-rotulo'));
+      if (desfez) buscarReservaAdmin();
+      else btn.disabled = false;
+    });
+  }
   const adminSearchBtn = document.getElementById('adminSearchBtn');
   if (adminSearchBtn) adminSearchBtn.addEventListener('click', buscarReservaAdmin);
   const adminSearchInput = document.getElementById('adminSearchInput');
@@ -1178,6 +1296,28 @@ document.addEventListener('DOMContentLoaded', () => {
   const checkinMatricula = document.getElementById('checkinMatricula');
   const boxApproved = document.getElementById('boxApproved');
   const boxDenied = document.getElementById('boxDenied');
+  const undoCheckinBtn = document.getElementById('undoCheckinBtn');
+  let ultimaValidacaoId = null;
+  let ultimaValidacaoRotulo = '';
+  const mostrarBotaoDesfazer = (reservaId, rotulo) => {
+    ultimaValidacaoId = reservaId || null;
+    ultimaValidacaoRotulo = rotulo || '';
+    if (undoCheckinBtn) undoCheckinBtn.style.display = reservaId ? 'block' : 'none';
+  };
+  if (undoCheckinBtn) {
+    undoCheckinBtn.addEventListener('click', async () => {
+      if (!ultimaValidacaoId || undoCheckinBtn.disabled) return;
+      undoCheckinBtn.disabled = true;
+      const desfez = await desfazerValidacao(ultimaValidacaoId, ultimaValidacaoRotulo);
+      undoCheckinBtn.disabled = false;
+      if (desfez) {
+        mostrarBotaoDesfazer(null);
+        boxApproved.style.display = 'none';
+        boxDenied.style.display = 'none';
+        if (checkinMatricula) checkinMatricula.focus();
+      }
+    });
+  }
 
   // Variáveis das Métricas de Agendamento
   let deliveredCount = 0;
@@ -1195,6 +1335,7 @@ document.addEventListener('DOMContentLoaded', () => {
       checkinModal.classList.add('active');
       boxApproved.style.display = 'none';
       boxDenied.style.display = 'none';
+      mostrarBotaoDesfazer(null);
       checkinMatricula.value = '';
       checkinMatricula.focus();
     });
@@ -1211,6 +1352,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       boxApproved.style.display = 'none';
       boxDenied.style.display = 'none';
+      mostrarBotaoDesfazer(null);
 
       const limparCampo = () => {
         checkinMatricula.value = '';
@@ -1278,7 +1420,8 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
       if (reserva.quitado) {
-        mostrarNegado('JÁ VALIDADO', 'Esta reserva já foi validada. Não é possível validar de novo.');
+        mostrarNegado('JÁ VALIDADO', 'Esta reserva já foi validada. Se foi por engano, use o botão abaixo para desfazer.');
+        mostrarBotaoDesfazer(reserva.id, codigoDaReserva(reserva.id));
         return;
       }
 
@@ -1304,6 +1447,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (tituloAprovado) tituloAprovado.textContent = 'APROVADO';
       if (textoAprovado) textoAprovado.textContent = 'Agendamento confirmado! Acesso liberado para a refeição.';
       boxApproved.style.display = 'block';
+      mostrarBotaoDesfazer(reserva.id, codigoDaReserva(reserva.id));
 
       // Atualiza as métricas da tela só depois da baixa confirmada no banco.
       deliveredCount++;

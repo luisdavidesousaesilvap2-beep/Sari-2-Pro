@@ -104,9 +104,14 @@
     <section class="admin-section" id="adminControlPanel">
       <div class="admin-header-title">
         <h3><i class="fa-solid fa-chart-pie"></i> Painel de Controle do Restaurante (ADM)</h3>
-        <button class="btn-checkin-modal" id="openCheckinBtn">
-          <i class="fa-solid fa-desktop"></i> Abrir Portaria (Validação)
-        </button>
+        <div class="admin-header-actions">
+          <button type="button" class="btn-export-csv" id="exportCsvBtn">
+            <i class="fa-solid fa-file-csv"></i> Exportar lista de hoje (CSV)
+          </button>
+          <button class="btn-checkin-modal" id="openCheckinBtn">
+            <i class="fa-solid fa-desktop"></i> Abrir Portaria (Validação)
+          </button>
+        </div>
       </div>
       <!-- Métricas de Agendamento -->
       <div class="metrics-grid">
@@ -359,6 +364,9 @@
         <h2>NEGADO</h2>
         <p>Sem agendamento prévio no SARI 2 PRO. Dirija-se ao final da fila.</p>
       </div>
+      <button type="button" class="btn-desfazer-validacao" id="undoCheckinBtn" style="display: none;">
+        <i class="fa-solid fa-rotate-left"></i> Desfazer esta validação
+      </button>
     </div>
   </div>
   <!-- MODAL DO COMPROVANTE DE AGENDAMENTO -->
@@ -399,7 +407,7 @@
         </div>
         <button type="button" class="modal-close password-close" id="closePasswordBtn" aria-label="Fechar troca de senha">&times;</button>
       </div>
-      <p class="modal-desc password-desc" id="passwordModalDesc">Informe a senha atual e crie uma nova com pelo menos 6 caracteres para o próximo login.</p>
+      <p class="modal-desc password-desc" id="passwordModalDesc">Informe a senha atual e crie uma nova com pelo menos 8 caracteres para o próximo login.</p>
       <form id="passwordForm" class="password-form" novalidate>
         <div class="input-group password-group" id="currentPasswordGroup">
           <label for="currentPassword">Senha atual</label>
@@ -413,25 +421,25 @@
           <label for="newPassword">Nova senha</label>
           <div class="password-field">
             <span class="password-field-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m11.2 11.8 8-8M16.5 6.5l3 3M13.8 9.2l2.4 2.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>
-            <input type="password" id="newPassword" minlength="6" maxlength="72" required autocomplete="new-password" placeholder="Crie uma senha só sua" aria-describedby="passwordStrengthText passwordRules">
+            <input type="password" id="newPassword" minlength="8" maxlength="72" required autocomplete="new-password" placeholder="Crie uma senha só sua" aria-describedby="passwordStrengthText passwordRules">
             <button type="button" class="password-eye" data-password-eye="newPassword" aria-label="Mostrar nova senha" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.8 12S6 5.8 12 5.8 21.2 12 21.2 12 18 18.2 12 18.2 2.8 12 2.8 12Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
           </div>
           <div class="password-strength" aria-hidden="true">
             <span></span><span></span><span></span><span></span>
           </div>
-          <p class="password-strength-text" id="passwordStrengthText">Use pelo menos 6 caracteres.</p>
+          <p class="password-strength-text" id="passwordStrengthText">Use pelo menos 8 caracteres.</p>
         </div>
         <div class="input-group password-group">
           <label for="confirmPassword">Confirmar nova senha</label>
           <div class="password-field">
             <span class="password-field-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.1"/><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><circle cx="12" cy="15" r="1.6" fill="currentColor"/></svg></span>
-            <input type="password" id="confirmPassword" minlength="6" maxlength="72" required autocomplete="new-password" placeholder="Repita a nova senha" aria-describedby="passwordMatchText">
+            <input type="password" id="confirmPassword" minlength="8" maxlength="72" required autocomplete="new-password" placeholder="Repita a nova senha" aria-describedby="passwordMatchText">
             <button type="button" class="password-eye" data-password-eye="confirmPassword" aria-label="Mostrar confirmação da nova senha" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.8 12S6 5.8 12 5.8 21.2 12 21.2 12 18 18.2 12 18.2 2.8 12 2.8 12Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
           </div>
           <p class="password-match" id="passwordMatchText" aria-live="polite"></p>
         </div>
         <ul class="password-rules" id="passwordRules" aria-label="Regras da nova senha">
-          <li id="passwordRuleLength"><span class="password-rule-icon" aria-hidden="true">•</span><span>Pelo menos 6 caracteres</span></li>
+          <li id="passwordRuleLength"><span class="password-rule-icon" aria-hidden="true">•</span><span>Pelo menos 8 caracteres</span></li>
           <li id="passwordRuleDifferent"><span class="password-rule-icon" aria-hidden="true">•</span><span>Diferente da senha atual</span></li>
           <li id="passwordRuleMatch"><span class="password-rule-icon" aria-hidden="true">•</span><span>Confirmação igual à nova senha</span></li>
         </ul>

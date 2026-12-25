@@ -91,6 +91,16 @@
     .status-pendente { background: #fef08a; color: #854d0e; }
     .status-quitado { background: #bbf7d0; color: #166534; }
     
+    .admin-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+    .btn-export-csv, .btn-desfazer {
+      background: #ffffff; color: #065f3a; border: 2px solid #0a7a44;
+      padding: 8px 14px; border-radius: 12px; font-weight: bold; cursor: pointer;
+      font-family: inherit; font-size: 0.9rem;
+    }
+    .btn-export-csv:hover, .btn-desfazer:hover { background: #e6f5ec; }
+    .btn-export-csv:disabled, .btn-desfazer:disabled { opacity: 0.6; cursor: wait; }
+    .btn-desfazer { border-color: #d97706; color: #92400e; padding: 6px 10px; font-size: 0.8rem; }
+    .btn-desfazer:hover { background: #fef3c7; }
     .btn-exit {
       background: #ef4444;
       color: white;
@@ -123,7 +133,10 @@
     <div class="admin-container">
       <div class="admin-header">
         <h1>Validação de Almoço (Turno Manhã)</h1>
-        <a href="dashboard.html" class="btn-exit">Sair do Painel</a>
+        <div class="admin-actions">
+          <button type="button" class="btn-export-csv" id="exportCsvBtn">Exportar lista de hoje (CSV)</button>
+          <a href="dashboard.html" class="btn-exit">Sair do Painel</a>
+        </div>
       </div>
 
       <!-- Métricas em Tempo Real -->
@@ -158,6 +171,7 @@
               <th>Código</th>
               <th>Status</th>
               <th>Hora da Entrada</th>
+              <th>Ação</th>
             </tr>
           </thead>
           <tbody id="listaAlunos">
@@ -238,7 +252,7 @@
       lista.innerHTML = '';
       let quitadosCount = 0;
       if (!agendamentos.length) {
-        lista.innerHTML = '<tr><td colspan="5">Nenhum agendamento para hoje ainda.</td></tr>';
+        lista.innerHTML = '<tr><td colspan="6">Nenhum agendamento para hoje ainda.</td></tr>';
       }
       agendamentos.forEach(item => {
         if (item.quitado) quitadosCount++;
@@ -253,6 +267,9 @@
             </span>
           </td>
           <td>${item.hora}</td>
+          <td>${item.quitado
+            ? `<button type="button" class="btn-desfazer" data-desfazer="${escapeHtml(item.id)}">Desfazer validação</button>`
+            : '-'}</td>
         `;
         lista.appendChild(tr);
       });
@@ -336,6 +353,89 @@
       aluno.hora = agora.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       input.value = '';
       atualizarTela();
+    });
+
+    // Exportar CSV da lista de hoje (abre no Excel: BOM UTF-8 + separador ;)
+    const celulaCSV = (valor) => '"' + String(valor ?? '').replace(/"/g, '""') + '"';
+    document.getElementById('exportCsvBtn').addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      btn.disabled = true;
+      const rotulo = btn.textContent;
+      btn.textContent = 'Gerando CSV...';
+      try {
+        await carregarDoBanco();
+        const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Fortaleza' });
+        const linhas = [['Nome', 'Matrícula', 'Matrícula curta', 'Código', 'Status', 'Hora da entrada']];
+        agendamentos.forEach((item) => linhas.push([
+          item.nome || 'Aluno IFPI',
+          item.matricula || '',
+          item.matriculaCurta || '',
+          codigoDaReserva(item.id),
+          item.quitado ? 'Entregue' : 'Pendente',
+          item.quitado && item.hora !== '-' ? item.hora : ''
+        ]));
+        const conteudo = linhas.map((linha) => linha.map(celulaCSV).join(';')).join('\r\n');
+        const blob = new Blob(['\uFEFF' + conteudo], { type: 'text/csv;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'sari-2-pro-agendamentos-' + hoje + '.csv';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        mostrarToast(agendamentos.length
+          ? 'CSV de hoje baixado com ' + agendamentos.length + ' agendamento(s).'
+          : 'CSV baixado. Ainda não há agendamento para hoje.', 'sucesso');
+      } catch (erro) {
+        mostrarToast('Não foi possível gerar o CSV agora. Tente de novo.', 'erro');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = rotulo;
+      }
+    });
+
+    // Desfazer validação feita por engano (só admin; confirma no modal do site)
+    lista.addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-desfazer]');
+      if (!btn || btn.disabled) return;
+      const item = agendamentos.find((a) => a.id === btn.getAttribute('data-desfazer'));
+      if (!item || !item.quitado) return;
+      if (!window.sariDB) {
+        mostrarToast('NÃO DESFEITO — Sem conexão, nada foi alterado.', 'erro');
+        return;
+      }
+      const ok = await confirmarAcao({
+        titulo: 'Desfazer validação?',
+        texto: 'A reserva ' + codigoDaReserva(item.id) + ' de ' + item.nome +
+          ' volta para Pendente e a hora da entrada é apagada. Use só se a validação foi feita por engano.',
+        confirmar: 'Sim, desfazer',
+        voltar: 'Voltar'
+      });
+      if (!ok) return;
+      btn.disabled = true;
+      btn.textContent = 'Desfazendo...';
+      const { data: desfeita, error } = await window.sariDB.from('agendamentos')
+        .update({ quitado: false, hora_entrada: null })
+        .eq('id', item.id)
+        .eq('quitado', true)
+        .select('id')
+        .maybeSingle();
+      if (error) {
+        btn.disabled = false;
+        btn.textContent = 'Desfazer validação';
+        mostrarToast('Não foi possível desfazer agora. Nada foi alterado; tente de novo.', 'erro');
+        return;
+      }
+      if (!desfeita) {
+        mostrarToast('Essa reserva já estava pendente. Nada foi alterado.', 'aviso');
+        carregarDoBanco();
+        return;
+      }
+      item.quitado = false;
+      item.hora = '-';
+      atualizarTela();
+      mostrarToast('Validação desfeita. A reserva voltou para Pendente.', 'sucesso');
     });
 
     atualizarTela();

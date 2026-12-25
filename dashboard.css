@@ -767,6 +767,18 @@ body.dark .receipt-row span { color: #9db8a9; }
 .btn-admin-search:hover, .btn-admin-approve:hover { background-color: #065f3a; }
 .btn-admin-approve { padding: 8px 14px; margin-top: 6px; align-self: flex-start; }
 .btn-admin-approve:disabled { opacity: 0.6; cursor: wait; }
+.admin-header-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+.btn-export-csv, .btn-desfazer-validacao {
+  background: #ffffff; color: #065f3a; border: 2px solid #0a7a44;
+  padding: 10px 16px; border-radius: 12px; font-weight: 700; cursor: pointer;
+  font-family: inherit; font-size: 0.92rem;
+}
+.btn-export-csv:hover, .btn-desfazer-validacao:hover { background: #e6f5ec; }
+.btn-export-csv:disabled, .btn-desfazer-validacao:disabled { opacity: 0.6; cursor: wait; }
+.btn-desfazer-validacao { width: 100%; margin-top: 14px; border-color: #d97706; color: #92400e; }
+.btn-desfazer-validacao:hover { background: #fef3c7; }
+body.dark .btn-export-csv { background: #0b1f16; color: #7ee2ae; }
+body.dark .btn-desfazer-validacao { background: #2a1f08; color: #fcd34d; }
 .admin-lists {
   display: grid;
   grid-template-columns: repeat(2, 1fr);

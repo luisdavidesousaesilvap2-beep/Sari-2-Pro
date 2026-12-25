@@ -230,7 +230,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (senhaLabel) senhaLabel.textContent = 'Crie sua senha:';
     if (senhaInput) {
       senhaInput.value = '';
-      senhaInput.placeholder = 'Mínimo 6 caracteres';
+      senhaInput.placeholder = 'Mínimo 8 caracteres';
     }
     if (formTitle) formTitle.textContent = 'Completar cadastro';
     if (submitBtn) submitBtn.textContent = 'Concluir cadastro e entrar';
@@ -344,8 +344,8 @@ document.addEventListener('DOMContentLoaded', () => {
               '(ano + sigla do curso + 2 últimos dígitos).', 'erro');
             return;
           }
-          if (senha.length < 6) {
-            mostrarMensagem('A senha precisa ter pelo menos 6 caracteres.', 'erro');
+          if (senha.length < 8) {
+            mostrarMensagem('A senha precisa ter pelo menos 8 caracteres.', 'erro');
             return;
           }
           if (!usuarioGoogle) {
@@ -389,8 +389,8 @@ document.addEventListener('DOMContentLoaded', () => {
             mostrarMensagem('Confira a matrícula: não consegui gerar a matrícula curta (ano + sigla do curso + 2 últimos dígitos).', 'erro');
             return;
           }
-          if (senha.length < 6) {
-            mostrarMensagem('A senha precisa ter pelo menos 6 caracteres.', 'erro');
+          if (senha.length < 8) {
+            mostrarMensagem('A senha precisa ter pelo menos 8 caracteres.', 'erro');
             return;
           }
           const { data, error } = await window.sariDB.auth.signUp({
