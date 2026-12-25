@@ -1417,3 +1417,32 @@ body.dark:not(.theme-ink-clone) #checkinModal #checkinMatricula {
 }
 /* Resultado da portaria: só o aviso, sem texto embaixo. */
 #checkinModal .status-box h2 { margin-bottom: 0; }
+/* Desfazer validação da portaria: só um símbolo discreto no cantinho
+   inferior do modal (pedido do Davi, 2026-12-24) — botão grande embaixo
+   chamava clique de aluno que passou na frente. O clique continua
+   pedindo confirmação no modal do site. */
+#checkinModal > .portaria-card { position: relative; }
+#checkinModal .btn-desfazer-cantinho {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  margin: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(217, 119, 6, 0.55);
+  background: rgba(255, 251, 235, 0.85);
+  color: #92400e;
+  font-size: 0.95rem;
+  line-height: 34px;
+  text-align: center;
+  opacity: 0.75;
+  z-index: 2;
+}
+#checkinModal .btn-desfazer-cantinho svg { vertical-align: middle; }
+#checkinModal .btn-desfazer-cantinho:hover { opacity: 1; background: #fef3c7; }
+body.dark #checkinModal .btn-desfazer-cantinho {
+  background: rgba(42, 31, 8, 0.85);
+  color: #fcd34d;
+}
