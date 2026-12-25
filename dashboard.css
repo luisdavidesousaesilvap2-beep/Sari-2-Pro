@@ -755,6 +755,7 @@ body.dark .receipt-row span { color: #9db8a9; }
   color: #10231a;
 }
 .admin-search-row input:focus { border-color: #0a7a44; }
+.uppercase-input { text-transform: uppercase; }
 .btn-admin-search, .btn-admin-approve {
   background-color: #0a7a44;
   color: #ffffff;

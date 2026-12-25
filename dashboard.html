@@ -147,7 +147,7 @@
       <div class="admin-search">
         <h4><i class="fa-solid fa-magnifying-glass"></i> Buscar reserva</h4>
         <div class="admin-search-row">
-          <input type="text" id="adminSearchInput" placeholder="Código da reserva ou matrícula" autocomplete="off">
+          <input type="text" id="adminSearchInput" class="uppercase-input" placeholder="Código da reserva ou matrícula" autocomplete="off" oninput="this.value = this.value.toUpperCase()">
           <button type="button" class="btn-admin-search" id="adminSearchBtn">Buscar</button>
         </div>
         <div class="admin-search-result" id="adminSearchResult" aria-live="polite"></div>
